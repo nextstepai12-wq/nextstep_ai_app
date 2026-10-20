@@ -9,6 +9,7 @@ import 'package:hive/hive.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/widgets/app_bottom_nav.dart';
 import 'package:nextstep_ai_app/features/admin/ui/screens/admin_add_user_screen.dart';
+import 'package:nextstep_ai_app/features/student/ui/screens/assessment_screen.dart';
 import 'package:nextstep_ai_app/features/student/ui/screens/major_detail_screen.dart';
 import 'package:nextstep_ai_app/features/training_center/data/repos/training_center_repository.dart';
 import 'package:nextstep_ai_app/features/training_center/logic/training_application_bloc/training_application_bloc.dart';
@@ -82,6 +83,33 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('التقديم غير متاح'), findsWidgets);
+  });
+
+  testWidgets('assessment question card scrolls at large text scale',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: const TextScaler.linear(1.3),
+            ),
+            child: child!,
+          ),
+          home: const AssessmentScreen(),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+    });
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('التالي'), findsOneWidget);
   });
 
   testWidgets('bottom nav stays compact inside a Scaffold', (tester) async {

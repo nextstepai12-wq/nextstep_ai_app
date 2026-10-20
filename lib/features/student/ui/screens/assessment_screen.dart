@@ -571,30 +571,39 @@ class _AssessmentScreenState extends State<AssessmentScreen>
                     color: c.textPrimary, size: 20),
               ),
             ),
-            const Spacer(),
-            Column(
-              children: [
-                Text(
-                  'التقييم الذكي',
-                  style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: c.textPrimary),
-                ),
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    Icon(Icons.cloud_done_rounded, color: c.primary, size: 14),
-                    const SizedBox(width: 4),
-                    Text(
-                      'حفظ تلقائي للمحاولات',
-                      style: TextStyle(fontSize: 10, color: c.textSecondary),
-                    ),
-                  ],
-                ),
-              ],
+            Expanded(
+              child: Column(
+                children: [
+                  Text(
+                    'التقييم الذكي',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: c.textPrimary),
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.cloud_done_rounded,
+                          color: c.primary, size: 14),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          'حفظ تلقائي للمحاولات',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 10, color: c.textSecondary),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-            const Spacer(),
             GestureDetector(
               onTap: _showExitDialog,
               child: Container(
@@ -642,7 +651,10 @@ class _AssessmentScreenState extends State<AssessmentScreen>
                     opacity: _questionFade,
                     child: SlideTransition(
                       position: _questionSlide,
-                      child: _buildQuestionCard(c, q, dim, selected),
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        child: _buildQuestionCard(c, q, dim, selected),
+                      ),
                     ),
                   ),
                 ),
@@ -676,36 +688,51 @@ class _AssessmentScreenState extends State<AssessmentScreen>
       child: Column(
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: c.primarySoft,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Icon(Icons.quiz_rounded, color: c.primary, size: 14),
-                    const SizedBox(width: 4),
-                    Text(
-                      'السؤال ${_currentQuestionIndex + 1} من $_totalQuestions',
-                      style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: c.primary),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: c.primarySoft,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.quiz_rounded,
+                              color: c.primary, size: 14),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              'السؤال ${_currentQuestionIndex + 1} من $_totalQuestions',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: c.primary),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                    if (remaining > 0)
+                      Text(
+                        'متبقي $remaining',
+                        style: TextStyle(
+                            fontSize: 11, color: c.textSecondary),
+                      ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              if (remaining > 0)
-                Text(
-                  'متبقي $remaining',
-                  style: TextStyle(fontSize: 11, color: c.textSecondary),
-                ),
-              const Spacer(),
               Text(
                 '$pct%',
                 style: TextStyle(
@@ -985,9 +1012,14 @@ class _AssessmentScreenState extends State<AssessmentScreen>
           children: [
             Icon(Icons.bolt_rounded, color: c.purple, size: 14),
             const SizedBox(width: 4),
-            Text(
-              'يتم الانتقال تلقائياً بمجرد اختيار الدرجة',
-              style: TextStyle(fontSize: 11, color: c.textSecondary),
+            Flexible(
+              child: Text(
+                'يتم الانتقال تلقائياً بمجرد اختيار الدرجة',
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 11, color: c.textSecondary),
+              ),
             ),
           ],
         ),
