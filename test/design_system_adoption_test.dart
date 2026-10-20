@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/app_bottom_nav.dart';
 import 'package:nextstep_ai_app/features/admin/ui/screens/admin_add_user_screen.dart';
 import 'package:nextstep_ai_app/features/student/ui/screens/major_detail_screen.dart';
 import 'package:nextstep_ai_app/features/training_center/data/repos/training_center_repository.dart';
@@ -81,6 +82,30 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('التقديم غير متاح'), findsWidgets);
+  });
+
+  testWidgets('bottom nav stays compact inside a Scaffold', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: const SizedBox.expand(),
+          bottomNavigationBar: AppBottomNav(
+            items: const <AppNavItem>[
+              AppNavItem(icon: Icons.home_rounded, label: 'الرئيسية'),
+              AppNavItem(icon: Icons.psychology_rounded, label: 'التقييم'),
+              AppNavItem(icon: Icons.explore_rounded, label: 'التوصيات'),
+              AppNavItem(icon: Icons.person_rounded, label: 'حسابي'),
+            ],
+            currentIndex: 0,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    final Size navSize = tester.getSize(find.byType(AppBottomNav));
+    expect(navSize.height, lessThan(100));
   });
 
   testWidgets('university bottom nav exposes its selected tab to semantics',

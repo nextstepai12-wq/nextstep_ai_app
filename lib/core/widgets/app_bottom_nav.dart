@@ -31,27 +31,29 @@ class AppBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppColors c = context.appColors;
 
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.md,
-        0,
-        AppSpacing.md,
-        AppSpacing.sm,
-      ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: c.surface,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          border: Border.all(color: c.divider),
-          boxShadow: AppShadows.floating(c),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.md,
+          0,
+          AppSpacing.md,
+          AppSpacing.sm,
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          child: MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 1.3,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 64),
-              child: Row(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(color: c.divider),
+            boxShadow: AppShadows.floating(c),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.3,
+              child: SizedBox(
+                height: 68,
+                child: Row(
                 children: List<Widget>.generate(items.length, (int index) {
                   final bool selected = index == currentIndex;
                   final AppNavItem item = items[index];
@@ -75,6 +77,7 @@ class AppBottomNav extends StatelessWidget {
                             borderRadius: BorderRadius.circular(AppRadius.pill),
                           ),
                           child: Column(
+                            mainAxisSize: MainAxisSize.min,
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: <Widget>[
                               Icon(
@@ -108,6 +111,7 @@ class AppBottomNav extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }
