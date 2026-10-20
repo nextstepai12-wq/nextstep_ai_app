@@ -67,10 +67,13 @@ class AppBottomNav extends StatelessWidget {
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
                           curve: Curves.easeOut,
-                          margin: const EdgeInsets.all(6),
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 4,
+                          ),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 6,
-                            vertical: 6,
+                            vertical: 4,
                           ),
                           decoration: BoxDecoration(
                             color: selected ? c.primarySoft : null,
@@ -85,19 +88,23 @@ class AppBottomNav extends StatelessWidget {
                                 size: 22,
                                 color: selected ? c.primary : c.textSecondary,
                               ),
-                              const SizedBox(height: 3),
-                              Text(
-                                item.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontFamily: AppTheme.fontFamily,
-                                  fontSize: 10.5,
-                                  fontWeight: selected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: selected ? c.primary : c.textSecondary,
+                              const SizedBox(height: 2),
+                              Flexible(
+                                child: Text(
+                                  item.label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontFamily: AppTheme.fontFamily,
+                                    fontSize: 10.5,
+                                    height: 1.1,
+                                    fontWeight: selected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color:
+                                        selected ? c.primary : c.textSecondary,
+                                  ),
                                 ),
                               ),
                             ],

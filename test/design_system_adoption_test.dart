@@ -88,6 +88,12 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: const TextScaler.linear(1.3),
+          ),
+          child: child!,
+        ),
         home: Scaffold(
           body: const SizedBox.expand(),
           bottomNavigationBar: AppBottomNav(
@@ -106,6 +112,7 @@ void main() {
 
     final Size navSize = tester.getSize(find.byType(AppBottomNav));
     expect(navSize.height, lessThan(100));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('university bottom nav exposes its selected tab to semantics',
