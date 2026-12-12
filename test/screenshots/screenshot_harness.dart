@@ -177,53 +177,55 @@ class ScreenshotHarness {
 
     final bool previousDisableShadows = debugDisableShadows;
     debugDisableShadows = false;
-    addTearDown(() => debugDisableShadows = previousDisableShadows);
+    try {
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(375, 812),
+          minTextAdapt: true,
+          splitScreenMode: true,
+          builder: (BuildContext context, Widget? _) {
+            return MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.light,
+              darkTheme: AppTheme.dark,
+              themeMode: themeMode,
+              locale: const Locale('ar', 'SA'),
+              supportedLocales: const <Locale>[Locale('ar', 'SA')],
+              localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+                GlobalMaterialLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+              ],
+              builder: (BuildContext context, Widget? child) {
+                return Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: child!,
+                );
+              },
+              home: spec.builder(),
+            );
+          },
+        ),
+      );
 
-    await tester.pumpWidget(
-      ScreenUtilInit(
-        designSize: const Size(375, 812),
-        minTextAdapt: true,
-        splitScreenMode: true,
-        builder: (BuildContext context, Widget? _) {
-          return MaterialApp(
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.light,
-            darkTheme: AppTheme.dark,
-            themeMode: themeMode,
-            locale: const Locale('ar', 'SA'),
-            supportedLocales: const <Locale>[Locale('ar', 'SA')],
-            localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-              GlobalMaterialLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-            ],
-            builder: (BuildContext context, Widget? child) {
-              return Directionality(
-                textDirection: TextDirection.rtl,
-                child: child!,
-              );
-            },
-            home: spec.builder(),
-          );
-        },
-      ),
-    );
-
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    });
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
-
-    if (spec.beforeCapture != null) {
-      await spec.beforeCapture!(tester);
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
       await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+      if (spec.beforeCapture != null) {
+        await spec.beforeCapture!(tester);
+        await tester.pumpAndSettle(const Duration(milliseconds: 100));
+      }
+
+      expect(tester.takeException(), isNull);
+
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/${spec.name}_$themeName.png'),
+      );
+    } finally {
+      debugDisableShadows = previousDisableShadows;
     }
-
-    expect(tester.takeException(), isNull);
-
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/${spec.name}_$themeName.png'),
-    );
   }
 }
