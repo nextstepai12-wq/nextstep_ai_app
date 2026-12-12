@@ -15,12 +15,10 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _isLoading = true;
 
-  
   bool _recommendations = true;
   bool _assessmentDeadlines = true;
   bool _hapticSound = false;
 
-  
   int _themeMode = _themeModeIndex(AppTheme.themeMode);
 
   String _userName = '';
@@ -335,8 +333,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  
-
   Widget _buildTopBar(AppColors c) {
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -377,8 +373,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
-
-  
 
   Widget _buildProfileCard(AppColors c, String initials) {
     return Padding(
@@ -470,8 +464,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  
-
   Widget _buildNotificationsSection(AppColors c) {
     return _section(
       c,
@@ -510,8 +502,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  
-
   Widget _buildAppearanceSection(AppColors c) {
     return _section(
       c,
@@ -519,7 +509,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       icon: Icons.palette_rounded,
       iconColor: c.primaryContainer,
       children: [
-        
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
           child: Column(
@@ -550,7 +539,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        
         _navTile(c, Icons.translate_rounded, 'لغة التطبيق',
             'واجهة التوجيه ونصوص الذكاء الاصطناعي', () => _showLanguagePicker(),
             trailing: _selectedLanguage),
@@ -599,8 +587,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  
-
   Widget _buildSupportSection(AppColors c) {
     return _section(
       c,
@@ -636,8 +622,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  
-
   Widget _buildPrivacySection(AppColors c) {
     return _section(
       c,
@@ -660,8 +644,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ],
     );
   }
-
-  
 
   Widget _buildLogoutButton(AppColors c) {
     return Padding(
@@ -691,8 +673,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  
-
   Widget _buildFooter(AppColors c) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 32, 20, 0),
@@ -720,8 +700,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
-
-  
 
   Widget _section(AppColors c,
       {required String title,
@@ -769,8 +747,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
-
-  
 
   Widget _switchTile(AppColors c, IconData icon, String title, String subtitle,
       bool value, ValueChanged<bool> onChanged) {
@@ -837,9 +813,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           color: c.onPrimary,
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: [
-                            BoxShadow(
-                                color: c.shadow,
-                                blurRadius: 4)
+                            BoxShadow(color: c.shadow, blurRadius: 4)
                           ],
                         ),
                       ),
@@ -853,8 +827,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
-
-  
 
   Widget _navTile(AppColors c, IconData icon, String title, String subtitle,
       VoidCallback onTap,

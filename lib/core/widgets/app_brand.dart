@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theming/app_theme.dart';
 
-
 class AppBrandMark extends StatelessWidget {
   const AppBrandMark({
     super.key,

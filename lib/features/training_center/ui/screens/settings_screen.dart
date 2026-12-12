@@ -137,10 +137,6 @@ class _SettingsScreenState extends State<SettingsScreen>
     );
   }
 
-  
-  
-  
-
   Widget _buildHeader(BuildContext context) {
     final double topInset = MediaQuery.of(context).padding.top;
 
@@ -353,10 +349,6 @@ class _SettingsScreenState extends State<SettingsScreen>
       ),
     );
   }
-
-  
-  
-  
 
   Widget _buildCenterTab() {
     return Padding(
@@ -749,10 +741,6 @@ class _SettingsScreenState extends State<SettingsScreen>
       ),
     );
   }
-
-  
-  
-  
 
   Widget _buildTeamTab() {
     return Padding(
@@ -1263,10 +1251,6 @@ class _SettingsScreenState extends State<SettingsScreen>
     );
   }
 
-  
-  
-  
-
   void _showInviteDialog() {
     showDialog(
       context: context,
@@ -1545,10 +1529,6 @@ class _SettingsScreenState extends State<SettingsScreen>
       ),
     );
   }
-
-  
-  
-  
 
   void _showMemberDetails(Map<String, dynamic> member) {
     final isAdmin = member['roleType'] == 'admin';
@@ -1903,10 +1883,6 @@ class _SettingsScreenState extends State<SettingsScreen>
       ),
     );
   }
-
-  
-  
-  
 
   String _avatarLetters(String name) {
     final parts = name.trim().split(RegExp(r'\s+'));

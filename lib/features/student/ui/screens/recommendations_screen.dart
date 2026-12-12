@@ -300,8 +300,6 @@ class _RecommendationsScreenState extends State<RecommendationsScreen>
     );
   }
 
-  
-
   Widget _buildLoading(AppColors c) {
     return Stack(
       children: [
@@ -312,8 +310,6 @@ class _RecommendationsScreenState extends State<RecommendationsScreen>
       ],
     );
   }
-
-  
 
   Widget _gradientBg(AppColors c) {
     return Positioned(
@@ -336,8 +332,6 @@ class _RecommendationsScreenState extends State<RecommendationsScreen>
       ),
     );
   }
-
-  
 
   Widget _buildContent(AppColors c) {
     return Stack(
@@ -386,8 +380,6 @@ class _RecommendationsScreenState extends State<RecommendationsScreen>
       ],
     );
   }
-
-  
 
   Widget _buildHeader(AppColors c) {
     final canPop = ModalRoute.of(context)?.canPop ?? false;
@@ -512,8 +504,6 @@ class _RecommendationsScreenState extends State<RecommendationsScreen>
     );
   }
 
-  
-
   Widget _buildDimensionsSummary(AppColors c) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -616,8 +606,6 @@ class _RecommendationsScreenState extends State<RecommendationsScreen>
     );
   }
 
-  
-
   Widget _buildFilter(AppColors c) {
     return Row(
       children: List.generate(_filterOptions.length, (index) {
@@ -675,8 +663,6 @@ class _RecommendationsScreenState extends State<RecommendationsScreen>
       }),
     );
   }
-
-  
 
   Widget _buildRecommendationCard(
       AppColors c, Map<String, dynamic> recommendation) {
@@ -916,8 +902,6 @@ class _RecommendationsScreenState extends State<RecommendationsScreen>
       ),
     );
   }
-
-  
 
   Widget _buildEmptyState(AppColors c, {required bool isFiltered}) {
     return Padding(

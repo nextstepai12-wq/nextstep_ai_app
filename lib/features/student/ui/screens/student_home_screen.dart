@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/app_badge.dart';
+import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
+import 'package:nextstep_ai_app/core/widgets/app_card.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
+import 'package:nextstep_ai_app/core/widgets/app_section_header.dart';
+import 'package:nextstep_ai_app/core/widgets/app_states.dart';
 import 'package:nextstep_ai_app/features/student/ui/screens/student_main_screen.dart';
 import 'package:nextstep_ai_app/core/helpers/token_manager.dart';
 import 'package:nextstep_ai_app/core/helpers/hive_storage.dart';
@@ -80,6 +85,17 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     StudentMainScreen.tabNotifier.value = index;
   }
 
+  double _navClearance(BuildContext context) {
+    return 68 +
+        AppSpacing.sm +
+        MediaQuery.paddingOf(context).bottom +
+        AppSpacing.sm;
+  }
+
+  double _contentBottomPadding(BuildContext context) {
+    return _navClearance(context) + AppSpacing.xl;
+  }
+
   Future<void> _loadUserData() async {
     if (!mounted) return;
     setState(() {
@@ -133,8 +149,6 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     );
   }
 
-  
-
   Widget _buildSkeleton(AppColors c) {
     return Stack(
       children: [
@@ -146,7 +160,12 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
               Expanded(
                 child: SingleChildScrollView(
                   physics: const NeverScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    16,
+                    8,
+                    16,
+                    _contentBottomPadding(context),
+                  ),
                   child: Column(
                     children: List.generate(
                       5,
@@ -191,8 +210,6 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     );
   }
 
-  
-
   Widget _buildGradientBg(AppColors c) {
     return Positioned(
       top: 0,
@@ -215,48 +232,14 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     );
   }
 
-  
-
   Widget _buildErrorState(AppColors c) {
     return Stack(
       children: [
         _buildGradientBg(c),
-        Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.error_outline_rounded,
-                    size: 56, color: c.textSecondary),
-                const SizedBox(height: 16),
-                Text(
-                  _errorMessage!,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: c.textSecondary, fontSize: 14),
-                ),
-                const SizedBox(height: 16),
-                ElevatedButton.icon(
-                  onPressed: _loadUserData,
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('إعادة المحاولة'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: c.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        AppErrorState(message: _errorMessage!, onRetry: _loadUserData),
       ],
     );
   }
-
-  
 
   Widget _buildContent(AppColors c) {
     return Stack(
@@ -270,7 +253,12 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
             slivers: [
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    16,
+                    8,
+                    16,
+                    _contentBottomPadding(context),
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -294,9 +282,9 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
             ],
           ),
         ),
-        Positioned(
-          bottom: 88,
-          left: 16,
+        PositionedDirectional(
+          start: 16,
+          bottom: _navClearance(context),
           child: _buildFAB(c),
         ),
       ],
@@ -304,6 +292,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
   }
 
   Widget _animatedItem(int index, Widget child) {
+    if (MediaQuery.of(context).disableAnimations) return child;
     if (index >= _fadeAnimations.length) return child;
     return FadeTransition(
       opacity: _fadeAnimations[index],
@@ -314,48 +303,44 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     );
   }
 
-  
-
   Widget _buildAppBar(AppColors c) {
     return Row(
       children: [
-        _iconButton(
-          c: c,
+        AppIconAction(
           icon: Icons.menu_rounded,
           tooltip: 'القائمة',
-          onTap: () => Scaffold.of(context).openDrawer(),
+          onPressed: () => Scaffold.of(context).openDrawer(),
+          background: c.surface,
+          foreground: c.primaryText,
+          size: 44,
         ),
-        const SizedBox(width: 8),
-        _iconButton(
-          c: c,
+        const SizedBox(width: AppSpacing.xs),
+        AppIconAction(
           icon: Icons.notifications_outlined,
           tooltip: 'الإشعارات',
-          badge: '3',
-          onTap: () => context.push('/student/notifications'),
+          badgeCount: 3,
+          onPressed: () => context.push('/student/notifications'),
+          background: c.surface,
+          foreground: c.primaryText,
+          size: 44,
         ),
         const Spacer(),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
             color: c.primary,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: c.primary.withValues(alpha: 0.25),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            boxShadow: AppShadows.soft(c),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.school_rounded, color: Colors.white, size: 18),
+              Icon(Icons.school_rounded, color: c.onPrimary, size: 18),
               const SizedBox(width: 6),
               Text(
                 'NextStep AI',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: c.onPrimary,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
@@ -366,65 +351,6 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
       ],
     );
   }
-
-  Widget _iconButton({
-    required AppColors c,
-    required IconData icon,
-    String? tooltip,
-    String? badge,
-    required VoidCallback onTap,
-  }) {
-    return Tooltip(
-      message: tooltip ?? '',
-      child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: c.surface.withValues(alpha: 0.8),
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: c.primary.withValues(alpha: 0.06),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Icon(icon, color: c.primary, size: 22),
-            if (badge != null)
-              Positioned(
-                top: 6,
-                left: 8,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFBA1A1A),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(
-                    badge,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w700,
-                      height: 1,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-      ),
-    );
-  }
-
-  
 
   Widget _buildWelcomeSection(AppColors c) {
     final studentType =
@@ -449,8 +375,12 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      const SizedBox(width: 4),
-                      const Text('👋', style: TextStyle(fontSize: 18)),
+                      const SizedBox(width: 6),
+                      Icon(
+                        Icons.waving_hand_rounded,
+                        size: 18,
+                        color: c.warning,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 4),
@@ -462,7 +392,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w800,
-                            color: c.primary,
+                            color: c.primaryText,
                             letterSpacing: -0.3,
                           ),
                           maxLines: 1,
@@ -470,36 +400,17 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: c.primarySoft,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.verified, color: c.primary, size: 12),
-                            const SizedBox(width: 3),
-                            Text(
-                              studentType,
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                                color: c.primary,
-                              ),
-                            ),
-                          ],
-                        ),
+                      AppBadge(
+                        label: studentType,
+                        icon: Icons.verified_rounded,
+                        tone: AppBadgeTone.brand,
+                        dense: true,
                       ),
                     ],
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'اكتشف التخصص الأنسب لشغفك ومستقبلك الأكاديمي 🚀',
+                    'اكتشف التخصص الأنسب لشغفك ومستقبلك الأكاديمي',
                     style: TextStyle(
                       fontSize: 13,
                       color: c.textSecondary,
@@ -513,26 +424,16 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                  colors: [c.primary, c.primaryContainer],
-                ),
+                gradient: AppGradients.hero(c),
                 borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: c.primary.withValues(alpha: 0.2),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                boxShadow: AppShadows.soft(c),
               ),
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.stairs_rounded,
-                    color: Colors.white,
+                    color: c.onPrimary,
                     size: 24,
                   ),
                   Positioned(
@@ -553,72 +454,67 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     );
   }
 
-  
-
   Widget _buildSearchBar(AppColors c) {
-    return GestureDetector(
-      onTap: () => context.push('/chat'),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: c.surface.withValues(alpha: 0.9),
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: c.primary.withValues(alpha: 0.06),
-              blurRadius: 20,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.auto_awesome, color: c.primary, size: 20),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'اسأل NextStep AI عن أي تخصص أو مهارة...',
-                style: TextStyle(fontSize: 13, color: c.textSecondary),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+    return Semantics(
+      button: true,
+      label: 'اسأل المستشار الأكاديمي',
+      child: GestureDetector(
+        onTap: () => context.push('/chat'),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 52),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: AppShadows.soft(c),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.auto_awesome, color: c.primaryText, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'اسأل NextStep AI عن أي تخصص أو مهارة...',
+                  style: TextStyle(fontSize: 13, color: c.textSecondary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: c.primarySoft,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 5,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: c.success,
-                      shape: BoxShape.circle,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: c.primarySoft,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: c.success,
+                        shape: BoxShape.circle,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    'مستعد',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: c.primary,
+                    const SizedBox(width: 4),
+                    Text(
+                      'مستعد',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: c.primaryText,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
-
-  
 
   Widget _buildProgressCard(AppColors c) {
     final remaining =
@@ -681,16 +577,20 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
                       color: Colors.white.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.flag_rounded, color: Colors.white, size: 12),
-                        SizedBox(width: 4),
+                        Icon(
+                          Icons.flag_rounded,
+                          color: c.onPrimary,
+                          size: 14,
+                        ),
+                        const SizedBox(width: 4),
                         Text(
                           'محور المهارات التحليلية',
                           style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
+                            color: c.onPrimary,
+                            fontSize: 12,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -700,9 +600,9 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
                   const Spacer(),
                   Text(
                     isComplete ? 'مكتمل' : 'باقي $remaining',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
+                    style: TextStyle(
+                      color: c.onPrimary,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -711,10 +611,10 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
               const SizedBox(height: 12),
               Text(
                 isComplete
-                    ? 'اكتمل تقييم الميول الأكاديمي 🎯'
-                    : 'استكمل تقييم الميول الأكاديمي 🎯',
-                style: const TextStyle(
-                  color: Colors.white,
+                    ? 'اكتمل تقييم الميول الأكاديمي'
+                    : 'استكمل تقييم الميول الأكاديمي',
+                style: TextStyle(
+                  color: c.onPrimary,
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
                   height: 1.3,
@@ -726,7 +626,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
                     ? 'يمكنك الآن مراجعة نتيجتك والتوصيات المبنية على إجاباتك.'
                     : 'أكمل الأسئلة المتبقية لعرض توصيات مبنية على ميولك.',
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.8),
+                  color: c.onPrimary.withValues(alpha: 0.82),
                   fontSize: 13,
                   height: 1.5,
                 ),
@@ -734,45 +634,58 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
               const SizedBox(height: 16),
               Row(
                 children: [
-                  GestureDetector(
-                    onTap: () => _changeTab(1),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: c.surface.withValues(alpha: 0.95),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            isComplete
-                                ? 'عرض نتيجة التقييم'
-                                : 'متابعة التقييم الآن',
-                            style: TextStyle(
-                              color: c.primary,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                            ),
+                  Flexible(
+                    child: Semantics(
+                      button: true,
+                      label: isComplete
+                          ? 'عرض نتيجة التقييم'
+                          : 'متابعة التقييم الآن',
+                      child: GestureDetector(
+                        onTap: () => _changeTab(1),
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 44),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
                           ),
-                          const SizedBox(width: 6),
-                          Icon(
-                            Icons.arrow_forward_ios_rounded,
-                            color: c.primary,
-                            size: 14,
+                          decoration: BoxDecoration(
+                            color: c.surface,
+                            borderRadius: BorderRadius.circular(14),
                           ),
-                        ],
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  isComplete
+                                      ? 'عرض نتيجة التقييم'
+                                      : 'متابعة التقييم الآن',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: c.primaryText,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                color: c.primaryText,
+                                size: 14,
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: AppSpacing.sm),
                   Text(
                     '$_answeredQuestions من $_totalQuestions مكتملة',
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: c.onPrimary,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),
@@ -786,8 +699,6 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     );
   }
 
-  
-
   Widget _buildStatsSection(AppColors c) {
     return AppAdaptiveGrid(
       minItemWidth: 104,
@@ -798,7 +709,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
           c: c,
           icon: Icons.school_rounded,
           iconBg: c.primarySoft,
-          iconColor: c.primary,
+          iconColor: c.primaryText,
           value: '--',
           label: 'المعدل التراكمي',
           badge: 'غير محدد',
@@ -819,7 +730,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
           c: c,
           icon: Icons.auto_graph_rounded,
           iconBg: c.primarySoft,
-          iconColor: c.primary,
+          iconColor: c.primaryText,
           value: '4',
           label: 'تخصص ملائم',
           dot: c.purple,
@@ -842,19 +753,8 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     Color? progressColor,
     Color? dot,
   }) {
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: c.primary.withValues(alpha: 0.05),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -883,7 +783,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
                   child: Text(
                     badge,
                     style: TextStyle(
-                      fontSize: 9,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: badgeColor,
                     ),
@@ -916,7 +816,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
           Text(
             label,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: 13,
               fontWeight: FontWeight.w500,
               color: c.textSecondary,
             ),
@@ -950,53 +850,18 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     );
   }
 
-  
-
   Widget _buildQuickServices(AppColors c) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'الخدمات السريعة',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: c.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'أدوات التوجيه الذكية المدعومة بالذكاء الاصطناعي',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: c.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: c.primarySoft,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                '4 خدمات',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: c.primary,
-                ),
-              ),
-            ),
-          ],
+        AppSectionHeader(
+          title: 'الخدمات السريعة',
+          subtitle: 'أدوات التوجيه الذكية المدعومة بالذكاء الاصطناعي',
+          trailing: AppBadge(
+            label: '4 خدمات',
+            tone: AppBadgeTone.brand,
+            dense: true,
+          ),
         ),
         const SizedBox(height: 14),
         Row(
@@ -1006,11 +871,11 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
                 c: c,
                 icon: Icons.psychology_rounded,
                 gradient: [c.primarySoft, c.surfaceAlt],
-                iconColor: c.primary,
+                iconColor: c.primaryText,
                 title: 'التقييم الذكي',
                 subtitle: 'تحليل الميول والقدرات عبر 6 أسئلة قصيرة',
                 badge: 'نشط الآن',
-                badgeColor: c.primary,
+                badgeColor: c.primaryText,
                 badgeBg: c.primarySoft,
                 onTap: () => _changeTab(1),
               ),
@@ -1173,8 +1038,6 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
       ),
     );
   }
-
-  
 
   Widget _buildRecommendations(AppColors c) {
     return Column(
@@ -1435,8 +1298,6 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
       ),
     );
   }
-
-  
 
   Widget _buildFAB(AppColors c) {
     return GestureDetector(

@@ -2,10 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:nextstep_ai_app/core/widgets/app_bottom_nav.dart';
 
-
-
-
-
 class UniversityBottomNav extends StatelessWidget {
   const UniversityBottomNav({
     super.key,

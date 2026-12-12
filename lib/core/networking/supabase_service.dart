@@ -1,6 +1,5 @@
 import 'dart:async';
 
-
 import 'package:nextstep_ai_app/core/models/student_profile_model.dart';
 
 class DummyAuth {

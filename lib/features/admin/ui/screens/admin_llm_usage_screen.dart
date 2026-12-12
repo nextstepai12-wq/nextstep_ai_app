@@ -1,7 +1,15 @@
 import 'package:flutter/material.dart';
+
 import 'package:nextstep_ai_app/core/helpers/hive_storage.dart';
+import 'package:nextstep_ai_app/core/networking/supabase_service.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/app_badge.dart';
+import 'package:nextstep_ai_app/core/widgets/app_card.dart';
+import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
+import 'package:nextstep_ai_app/core/widgets/app_section_header.dart';
+import 'package:nextstep_ai_app/core/widgets/app_states.dart';
+import 'package:nextstep_ai_app/features/admin/ui/widgets/admin_widgets.dart';
 
 class AdminLlmUsageScreen extends StatefulWidget {
   const AdminLlmUsageScreen({super.key});
@@ -10,8 +18,9 @@ class AdminLlmUsageScreen extends StatefulWidget {
   State<AdminLlmUsageScreen> createState() => _AdminLlmUsageScreenState();
 }
 
-class _AdminLlmUsageScreenState extends State<AdminLlmUsageScreen>
-    with SingleTickerProviderStateMixin {
+class _AdminLlmUsageScreenState extends State<AdminLlmUsageScreen> {
+  final SupabaseService _supabase = SupabaseService();
+
   bool _isLoading = true;
   String? _errorMessage;
   String _selectedPeriod = 'اليوم';
@@ -20,863 +29,615 @@ class _AdminLlmUsageScreenState extends State<AdminLlmUsageScreen>
   double _estimatedCost = 0.0;
   int _callsToday = 0;
   int _callsThisMonth = 0;
-
   int _dailyLimit = 1000;
   int _monthlyLimit = 30000;
 
-  final List<Map<String, dynamic>> _chartData = const [
-    {'day': 'السبت', 'calls': 45, 'tokens': 3200},
-    {'day': 'الأحد', 'calls': 52, 'tokens': 4100},
-    {'day': 'الإثنين', 'calls': 38, 'tokens': 2800},
-    {'day': 'الثلاثاء', 'calls': 67, 'tokens': 5200},
-    {'day': 'الأربعاء', 'calls': 55, 'tokens': 4300},
-    {'day': 'الخميس', 'calls': 42, 'tokens': 3500},
-    {'day': 'الجمعة', 'calls': 71, 'tokens': 5800},
+  List<Map<String, dynamic>> _chartData = <Map<String, dynamic>>[];
+  List<Map<String, dynamic>> _recentQueries = <Map<String, dynamic>>[];
+  DateTime _loadedAt = DateTime.now();
+
+  static const List<String> _periods = <String>[
+    'اليوم',
+    'هذا الأسبوع',
+    'هذا الشهر',
   ];
-
-  final List<Map<String, dynamic>> _recentQueries = const [
-    {
-      'user': 'أحمد محمد',
-      'email': 'ahmed@university.edu',
-      'query': 'ما هي مساقات الذكاء الاصطناعي؟',
-      'tokens': 245,
-      'cost': 0.012,
-      'time': 'منذ 5 دقائق',
-    },
-    {
-      'user': 'سارة أحمد',
-      'email': 'sara@university.edu',
-      'query': 'ما هو الفرق بين الأمن السيبراني وعلوم البيانات؟',
-      'tokens': 180,
-      'cost': 0.009,
-      'time': 'منذ 15 دقيقة',
-    },
-    {
-      'user': 'محمد خالد',
-      'email': 'mohammed@university.edu',
-      'query': 'كيف أختار التخصص المناسب؟',
-      'tokens': 320,
-      'cost': 0.016,
-      'time': 'منذ ساعة',
-    },
-    {
-      'user': 'نور علي',
-      'email': 'noor@university.edu',
-      'query': 'شرح مادة هندسة الحاسوب',
-      'tokens': 150,
-      'cost': 0.007,
-      'time': 'منذ ساعتين',
-    },
-    {
-      'user': 'عمر حماد',
-      'email': 'omar@university.edu',
-      'query': 'ما هي فرص العمل لتخصص علم البيانات؟',
-      'tokens': 280,
-      'cost': 0.014,
-      'time': 'منذ 3 ساعات',
-    },
-  ];
-
-  late AnimationController _animationController;
-  late Animation<double> _fadeAnimation;
-  late Animation<Offset> _slideAnimation;
-
-  final List<String> _periods = const ['اليوم', 'هذا الأسبوع', 'هذا الشهر'];
 
   @override
   void initState() {
     super.initState();
-    _animationController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    );
-    _fadeAnimation = CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeOut,
-    );
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.05),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
-    );
-
     _loadData();
   }
 
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
-
   Future<void> _loadData() async {
+    if (!mounted) return;
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
     try {
+      final Map<String, dynamic> usage = await HiveStorage.getLlmUsage();
+      final List<Map<String, dynamic>> logs = await _supabase.getLlmUsageLogs();
+
+      final dynamic rawChart = usage['chart_data'] ?? usage['chart'];
+      final dynamic rawQueries = usage['recent_queries'] ?? usage['queries'];
+
       if (!mounted) return;
       setState(() {
-        _isLoading = true;
-        _errorMessage = null;
+        _totalCalls = _asInt(usage['total_calls']) ?? 0;
+        final dynamic cost = usage['estimated_cost'];
+        _estimatedCost = cost is num ? cost.toDouble() : 0;
+        _callsToday = _asInt(usage['calls_today']) ?? 0;
+        _callsThisMonth = _asInt(usage['calls_this_month']) ?? 0;
+        _dailyLimit = _asInt(usage['daily_limit']) ?? 1000;
+        _monthlyLimit = _asInt(usage['monthly_limit']) ?? 30000;
+        _chartData = rawChart is List
+            ? List<Map<String, dynamic>>.from(rawChart)
+            : <Map<String, dynamic>>[];
+        _recentQueries = rawQueries is List
+            ? List<Map<String, dynamic>>.from(rawQueries)
+            : logs;
+        _loadedAt = DateTime.now();
+        _isLoading = false;
       });
-
-      final usageData = await HiveStorage.getData('llm_usage_cache', 'usage');
-
-      if (usageData != null && usageData.isNotEmpty) {
-        setState(() {
-          _totalCalls = usageData['total_calls'] as int? ?? 0;
-          final costValue = usageData['estimated_cost'];
-          _estimatedCost = costValue is double
-              ? costValue
-              : (costValue as num?)?.toDouble() ?? 0.0;
-          _callsToday = usageData['calls_today'] as int? ?? 0;
-          _callsThisMonth = usageData['calls_this_month'] as int? ?? 0;
-          _dailyLimit = usageData['daily_limit'] as int? ?? 1000;
-          _monthlyLimit = usageData['monthly_limit'] as int? ?? 30000;
-        });
-      }
-
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _animationController.forward();
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _errorMessage = 'فشل تحميل البيانات: ${e.toString()}';
-          _isLoading = false;
-        });
-      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _errorMessage = 'تعذّر تحميل سجلات الاستخدام. حاول مرة أخرى.';
+      });
     }
   }
 
+  int? _asInt(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '');
+  }
+
+  double? _asDouble(dynamic value) {
+    if (value is double) return value;
+    if (value is num) return value.toDouble();
+    return double.tryParse(value?.toString() ?? '');
+  }
+
+  bool get _hasUsageData =>
+      _totalCalls > 0 || _callsToday > 0 || _callsThisMonth > 0;
+
   @override
   Widget build(BuildContext context) {
+    final AppColors c = context.appColors;
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        appBar: _buildAppBar(),
-        body: _isLoading
-            ? const Center(
-                child: CircularProgressIndicator(color: Color(0xFF8B5CF6)),
-              )
-            : _errorMessage != null
-                ? _buildErrorState()
-                : FadeTransition(
-                    opacity: _fadeAnimation,
-                    child: SlideTransition(
-                      position: _slideAnimation,
-                      child: RefreshIndicator(
-                        onRefresh: _loadData,
-                        child: SingleChildScrollView(
-                          physics: const AlwaysScrollableScrollPhysics(
-                            parent: BouncingScrollPhysics(),
+        backgroundColor: c.background,
+        body: RefreshIndicator(
+          onRefresh: _loadData,
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
+            slivers: <Widget>[
+              AppSliverPageHeader(
+                title: 'استخدام الذكاء الاصطناعي',
+                subtitle: 'سجلات الاستخدام المحفوظة على هذا الجهاز',
+                expandedHeight: 132,
+                actions: <Widget>[
+                  IconButton(
+                    tooltip: 'تحديث',
+                    onPressed: _loadData,
+                    icon: Icon(Icons.refresh_rounded, color: c.onPrimary),
+                  ),
+                  const SizedBox(width: AppSpacing.xxs),
+                ],
+              ),
+              SliverToBoxAdapter(
+                child: AppPageBody(
+                  padding: EdgeInsets.fromLTRB(
+                    context.pagePadding.horizontal / 2,
+                    AppSpacing.md,
+                    context.pagePadding.horizontal / 2,
+                    AppSpacing.xxxl,
+                  ),
+                  child: _isLoading
+                      ? const Padding(
+                          padding: EdgeInsets.only(top: AppSpacing.huge),
+                          child: AppLoadingState(
+                            message: 'جارٍ تحميل سجلات الاستخدام...',
                           ),
-                          padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _buildHeader(),
-                              const SizedBox(height: 20),
-                              _buildPeriodFilter(),
-                              const SizedBox(height: 20),
-                              _buildStatsGrid(),
-                              const SizedBox(height: 24),
-                              _buildChartSection(),
-                              const SizedBox(height: 24),
-                              _buildUsageProgress(),
-                              const SizedBox(height: 24),
-                              _buildRecentQueries(),
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            if (_errorMessage != null) ...<Widget>[
+                              AppNoticeCard(
+                                title: 'تعذّر تحميل السجلات',
+                                message: _errorMessage!,
+                                tone: AppNoticeTone.danger,
+                                icon: Icons.error_outline_rounded,
+                                action: TextButton(
+                                  onPressed: _loadData,
+                                  child: const Text('إعادة المحاولة'),
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.md),
                             ],
-                          ),
+                            const AppNoticeCard(
+                              title: 'مصدر البيانات',
+                              message:
+                                  'تُعرض هنا السجلات المتاحة للتطبيق فقط. لا يتم توليد أرقام تقديرية عند غياب البيانات.',
+                              tone: AppNoticeTone.info,
+                              icon: Icons.info_outline_rounded,
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            _buildPeriodFilter(c),
+                            const SizedBox(height: AppSpacing.xl),
+                            _buildStats(c),
+                            const SizedBox(height: AppSpacing.xl),
+                            _buildChart(c),
+                            const SizedBox(height: AppSpacing.xl),
+                            _buildLimits(c),
+                            const SizedBox(height: AppSpacing.xl),
+                            _buildRecentQueries(c),
+                          ],
                         ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPeriodFilter(AppColors c) {
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(Icons.tune_rounded, size: 18, color: c.primary),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  'الفترة',
+                  style: context.textStyles.titleSmall?.copyWith(
+                    color: c.textPrimary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              Text(
+                'آخر تحديث ${_loadedAt.hour.toString().padLeft(2, '0')}:${_loadedAt.minute.toString().padLeft(2, '0')}',
+                style: context.textStyles.labelSmall?.copyWith(
+                  color: c.textHint,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AdminFilterChips(
+            options: _periods,
+            selected: _selectedPeriod,
+            onSelected: (String value) =>
+                setState(() => _selectedPeriod = value),
+            scrollable: false,
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Map<String, dynamic>> get _filteredQueries {
+    if (_selectedPeriod == 'هذا الشهر' || _selectedPeriod == 'هذا الأسبوع') {
+      final DateTime now = DateTime.now();
+      final DateTime start = _selectedPeriod == 'هذا الشهر'
+          ? DateTime(now.year, now.month)
+          : now.subtract(const Duration(days: 7));
+      return _recentQueries.where((Map<String, dynamic> query) {
+        final DateTime? date = DateTime.tryParse(
+          (query['created_at'] ?? query['time'] ?? '').toString(),
+        );
+        return date == null || date.isAfter(start);
+      }).toList();
+    }
+    return _recentQueries;
+  }
+
+  Widget _buildStats(AppColors c) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        const AppSectionHeader(
+          title: 'المؤشرات',
+          subtitle: 'الاستخدام المسجّل فقط',
+          icon: Icons.memory_rounded,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        AppAdaptiveGrid(
+          minItemWidth: 150,
+          maxColumns: 4,
+          spacing: AppSpacing.sm,
+          children: <Widget>[
+            AdminStatCard(
+              label: 'إجمالي الاستدعاءات',
+              value: _hasUsageData ? '$_totalCalls' : '—',
+              icon: Icons.api_rounded,
+              tone: c.info,
+              soft: c.infoSoft,
+              helper: _hasUsageData ? null : 'لا توجد سجلات',
+            ),
+            AdminStatCard(
+              label: 'التكلفة التقديرية',
+              value: _hasUsageData
+                  ? '\$${_estimatedCost.toStringAsFixed(2)}'
+                  : '—',
+              icon: Icons.payments_outlined,
+              tone: c.warning,
+              soft: c.warningSoft,
+            ),
+            AdminStatCard(
+              label: 'استدعاءات اليوم',
+              value: '$_callsToday',
+              icon: Icons.today_rounded,
+              tone: c.success,
+              soft: c.successSoft,
+            ),
+            AdminStatCard(
+              label: 'استدعاءات الشهر',
+              value: '$_callsThisMonth',
+              icon: Icons.calendar_month_rounded,
+              tone: c.purple,
+              soft: c.purpleSoft,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildChart(AppColors c) {
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(Icons.show_chart_rounded, size: 20, color: c.primary),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  'الاستخدام اليومي',
+                  style: context.textStyles.titleMedium?.copyWith(
+                    color: c.textPrimary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              AppBadge(
+                label: _selectedPeriod,
+                tone: AppBadgeTone.brand,
+                dense: true,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          if (_chartData.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              child: Row(
+                children: <Widget>[
+                  Icon(
+                    Icons.insert_chart_outlined_rounded,
+                    size: 20,
+                    color: c.textHint,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      'لا تتوفر بيانات مخطط لهذه الفترة.',
+                      style: context.textStyles.bodySmall?.copyWith(
+                        color: c.textSecondary,
                       ),
                     ),
                   ),
-      ),
-    );
-  }
-
-  AppBar _buildAppBar() {
-    return AppBar(
-      backgroundColor: Colors.white,
-      elevation: 0,
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back_rounded,
-            color: AppTheme.primaryContainer),
-        onPressed: () => Navigator.pop(context),
-      ),
-      title: const Text(
-        'مراقبة استخدام الذكاء الاصطناعي',
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          color: AppTheme.primaryContainer,
-        ),
-      ),
-      centerTitle: true,
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.refresh_rounded,
-              color: AppTheme.primaryContainer),
-          onPressed: _loadData,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildHeader() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF8B5CF6).withValues(alpha: 0.25),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '🤖 استخدام الذكاء الاصطناعي',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white70,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'إجمالي المكالمات: $_totalCalls',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const SampleDataBadge(),
-              ],
-            ),
-          ),
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Center(
-              child: Icon(
-                Icons.auto_awesome_rounded,
-                size: 24,
-                color: Colors.white,
+                ],
               ),
-            ),
-          ),
+            )
+          else
+            _buildBars(c),
         ],
       ),
     );
   }
 
-  Widget _buildPeriodFilter() {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          const Text(
-            'الفترة:',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.primaryContainer,
-            ),
-          ),
-          const SizedBox(width: 12),
-          ..._periods.map((period) {
-            final isSelected = _selectedPeriod == period;
-            return Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: ChoiceChip(
-                label: Text(period),
-                selected: isSelected,
-                onSelected: (selected) {
-                  if (selected) {
-                    setState(() => _selectedPeriod = period);
-                  }
-                },
-                backgroundColor: Colors.grey.shade100,
-                selectedColor: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
-                labelStyle: TextStyle(
-                  fontSize: 12,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected
-                      ? const Color(0xFF8B5CF6)
-                      : Colors.grey.shade700,
-                ),
-                side: BorderSide(
-                  color: isSelected
-                      ? const Color(0xFF8B5CF6)
-                      : Colors.grey.shade300,
-                  width: 1.5,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-              ),
-            );
-          }).toList(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatsGrid() {
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 2,
-      crossAxisSpacing: 12,
-      mainAxisSpacing: 12,
-      childAspectRatio: 1.2,
-      children: [
-        _buildStatCard(
-          title: 'المكالمات اليومية',
-          value: _callsToday.toString(),
-          icon: Icons.call_rounded,
-          color: const Color(0xFF3B82F6),
-          subtitle: 'من $_dailyLimit',
-        ),
-        _buildStatCard(
-          title: 'المكالمات الشهرية',
-          value: _callsThisMonth.toString(),
-          icon: Icons.analytics_rounded,
-          color: const Color(0xFF8B5CF6),
-          subtitle: 'من $_monthlyLimit',
-        ),
-        _buildStatCard(
-          title: 'التكلفة المقدرة',
-          value: '\$${_estimatedCost.toStringAsFixed(2)}',
-          icon: Icons.monetization_on_rounded,
-          color: const Color(0xFFF97316),
-          subtitle: 'إجمالي',
-        ),
-        _buildStatCard(
-          title: 'نسبة الاستخدام',
-          value: _dailyLimit > 0
-              ? '${((_callsToday / _dailyLimit) * 100).toStringAsFixed(0)}%'
-              : '0%',
-          icon: Icons.percent_rounded,
-          color: const Color(0xFF22C55E),
-          subtitle: 'يومياً',
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStatCard({
-    required String title,
-    required String value,
-    required IconData icon,
-    required Color color,
-    required String subtitle,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: color, size: 18),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.primaryContainer,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 11,
-              color: Colors.grey.shade500,
-            ),
-          ),
-          Text(
-            subtitle,
-            style: TextStyle(
-              fontSize: 9,
-              color: Colors.grey.shade400,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildChartSection() {
-    final maxCalls = _chartData.fold<int>(
+  Widget _buildBars(AppColors c) {
+    final List<int> values = _chartData.map((Map<String, dynamic> item) {
+      return _asInt(item['calls'] ?? item['value']) ?? 0;
+    }).toList();
+    final int max = values.fold<int>(
       0,
-      (max, item) =>
-          (item['calls'] as int) > max ? (item['calls'] as int) : max,
+      (int maxValue, int value) => value > maxValue ? value : maxValue,
     );
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(
-                  Icons.bar_chart_rounded,
-                  color: Color(0xFF8B5CF6),
-                  size: 16,
-                ),
+    return SizedBox(
+      height: 160,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: _chartData.asMap().entries.map((entry) {
+          final Map<String, dynamic> item = entry.value;
+          final int value = values[entry.key];
+          final bool peak = value == max && max > 0;
+          final String label =
+              (item['day'] ?? item['label'] ?? '${entry.key + 1}').toString();
+          return Expanded(
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: entry.key == 0 ? 0 : 4,
               ),
-              const SizedBox(width: 8),
-              const Text(
-                'المكالمات اليومية (آخر 7 أيام)',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.primaryContainer,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 120,
-            child: Row(
-              children: _chartData.map((item) {
-                final value = (item['calls'] as int).toDouble();
-                final height = maxCalls > 0 ? (value / maxCalls * 100) : 0;
-
-                return Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text(
-                        value.toInt().toString(),
-                        style: TextStyle(
-                          fontSize: 8,
-                          color: Colors.grey.shade500,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Container(
-                        width: 16,
-                        height: height * 0.7,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.bottomCenter,
-                            end: Alignment.topCenter,
-                            colors: [
-                              const Color(0xFF8B5CF6),
-                              const Color(0xFF8B5CF6).withValues(alpha: 0.5),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        item['day'] as String,
-                        style: TextStyle(
-                          fontSize: 8,
-                          color: Colors.grey.shade500,
-                        ),
-                      ),
-                    ],
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: <Widget>[
+                  Text(
+                    '$value',
+                    style: context.textStyles.labelSmall?.copyWith(
+                      color: peak ? c.primaryText : c.textSecondary,
+                      fontWeight: peak ? FontWeight.w800 : FontWeight.w600,
+                    ),
                   ),
-                );
-              }).toList(),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'إجمالي المكالمات: $_totalCalls',
-                style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                  const SizedBox(height: 4),
+                  Container(
+                    height: max == 0 ? 4 : 100 * (value / max),
+                    constraints: const BoxConstraints(minHeight: 4),
+                    decoration: BoxDecoration(
+                      color:
+                          peak ? c.primary : c.primary.withValues(alpha: 0.28),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(5),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textStyles.labelSmall?.copyWith(
+                      color: c.textSecondary,
+                    ),
+                  ),
+                ],
               ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget _buildLimits(AppColors c) {
+    final double dailyRatio =
+        _dailyLimit == 0 ? 0 : (_callsToday / _dailyLimit).clamp(0, 1);
+    final double monthlyRatio =
+        _monthlyLimit == 0 ? 0 : (_callsThisMonth / _monthlyLimit).clamp(0, 1);
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(Icons.speed_rounded, size: 20, color: c.primary),
+              const SizedBox(width: AppSpacing.xs),
               Text(
-                'متوسط: ${_totalCalls > 0 ? (_totalCalls / 7).toStringAsFixed(0) : '0'} / يوم',
-                style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                'حدود الاستخدام',
+                style: context.textStyles.titleMedium?.copyWith(
+                  color: c.textPrimary,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildUsageProgress() {
-    final dailyPercentage = _dailyLimit > 0
-        ? ((_callsToday / _dailyLimit) * 100).clamp(0, 100).toDouble()
-        : 0.0;
-
-    final monthlyPercentage = _monthlyLimit > 0
-        ? ((_callsThisMonth / _monthlyLimit) * 100).clamp(0, 100).toDouble()
-        : 0.0;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
+          const SizedBox(height: AppSpacing.md),
+          _limitRow(
+            c,
+            label: 'الحد اليومي',
+            value: '$_callsToday / $_dailyLimit',
+            ratio: dailyRatio,
+            warning: dailyRatio >= 0.8,
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'نسبة الاستخدام',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.primaryContainer,
-            ),
-          ),
-          const SizedBox(height: 12),
-          _buildProgressItem(
-            label: 'الاستخدام اليومي',
-            percentage: dailyPercentage,
-            color: dailyPercentage > 80 ? Colors.red : Colors.green,
-            current: _callsToday,
-            total: _dailyLimit,
-          ),
-          const SizedBox(height: 12),
-          _buildProgressItem(
-            label: 'الاستخدام الشهري',
-            percentage: monthlyPercentage,
-            color: monthlyPercentage > 80 ? Colors.red : Colors.green,
-            current: _callsThisMonth,
-            total: _monthlyLimit,
+          const SizedBox(height: AppSpacing.md),
+          _limitRow(
+            c,
+            label: 'الحد الشهري',
+            value: '$_callsThisMonth / $_monthlyLimit',
+            ratio: monthlyRatio,
+            warning: monthlyRatio >= 0.8,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildProgressItem({
+  Widget _limitRow(
+    AppColors c, {
     required String label,
-    required double percentage,
-    required Color color,
-    required int current,
-    required int total,
+    required String value,
+    required double ratio,
+    required bool warning,
   }) {
+    final Color tone = warning ? c.danger : c.success;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+      children: <Widget>[
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              label,
-              style: const TextStyle(
-                  fontSize: 12, color: AppTheme.primaryContainer),
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                label,
+                style: context.textStyles.labelMedium?.copyWith(
+                  color: c.textSecondary,
+                ),
+              ),
             ),
             Text(
-              '${percentage.toStringAsFixed(0)}%',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: color,
+              value,
+              style: context.textStyles.labelMedium?.copyWith(
+                color: warning ? c.danger : c.textPrimary,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 5),
         ClipRRect(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           child: LinearProgressIndicator(
-            value: percentage / 100,
-            minHeight: 8,
-            backgroundColor: Colors.grey.shade200,
-            color: color,
+            value: ratio.toDouble(),
+            minHeight: 6,
+            backgroundColor: c.surfaceAlt,
+            valueColor: AlwaysStoppedAnimation<Color>(tone),
           ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          '$current من $total',
-          style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
         ),
       ],
     );
   }
 
-  Widget _buildRecentQueries() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                '📋 أحدث الاستعلامات',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.primaryContainer,
+  Widget _buildRecentQueries(AppColors c) {
+    final List<Map<String, dynamic>> queries = _filteredQueries;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        const AppSectionHeader(
+          title: 'أحدث الاستعلامات',
+          subtitle: 'سجلات محفوظة على الجهاز',
+          icon: Icons.history_rounded,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        if (queries.isEmpty)
+          AppCard(
+            child: Row(
+              children: <Widget>[
+                Icon(
+                  Icons.forum_outlined,
+                  size: 20,
+                  color: c.textHint,
                 ),
-              ),
-              TextButton(
-                onPressed: () {},
-                style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFF8B5CF6),
-                  textStyle: const TextStyle(fontSize: 12),
-                ),
-                child: const Text('عرض الكل'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          ..._recentQueries.map((query) => _buildQueryItem(query)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQueryItem(Map<String, dynamic> query) {
-    final costValue = query['cost'];
-    final cost = costValue is double
-        ? costValue
-        : (costValue as num?)?.toDouble() ?? 0.0;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
                   child: Text(
-                    (query['user'] as String)[0],
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF8B5CF6),
+                    'لا توجد استعلامات مسجّلة بعد. ستظهر هنا عند توفر سجلات استخدام.',
+                    style: context.textStyles.bodySmall?.copyWith(
+                      color: c.textSecondary,
                     ),
                   ),
                 ),
+              ],
+            ),
+          )
+        else
+          ...queries.take(8).map(
+                (Map<String, dynamic> query) => _queryCard(c, query),
               ),
-              const SizedBox(width: 10),
+      ],
+    );
+  }
+
+  Widget _queryCard(AppColors c, Map<String, dynamic> query) {
+    final String user =
+        (query['user'] ?? query['user_name'] ?? 'مستخدم').toString();
+    final String email = (query['email'] ?? '').toString();
+    final String text = (query['query'] ?? query['prompt'] ?? '').toString();
+    final int tokens = _asInt(query['tokens']) ?? 0;
+    final double? cost = _asDouble(query['cost']);
+    final String time = (query['time'] ?? query['created_at'] ?? '').toString();
+
+    return AppCard(
+      margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              CircleAvatar(
+                radius: 18,
+                backgroundColor: c.primarySoft,
+                child: Text(
+                  user.isEmpty ? '؟' : user.substring(0, 1),
+                  style: context.textStyles.labelMedium?.copyWith(
+                    color: c.primaryText,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  children: <Widget>[
                     Text(
-                      query['user'] as String,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.primaryContainer,
+                      user,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textStyles.titleSmall?.copyWith(
+                        color: c.textPrimary,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    Text(
-                      query['email'] as String,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey.shade500,
+                    if (email.isNotEmpty)
+                      Text(
+                        email,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textStyles.bodySmall?.copyWith(
+                          color: c.textSecondary,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
-              Text(
-                query['time'] as String,
-                style: TextStyle(
-                  fontSize: 10,
-                  color: Colors.grey.shade400,
+              if (time.isNotEmpty)
+                Text(
+                  time,
+                  style: context.textStyles.labelSmall?.copyWith(
+                    color: c.textHint,
+                  ),
                 ),
-              ),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            query['query'] as String,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppTheme.primaryContainer,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              _buildQueryChip(
-                label: '${query['tokens']} رمز',
-                color: const Color(0xFF3B82F6),
-              ),
-              const SizedBox(width: 8),
-              _buildQueryChip(
-                label: '\$${cost.toStringAsFixed(3)}',
-                color: const Color(0xFFF97316),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQueryChip({
-    required String label,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.w500,
-          color: color,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildErrorState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.error_outline_rounded,
-                size: 64, color: Colors.grey.shade400),
-            const SizedBox(height: 16),
+          if (text.isNotEmpty) ...<Widget>[
+            const SizedBox(height: AppSpacing.xs),
             Text(
-              _errorMessage!,
-              style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              onPressed: _loadData,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('إعادة المحاولة'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF8B5CF6),
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+              text,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: context.textStyles.bodySmall?.copyWith(
+                color: c.textPrimary,
               ),
             ),
           ],
-        ),
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            spacing: AppSpacing.xs,
+            children: <Widget>[
+              if (tokens > 0)
+                AppBadge(
+                  label: '$tokens رمز',
+                  tone: AppBadgeTone.info,
+                  dense: true,
+                ),
+              if (cost != null)
+                AppBadge(
+                  label: '\$${cost.toStringAsFixed(3)}',
+                  tone: AppBadgeTone.warning,
+                  dense: true,
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

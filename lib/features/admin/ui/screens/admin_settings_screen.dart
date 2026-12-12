@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
+
 import 'package:nextstep_ai_app/core/helpers/hive_storage.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
+import 'package:nextstep_ai_app/core/widgets/app_form.dart';
+import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
+import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
+import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
+import 'package:nextstep_ai_app/core/widgets/app_states.dart';
 
 class AdminSettingsScreen extends StatefulWidget {
   const AdminSettingsScreen({super.key});
@@ -9,21 +16,20 @@ class AdminSettingsScreen extends StatefulWidget {
   State<AdminSettingsScreen> createState() => _AdminSettingsScreenState();
 }
 
-class _AdminSettingsScreenState extends State<AdminSettingsScreen>
-    with SingleTickerProviderStateMixin {
+class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
   bool _isLoading = true;
   bool _isSaving = false;
   String? _errorMessage;
 
-  int _maxLLMCallsPerUser = 50;
+  int _maxLlmCallsPerUser = 50;
   int _maxTokensPerUser = 10000;
-  bool _enableRAG = true;
-  String _selectedLLMModel = 'claude-3-sonnet-20240229';
+  bool _enableRag = true;
+  String _selectedLlmModel = 'claude-3-sonnet-20240229';
 
   bool _enableAutoRecommendations = true;
   int _minCompatibilityScore = 60;
 
-  final Map<String, double> _dimensionWeights = {
+  final Map<String, double> _dimensionWeights = <String, double>{
     'programming': 1.0,
     'math': 1.0,
     'communication': 1.0,
@@ -39,7 +45,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen>
   bool _enableMaintenanceMode = false;
   String _selectedLanguage = 'ar';
 
-  final List<String> _llmModels = [
+  static const List<String> _llmModels = <String>[
     'claude-3-opus-20240229',
     'claude-3-sonnet-20240229',
     'claude-3-haiku-20240307',
@@ -47,119 +53,84 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen>
     'gpt-3.5-turbo',
   ];
 
-  final List<String> _languages = ['ar', 'en'];
-
-  late AnimationController _animationController;
-  late Animation<double> _fadeAnimation;
-  late Animation<Offset> _slideAnimation;
-
-  String _getDimensionName(String key) {
-    switch (key) {
-      case 'programming':
-        return 'برمجة';
-      case 'math':
-        return 'رياضيات';
-      case 'communication':
-        return 'تواصل';
-      case 'research':
-        return 'بحث علمي';
-      case 'practical':
-        return 'عملي';
-      case 'management':
-        return 'إدارة';
-      default:
-        return key;
-    }
-  }
+  static const List<String> _languages = <String>['ar', 'en'];
 
   @override
   void initState() {
     super.initState();
-    _animationController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    );
-    _fadeAnimation = CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeOut,
-    );
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.05),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
-    );
-
     _loadSettings();
   }
 
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
-
   Future<void> _loadSettings() async {
-    try {
-      if (!mounted) return;
-      setState(() {
-        _isLoading = true;
-        _errorMessage = null;
-      });
+    if (!mounted) return;
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
 
-      final settings = await HiveStorage.getSettings();
+    try {
+      final Map<String, dynamic> settings = await HiveStorage.getSettings();
+      if (!mounted) return;
 
       if (settings.isNotEmpty) {
         setState(() {
-          _maxLLMCallsPerUser = settings['max_llm_calls_per_user'] ?? 50;
-          _maxTokensPerUser = settings['max_tokens_per_user'] ?? 10000;
-          _enableRAG = settings['enable_rag'] ?? true;
-          _selectedLLMModel =
-              settings['llm_model'] ?? 'claude-3-sonnet-20240229';
+          _maxLlmCallsPerUser =
+              _asInt(settings['max_llm_calls_per_user']) ?? 50;
+          _maxTokensPerUser = _asInt(settings['max_tokens_per_user']) ?? 10000;
+          _enableRag = settings['enable_rag'] as bool? ?? true;
+          _selectedLlmModel =
+              (settings['llm_model'] ?? 'claude-3-sonnet-20240229').toString();
           _enableAutoRecommendations =
-              settings['enable_auto_recommendations'] ?? true;
-          _minCompatibilityScore = settings['min_compatibility_score'] ?? 60;
+              settings['enable_auto_recommendations'] as bool? ?? true;
+          _minCompatibilityScore =
+              _asInt(settings['min_compatibility_score']) ?? 60;
 
-          if (settings['dimension_weights'] != null) {
-            final weights =
-                Map<String, double>.from(settings['dimension_weights']);
-            _dimensionWeights.updateAll((key, value) => weights[key] ?? 1.0);
+          final dynamic weights = settings['dimension_weights'];
+          if (weights is Map) {
+            for (final String key in _dimensionWeights.keys) {
+              final dynamic value = weights[key];
+              if (value is num) _dimensionWeights[key] = value.toDouble();
+            }
           }
 
           _requireEmailVerification =
-              settings['require_email_verification'] ?? true;
-          _enableTwoFactorAuth = settings['enable_two_factor_auth'] ?? false;
-          _autoBlockSuspicious = settings['auto_block_suspicious'] ?? true;
-          _enableMaintenanceMode = settings['enable_maintenance_mode'] ?? false;
-          _selectedLanguage = settings['language'] ?? 'ar';
+              settings['require_email_verification'] as bool? ?? true;
+          _enableTwoFactorAuth =
+              settings['enable_two_factor_auth'] as bool? ?? false;
+          _autoBlockSuspicious =
+              settings['auto_block_suspicious'] as bool? ?? true;
+          _enableMaintenanceMode =
+              settings['enable_maintenance_mode'] as bool? ?? false;
+          _selectedLanguage = (settings['language'] ?? 'ar').toString();
         });
       }
 
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _animationController.forward();
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _errorMessage = 'فشل تحميل الإعدادات: ${e.toString()}';
-          _isLoading = false;
-        });
-      }
+      setState(() => _isLoading = false);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = 'تعذّر تحميل الإعدادات. حاول مرة أخرى.';
+        _isLoading = false;
+      });
     }
   }
 
+  int? _asInt(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '');
+  }
+
   Future<void> _saveSettings() async {
+    if (_isSaving) return;
     setState(() => _isSaving = true);
 
     try {
-      final settings = {
-        'max_llm_calls_per_user': _maxLLMCallsPerUser,
+      final Map<String, dynamic> settings = <String, dynamic>{
+        'max_llm_calls_per_user': _maxLlmCallsPerUser,
         'max_tokens_per_user': _maxTokensPerUser,
-        'enable_rag': _enableRAG,
-        'llm_model': _selectedLLMModel,
+        'enable_rag': _enableRag,
+        'llm_model': _selectedLlmModel,
         'enable_auto_recommendations': _enableAutoRecommendations,
         'min_compatibility_score': _minCompatibilityScore,
         'dimension_weights': _dimensionWeights,
@@ -172,431 +143,281 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen>
       };
 
       await HiveStorage.saveSettings(settings);
-
+      if (mounted) AppSnack.success(context, 'تم حفظ الإعدادات بنجاح');
+    } catch (_) {
       if (mounted) {
-        _showSnackBar('✅ تم حفظ الإعدادات بنجاح', Colors.green);
-      }
-    } catch (e) {
-      if (mounted) {
-        _showSnackBar('❌ خطأ: ${e.toString()}', Colors.red);
+        AppSnack.error(context, 'تعذّر حفظ الإعدادات. حاول مرة أخرى.');
       }
     } finally {
-      if (mounted) {
-        setState(() => _isSaving = false);
-      }
+      if (mounted) setState(() => _isSaving = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final AppColors c = context.appColors;
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        appBar: _buildAppBar(),
+        backgroundColor: c.background,
         body: _isLoading
-            ? const Center(
-                child: CircularProgressIndicator(color: AppTheme.primary),
-              )
+            ? const AppLoadingState(message: 'جارٍ تحميل الإعدادات...')
             : _errorMessage != null
-                ? _buildErrorState()
-                : FadeTransition(
-                    opacity: _fadeAnimation,
-                    child: SlideTransition(
-                      position: _slideAnimation,
-                      child: RefreshIndicator(
-                        onRefresh: _loadSettings,
-                        child: SingleChildScrollView(
-                          physics: const AlwaysScrollableScrollPhysics(
-                            parent: BouncingScrollPhysics(),
-                          ),
-                          padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _buildHeader(),
-                              const SizedBox(height: 24),
-                              _buildLLMSettings(),
-                              const SizedBox(height: 20),
-                              _buildRecommendationSettings(),
-                              const SizedBox(height: 20),
-                              _buildSecuritySettings(),
-                              const SizedBox(height: 20),
-                              _buildGeneralSettings(),
-                              const SizedBox(height: 28),
-                              _buildSaveButton(),
-                            ],
+                ? AppErrorState(
+                    message: _errorMessage!,
+                    onRetry: _loadSettings,
+                  )
+                : RefreshIndicator(
+                    onRefresh: _loadSettings,
+                    child: CustomScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: BouncingScrollPhysics(),
+                      ),
+                      slivers: <Widget>[
+                        AppSliverPageHeader(
+                          title: 'إعدادات المنصة',
+                          subtitle: 'الذكاء الاصطناعي والتوصية والأمان',
+                          expandedHeight: 132,
+                          actions: <Widget>[
+                            IconButton(
+                              tooltip: 'حفظ الإعدادات',
+                              onPressed: _isSaving ? null : _saveSettings,
+                              icon: _isSaving
+                                  ? SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.2,
+                                        color: c.onPrimary,
+                                      ),
+                                    )
+                                  : Icon(
+                                      Icons.save_rounded,
+                                      color: c.onPrimary,
+                                    ),
+                            ),
+                            const SizedBox(width: AppSpacing.xxs),
+                          ],
+                        ),
+                        SliverToBoxAdapter(
+                          child: AppPageBody(
+                            padding: EdgeInsets.fromLTRB(
+                              context.pagePadding.horizontal / 2,
+                              AppSpacing.lg,
+                              context.pagePadding.horizontal / 2,
+                              AppSpacing.xxxl,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                _buildAiSettings(c),
+                                const SizedBox(height: AppSpacing.md),
+                                _buildRecommendationSettings(c),
+                                const SizedBox(height: AppSpacing.md),
+                                _buildSecuritySettings(c),
+                                const SizedBox(height: AppSpacing.md),
+                                _buildGeneralSettings(c),
+                                const SizedBox(height: AppSpacing.xl),
+                                AppPrimaryButton(
+                                  label: 'حفظ الإعدادات',
+                                  icon: Icons.save_rounded,
+                                  loading: _isSaving,
+                                  onPressed: _saveSettings,
+                                ),
+                                const SizedBox(height: AppSpacing.xs),
+                                Text(
+                                  'تُحفظ الإعدادات محلياً على هذا الجهاز.',
+                                  textAlign: TextAlign.center,
+                                  style:
+                                      context.textStyles.labelSmall?.copyWith(
+                                    color: c.textHint,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
       ),
     );
   }
 
-  AppBar _buildAppBar() {
-    return AppBar(
-      backgroundColor: Colors.white,
-      elevation: 0,
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back_rounded,
-            color: AppTheme.primaryContainer),
-        onPressed: () => Navigator.pop(context),
-      ),
-      title: const Text(
-        'إعدادات المنصة',
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          color: AppTheme.primaryContainer,
-        ),
-      ),
-      centerTitle: true,
-    );
-  }
-
-  Widget _buildHeader() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppTheme.primary, AppTheme.primaryContainer],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.primary.withValues(alpha: 0.25),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '⚙️ إعدادات المنصة',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white70,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'تحكم بإعدادات الذكاء الاصطناعي، التوصية، والأمان',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Center(
-              child: Icon(
-                Icons.settings_rounded,
-                size: 24,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLLMSettings() {
-    return _buildSettingsCard(
-      title: '🤖 إعدادات الذكاء الاصطناعي',
+  Widget _buildAiSettings(AppColors c) {
+    return AppFormSection(
+      title: 'إعدادات الذكاء الاصطناعي',
+      subtitle: 'حدود الاستخدام ونموذج اللغة',
       icon: Icons.auto_awesome_rounded,
-      color: const Color(0xFF8B5CF6),
-      children: [
-        _buildSlider(
+      children: <Widget>[
+        _slider(
+          c,
           label: 'الحد الأقصى للمكالمات لكل مستخدم',
-          value: _maxLLMCallsPerUser.toDouble(),
+          value: _maxLlmCallsPerUser.toDouble(),
           min: 10,
           max: 200,
           divisions: 19,
-          onChanged: (v) => setState(() => _maxLLMCallsPerUser = v.round()),
-          suffix: 'مكالمة',
+          display: '$_maxLlmCallsPerUser مكالمة',
+          onChanged: (double value) =>
+              setState(() => _maxLlmCallsPerUser = value.round()),
         ),
-        const SizedBox(height: 12),
-        _buildSlider(
-          label: 'الحد الأقصى للرموز (Tokens) لكل مستخدم',
+        _slider(
+          c,
+          label: 'الحد الأقصى للرموز لكل مستخدم',
           value: _maxTokensPerUser.toDouble(),
           min: 1000,
           max: 50000,
           divisions: 49,
-          onChanged: (v) => setState(() => _maxTokensPerUser = v.round()),
-          suffix: 'رمز',
-          formatValue: (v) => '${(v / 1000).toStringAsFixed(0)}K',
+          display: '${(_maxTokensPerUser / 1000).round()}K رمز',
+          onChanged: (double value) =>
+              setState(() => _maxTokensPerUser = value.round()),
         ),
-        const SizedBox(height: 12),
-        _buildDropdown(
+        AppDropdownField<String>(
           label: 'نموذج اللغة',
-          value: _selectedLLMModel,
-          items: _llmModels,
-          onChanged: (String value) {
-            setState(() => _selectedLLMModel = value);
-          },
-          getLabel: (v) {
-            switch (v) {
-              case 'claude-3-opus-20240229':
-                return 'Claude 3 Opus (الأقوى)';
-              case 'claude-3-sonnet-20240229':
-                return 'Claude 3 Sonnet (المتوازن)';
-              case 'claude-3-haiku-20240307':
-                return 'Claude 3 Haiku (الأسرع)';
-              case 'gpt-4-turbo-preview':
-                return 'GPT-4 Turbo';
-              case 'gpt-3.5-turbo':
-                return 'GPT-3.5 Turbo';
-              default:
-                return v;
-            }
+          value: _selectedLlmModel,
+          icon: Icons.memory_rounded,
+          items: _llmModels
+              .map(
+                (String value) => DropdownMenuItem<String>(
+                  value: value,
+                  child: Text(_llmLabel(value)),
+                ),
+              )
+              .toList(),
+          onChanged: (String? value) {
+            if (value != null) setState(() => _selectedLlmModel = value);
           },
         ),
-        const SizedBox(height: 8),
-        _buildSwitch(
-          label: 'تفعيل تقنية RAG',
+        AppSwitchTile(
+          title: 'تفعيل تقنية RAG',
           subtitle: 'استخدام قاعدة المعرفة لتحسين دقة الإجابات',
-          value: _enableRAG,
-          onChanged: (v) => setState(() => _enableRAG = v),
+          icon: Icons.hub_outlined,
+          value: _enableRag,
+          onChanged: (bool value) => setState(() => _enableRag = value),
         ),
       ],
     );
   }
 
-  Widget _buildRecommendationSettings() {
-    return _buildSettingsCard(
-      title: '🎯 إعدادات نظام التوصية',
-      icon: Icons.recommend_rounded,
-      color: const Color(0xFF22C55E),
-      children: [
-        _buildSlider(
+  String _llmLabel(String value) {
+    return switch (value) {
+      'claude-3-opus-20240229' => 'Claude 3 Opus (الأقوى)',
+      'claude-3-sonnet-20240229' => 'Claude 3 Sonnet (المتوازن)',
+      'claude-3-haiku-20240307' => 'Claude 3 Haiku (الأسرع)',
+      'gpt-4-turbo-preview' => 'GPT-4 Turbo',
+      'gpt-3.5-turbo' => 'GPT-3.5 Turbo',
+      _ => value,
+    };
+  }
+
+  Widget _buildRecommendationSettings(AppColors c) {
+    return AppFormSection(
+      title: 'نظام التوصية',
+      subtitle: 'حدود التوافق وأوزان الأبعاد',
+      icon: Icons.recommend_outlined,
+      children: <Widget>[
+        _slider(
+          c,
           label: 'الحد الأدنى لنسبة التوافق',
           value: _minCompatibilityScore.toDouble(),
           min: 30,
           max: 90,
           divisions: 6,
-          onChanged: (v) => setState(() => _minCompatibilityScore = v.round()),
-          suffix: '%',
+          display: '$_minCompatibilityScore%',
+          onChanged: (double value) =>
+              setState(() => _minCompatibilityScore = value.round()),
         ),
-        const SizedBox(height: 8),
-        _buildSwitch(
-          label: 'تفعيل التوصيات التلقائية',
-          subtitle: 'عرض توصيات للطلاب تلقائياً بعد إكمال التقييم',
+        AppSwitchTile(
+          title: 'التوصيات التلقائية',
+          subtitle: 'عرض توصيات للطلاب بعد إكمال التقييم',
+          icon: Icons.auto_fix_high_rounded,
           value: _enableAutoRecommendations,
-          onChanged: (v) => setState(() => _enableAutoRecommendations = v),
+          onChanged: (bool value) =>
+              setState(() => _enableAutoRecommendations = value),
         ),
-        const SizedBox(height: 12),
-        const Text(
+        const SizedBox(height: AppSpacing.xs),
+        Text(
           'أوزان أبعاد التوصية',
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.primaryContainer,
+          style: context.textStyles.labelLarge?.copyWith(
+            color: c.textPrimary,
+            fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(height: 8),
-        ..._dimensionWeights.keys.map((key) => _buildWeightSlider(key)),
+        ..._dimensionWeights.keys.map(
+          (String key) => _weightSlider(c, key),
+        ),
       ],
     );
   }
 
-  Widget _buildWeightSlider(String key) {
+  Widget _weightSlider(AppColors c, String key) {
+    final double value = _dimensionWeights[key] ?? 1;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 80,
-            child: Text(
-              _getDimensionName(key),
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
-            ),
-          ),
-          Expanded(
-            child: Slider(
-              value: _dimensionWeights[key]!,
-              min: 0,
-              max: 2,
-              divisions: 20,
-              activeColor: const Color(0xFF22C55E),
-              inactiveColor: Colors.grey.shade200,
-              onChanged: (v) => setState(() => _dimensionWeights[key] = v),
-            ),
-          ),
-          SizedBox(
-            width: 40,
-            child: Text(
-              _dimensionWeights[key]!.toStringAsFixed(1),
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.primary,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSecuritySettings() {
-    return _buildSettingsCard(
-      title: '🔒 إعدادات الأمان',
-      icon: Icons.security_rounded,
-      color: const Color(0xFF3B82F6),
-      children: [
-        _buildSwitch(
-          label: 'طلب توثيق البريد الإلكتروني',
-          subtitle: 'طلب من المستخدمين توثيق بريدهم الإلكتروني عند التسجيل',
-          value: _requireEmailVerification,
-          onChanged: (v) => setState(() => _requireEmailVerification = v),
-        ),
-        _buildSwitch(
-          label: 'تفعيل المصادقة الثنائية (2FA)',
-          subtitle: 'طبقة أمان إضافية للمستخدمين',
-          value: _enableTwoFactorAuth,
-          onChanged: (v) => setState(() => _enableTwoFactorAuth = v),
-        ),
-        _buildSwitch(
-          label: 'الحظر التلقائي للحسابات المشبوهة',
-          subtitle: 'حظر الحسابات تلقائياً عند اكتشاف نشاط غير طبيعي',
-          value: _autoBlockSuspicious,
-          onChanged: (v) => setState(() => _autoBlockSuspicious = v),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildGeneralSettings() {
-    return _buildSettingsCard(
-      title: '🌐 إعدادات عامة',
-      icon: Icons.public_rounded,
-      color: const Color(0xFFF97316),
-      children: [
-        _buildDropdown(
-          label: 'اللغة الافتراضية',
-          value: _selectedLanguage,
-          items: _languages,
-          onChanged: (String value) {
-            setState(() => _selectedLanguage = value);
-          },
-          getLabel: (v) => v == 'ar' ? 'العربية' : 'English',
-        ),
-        _buildSwitch(
-          label: 'وضع الصيانة',
-          subtitle: 'تعطيل المنصة للمستخدمين مع إبقاء الإدارة فقط',
-          value: _enableMaintenanceMode,
-          onChanged: (v) => setState(() => _enableMaintenanceMode = v),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSettingsCard({
-    required String title,
-    required IconData icon,
-    required Color color,
-    required List<Widget> children,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        children: <Widget>[
           Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  _dimensionName(key),
+                  style: context.textStyles.labelMedium?.copyWith(
+                    color: c.textSecondary,
+                  ),
                 ),
-                child: Icon(icon, color: color, size: 20),
               ),
-              const SizedBox(width: 10),
               Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.primaryContainer,
+                value.toStringAsFixed(1),
+                style: context.textStyles.labelMedium?.copyWith(
+                  color: c.primaryText,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          ...children,
+          Slider(
+            value: value,
+            min: 0,
+            max: 2,
+            divisions: 20,
+            label: value.toStringAsFixed(1),
+            onChanged: (double next) =>
+                setState(() => _dimensionWeights[key] = next),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildSlider({
+  Widget _slider(
+    AppColors c, {
     required String label,
     required double value,
     required double min,
     required double max,
     required int divisions,
+    required String display,
     required ValueChanged<double> onChanged,
-    String suffix = '',
-    String? Function(double)? formatValue,
   }) {
-    String getDisplayValue() {
-      if (formatValue != null) {
-        final result = formatValue(value);
-        return result ?? '${value.round()}$suffix';
-      }
-      return '${value.round()}$suffix';
-    }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+      children: <Widget>[
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              label,
-              style: const TextStyle(
-                  fontSize: 13, color: AppTheme.primaryContainer),
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                label,
+                style: context.textStyles.labelMedium?.copyWith(
+                  color: c.textSecondary,
+                ),
+              ),
             ),
             Text(
-              getDisplayValue(),
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.primary,
+              display,
+              style: context.textStyles.labelMedium?.copyWith(
+                color: c.primaryText,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ],
@@ -606,181 +427,90 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen>
           min: min,
           max: max,
           divisions: divisions,
-          activeColor: AppTheme.primary,
-          inactiveColor: Colors.grey.shade200,
+          label: display,
           onChanged: onChanged,
         ),
       ],
     );
   }
 
-  Widget _buildSwitch({
-    required String label,
-    required String subtitle,
-    required bool value,
-    required ValueChanged<bool> onChanged,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(
-          label,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+  Widget _buildSecuritySettings(AppColors c) {
+    return AppFormSection(
+      title: 'الأمان',
+      subtitle: 'حماية الحسابات والتحقق من الهوية',
+      icon: Icons.security_rounded,
+      children: <Widget>[
+        AppSwitchTile(
+          title: 'توثيق البريد الإلكتروني',
+          subtitle: 'طلب توثيق البريد عند التسجيل',
+          icon: Icons.mark_email_read_outlined,
+          value: _requireEmailVerification,
+          onChanged: (bool value) =>
+              setState(() => _requireEmailVerification = value),
         ),
-        subtitle: Text(
-          subtitle,
-          style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+        AppSwitchTile(
+          title: 'المصادقة الثنائية (2FA)',
+          subtitle: 'طبقة أمان إضافية للحسابات',
+          icon: Icons.verified_user_outlined,
+          value: _enableTwoFactorAuth,
+          onChanged: (bool value) =>
+              setState(() => _enableTwoFactorAuth = value),
         ),
-        value: value,
-        onChanged: onChanged,
-        activeColor: AppTheme.primary,
-        dense: true,
-      ),
-    );
-  }
-
-  Widget _buildDropdown({
-    required String label,
-    required String value,
-    required List<String> items,
-    required ValueChanged<String> onChanged,
-    required String Function(String) getLabel,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style:
-              const TextStyle(fontSize: 13, color: AppTheme.primaryContainer),
-        ),
-        const SizedBox(height: 4),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: Colors.grey.shade200, width: 1.2),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: value,
-              isExpanded: true,
-              icon: const Icon(Icons.arrow_drop_down_rounded),
-              items: items.map((item) {
-                return DropdownMenuItem<String>(
-                  value: item,
-                  child: Text(
-                    getLabel(item),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppTheme.primaryContainer,
-                    ),
-                  ),
-                );
-              }).toList(),
-              onChanged: (String? newValue) {
-                if (newValue != null) {
-                  onChanged(newValue);
-                }
-              },
-            ),
-          ),
+        AppSwitchTile(
+          title: 'الحظر التلقائي للحسابات المشبوهة',
+          subtitle: 'حظر الحسابات عند اكتشاف نشاط غير طبيعي',
+          icon: Icons.gpp_bad_outlined,
+          value: _autoBlockSuspicious,
+          onChanged: (bool value) =>
+              setState(() => _autoBlockSuspicious = value),
         ),
       ],
     );
   }
 
-  Widget _buildSaveButton() {
-    return SizedBox(
-      width: double.infinity,
-      height: 56,
-      child: ElevatedButton(
-        onPressed: _isSaving ? null : _saveSettings,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppTheme.primary,
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: AppTheme.primary.withValues(alpha: 0.6),
-          elevation: 0,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        ),
-        child: _isSaving
-            ? const SizedBox(
-                height: 22,
-                width: 22,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2.4,
+  Widget _buildGeneralSettings(AppColors c) {
+    return AppFormSection(
+      title: 'إعدادات عامة',
+      subtitle: 'اللغة وحالة المنصة',
+      icon: Icons.public_rounded,
+      children: <Widget>[
+        AppDropdownField<String>(
+          label: 'اللغة الافتراضية',
+          value: _selectedLanguage,
+          icon: Icons.language_rounded,
+          items: _languages
+              .map(
+                (String value) => DropdownMenuItem<String>(
+                  value: value,
+                  child: Text(value == 'ar' ? 'العربية' : 'English'),
                 ),
               )
-            : const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.save_rounded, size: 20),
-                  SizedBox(width: 8),
-                  Text(
-                    'حفظ الإعدادات',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                  ),
-                ],
-              ),
-      ),
+              .toList(),
+          onChanged: (String? value) {
+            if (value != null) setState(() => _selectedLanguage = value);
+          },
+        ),
+        AppSwitchTile(
+          title: 'وضع الصيانة',
+          subtitle: 'تعطيل المنصة للمستخدمين مع إبقاء الإدارة',
+          icon: Icons.construction_outlined,
+          value: _enableMaintenanceMode,
+          onChanged: (bool value) =>
+              setState(() => _enableMaintenanceMode = value),
+        ),
+      ],
     );
   }
 
-  Widget _buildErrorState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.error_outline_rounded,
-                size: 64, color: Colors.grey.shade400),
-            const SizedBox(height: 16),
-            Text(
-              _errorMessage!,
-              style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              onPressed: _loadSettings,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('إعادة المحاولة'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primary,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showSnackBar(String message, Color color) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.all(16),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          backgroundColor: color,
-          content: Text(
-            message,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
-          ),
-          duration: const Duration(seconds: 2),
-        ),
-      );
+  String _dimensionName(String key) {
+    return switch (key) {
+      'programming' => 'البرمجة',
+      'math' => 'الرياضيات',
+      'communication' => 'التواصل',
+      'research' => 'البحث العلمي',
+      'practical' => 'الجانب العملي',
+      'management' => 'الإدارة',
+      _ => key,
+    };
   }
 }

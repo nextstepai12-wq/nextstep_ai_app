@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'package:nextstep_ai_app/core/helpers/hive_storage.dart';
+import 'package:nextstep_ai_app/core/networking/supabase_service.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
-import 'package:nextstep_ai_app/core/widgets/app_card.dart';
+import 'package:nextstep_ai_app/core/widgets/app_form.dart';
 import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
 
@@ -90,22 +92,66 @@ class _AdminAddUserScreenState extends State<AdminAddUserScreen>
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
     setState(() => _isSubmitting = true);
 
-    await Future.delayed(const Duration(milliseconds: 900));
+    final Map<String, dynamic> base =
+        widget.isEditing && widget.userData != null
+            ? Map<String, dynamic>.from(widget.userData!)
+            : <String, dynamic>{};
 
-    if (!mounted) return;
-    setState(() => _isSubmitting = false);
+    final Map<String, dynamic> user = <String, dynamic>{
+      ...base,
+      'id': base['id'] ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      'name': _nameController.text.trim(),
+      'email': _emailController.text.trim(),
+      'role': _selectedRole,
+      'email_confirmed': base['email_confirmed'] ?? false,
+      'created_at': base['created_at'] ?? DateTime.now().toIso8601String(),
+      'updated_at': DateTime.now().toIso8601String(),
+    };
 
-    _showResultSnackBar(
-        widget.isEditing ? 'تم حفظ التعديلات بنجاح' : 'تم إنشاء الحساب بنجاح');
-    Navigator.pop(context, true);
-  }
+    try {
+      final SupabaseService service = SupabaseService();
+      if (!widget.isEditing) {
+        await service.signUpWithEmail(
+          email: user['email'] as String,
+          password: _passwordController.text,
+          fullName: user['name'] as String,
+          role: _selectedRole,
+        );
+      }
 
-  void _showResultSnackBar(String message) {
-    AppSnack.success(context, message);
+      List<Map<String, dynamic>> cached = <Map<String, dynamic>>[];
+      try {
+        final dynamic stored =
+            await HiveStorage.getData('users_cache', 'users');
+        if (stored is List) {
+          cached = List<Map<String, dynamic>>.from(stored);
+        }
+      } catch (_) {}
+
+      cached.removeWhere(
+        (Map<String, dynamic> item) =>
+            item['id'].toString() == user['id'].toString(),
+      );
+      cached.insert(0, user);
+      await HiveStorage.saveData('users_cache', 'users', cached);
+
+      if (!mounted) return;
+      AppSnack.success(
+        context,
+        widget.isEditing ? 'تم حفظ التعديلات بنجاح' : 'تم إنشاء الحساب بنجاح',
+      );
+      Navigator.pop(context, true);
+    } catch (_) {
+      if (mounted) {
+        AppSnack.error(context, 'تعذّر حفظ بيانات المستخدم. حاول مرة أخرى.');
+      }
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   @override
@@ -244,141 +290,97 @@ class _AdminAddUserScreenState extends State<AdminAddUserScreen>
   }
 
   Widget _buildFormCard() {
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _fieldLabel('الاسم الكامل'),
-          const SizedBox(height: 8),
-          _buildTextField(
-            controller: _nameController,
-            hint: 'مثال: أحمد محمد',
-            icon: Icons.person_outline_rounded,
-            validator: (v) =>
-                (v == null || v.trim().isEmpty) ? 'الرجاء إدخال الاسم' : null,
-          ),
-          const SizedBox(height: 18),
-          _fieldLabel('البريد الإلكتروني'),
-          const SizedBox(height: 8),
-          _buildTextField(
-            controller: _emailController,
-            hint: 'user@example.com',
-            icon: Icons.mail_outline_rounded,
-            keyboardType: TextInputType.emailAddress,
-            ltr: true,
-            validator: (v) {
-              if (v == null || v.isEmpty)
-                return 'الرجاء إدخال البريد الإلكتروني';
-              if (!v.contains('@') || !v.contains('.'))
-                return 'بريد إلكتروني غير صحيح';
-              return null;
-            },
-          ),
-          const SizedBox(height: 18),
-          _fieldLabel(
-              widget.isEditing ? 'كلمة مرور جديدة (اختياري)' : 'كلمة المرور'),
-          const SizedBox(height: 8),
-          _buildTextField(
-            controller: _passwordController,
-            hint: widget.isEditing
-                ? 'اتركها فارغة للإبقاء على القديمة'
-                : '••••••••',
-            icon: Icons.lock_outline_rounded,
-            obscure: _obscurePassword,
-            ltr: true,
-            suffix: IconButton(
-              tooltip: _obscurePassword
-                  ? 'إظهار كلمة المرور'
-                  : 'إخفاء كلمة المرور',
-              icon: Icon(
-                _obscurePassword
-                    ? Icons.visibility_off_rounded
-                    : Icons.visibility_rounded,
-                color: context.appColors.textSecondary,
-                size: 20,
-              ),
-              onPressed: () =>
-                  setState(() => _obscurePassword = !_obscurePassword),
+    return AppFormSection(
+      title: 'بيانات المستخدم',
+      subtitle: 'الاسم والبريد الإلكتروني وكلمة المرور',
+      icon: Icons.person_outline_rounded,
+      children: <Widget>[
+        AppTextField(
+          controller: _nameController,
+          label: 'الاسم الكامل',
+          hint: 'مثال: أحمد محمد',
+          icon: Icons.person_outline_rounded,
+          textInputAction: TextInputAction.next,
+          validator: (v) =>
+              (v == null || v.trim().isEmpty) ? 'الرجاء إدخال الاسم' : null,
+        ),
+        AppTextField(
+          controller: _emailController,
+          label: 'البريد الإلكتروني',
+          hint: 'user@example.com',
+          icon: Icons.mail_outline_rounded,
+          keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.next,
+          ltr: true,
+          validator: (v) {
+            if (v == null || v.isEmpty) {
+              return 'الرجاء إدخال البريد الإلكتروني';
+            }
+            if (!v.contains('@') || !v.contains('.')) {
+              return 'بريد إلكتروني غير صحيح';
+            }
+            return null;
+          },
+        ),
+        AppTextField(
+          controller: _passwordController,
+          label: widget.isEditing ? 'كلمة مرور جديدة (اختياري)' : 'كلمة المرور',
+          hint: widget.isEditing
+              ? 'اتركها فارغة للإبقاء على القديمة'
+              : '••••••••',
+          icon: Icons.lock_outline_rounded,
+          obscureText: _obscurePassword,
+          ltr: true,
+          suffixIcon: IconButton(
+            tooltip:
+                _obscurePassword ? 'إظهار كلمة المرور' : 'إخفاء كلمة المرور',
+            icon: Icon(
+              _obscurePassword
+                  ? Icons.visibility_off_rounded
+                  : Icons.visibility_rounded,
+              color: context.appColors.textSecondary,
+              size: 20,
             ),
-            validator: (v) {
-              if (widget.isEditing && (v == null || v.isEmpty)) return null;
-              if (v == null || v.isEmpty) return 'الرجاء إدخال كلمة المرور';
-              if (v.length < 6) return 'يجب أن تكون 6 أحرف على الأقل';
-              return null;
-            },
+            onPressed: () =>
+                setState(() => _obscurePassword = !_obscurePassword),
           ),
-          const SizedBox(height: 18),
-          _fieldLabel('تأكيد كلمة المرور'),
-          const SizedBox(height: 8),
-          _buildTextField(
-            controller: _confirmPasswordController,
-            hint: '••••••••',
-            icon: Icons.lock_outline_rounded,
-            obscure: _obscureConfirm,
-            ltr: true,
-            suffix: IconButton(
-              tooltip: _obscureConfirm
-                  ? 'إظهار كلمة المرور'
-                  : 'إخفاء كلمة المرور',
-              icon: Icon(
-                _obscureConfirm
-                    ? Icons.visibility_off_rounded
-                    : Icons.visibility_rounded,
-                color: context.appColors.textSecondary,
-                size: 20,
-              ),
-              onPressed: () =>
-                  setState(() => _obscureConfirm = !_obscureConfirm),
+          validator: (v) {
+            if (widget.isEditing && (v == null || v.isEmpty)) return null;
+            if (v == null || v.isEmpty) return 'الرجاء إدخال كلمة المرور';
+            if (v.length < 6) return 'يجب أن تكون 6 أحرف على الأقل';
+            return null;
+          },
+        ),
+        AppTextField(
+          controller: _confirmPasswordController,
+          label: 'تأكيد كلمة المرور',
+          hint: '••••••••',
+          icon: Icons.lock_outline_rounded,
+          obscureText: _obscureConfirm,
+          ltr: true,
+          suffixIcon: IconButton(
+            tooltip:
+                _obscureConfirm ? 'إظهار كلمة المرور' : 'إخفاء كلمة المرور',
+            icon: Icon(
+              _obscureConfirm
+                  ? Icons.visibility_off_rounded
+                  : Icons.visibility_rounded,
+              color: context.appColors.textSecondary,
+              size: 20,
             ),
-            validator: (v) {
-              if (widget.isEditing && _passwordController.text.isEmpty)
-                return null;
-              if (v != _passwordController.text)
-                return 'كلمتا المرور غير متطابقتين';
-              return null;
-            },
+            onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _fieldLabel(String text) {
-    return Text(
-      text,
-      style: context.textStyles.labelMedium?.copyWith(
-        fontWeight: FontWeight.w600,
-        color: context.appColors.textPrimary,
-      ),
-    );
-  }
-
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String hint,
-    required IconData icon,
-    required String? Function(String?) validator,
-    TextInputType? keyboardType,
-    bool obscure = false,
-    bool ltr = false,
-    Widget? suffix,
-  }) {
-    return TextFormField(
-      controller: controller,
-      obscureText: obscure,
-      keyboardType: keyboardType,
-      textDirection: ltr ? TextDirection.ltr : TextDirection.rtl,
-      textAlign: ltr ? TextAlign.left : TextAlign.right,
-      style: context.textStyles.bodyMedium,
-      validator: validator,
-      decoration: InputDecoration(
-        hintText: hint,
-        prefixIcon: Icon(icon, size: 20),
-        suffixIcon: suffix,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      ),
+          validator: (v) {
+            if (widget.isEditing && _passwordController.text.isEmpty) {
+              return null;
+            }
+            if (v != _passwordController.text) {
+              return 'كلمتا المرور غير متطابقتين';
+            }
+            return null;
+          },
+        ),
+      ],
     );
   }
 

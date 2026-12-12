@@ -79,8 +79,6 @@ class _AssessmentScreenState extends State<AssessmentScreen>
     super.dispose();
   }
 
-  
-
   String _dimName(String key) => switch (key) {
         'programming' => 'البرمجة',
         'math' => 'الرياضيات',
@@ -123,8 +121,6 @@ class _AssessmentScreenState extends State<AssessmentScreen>
 
   double get _progress =>
       _totalQuestions > 0 ? _answers.length / _totalQuestions : 0;
-
-  
 
   List<Map<String, dynamic>> _getDefaultQuestions() {
     return [
@@ -231,8 +227,6 @@ class _AssessmentScreenState extends State<AssessmentScreen>
   Future<void> _saveAnswers() async {
     await HiveStorage.saveData('assessment_cache', 'answers', _answers);
   }
-
-  
 
   void _selectAnswer(int qIndex, int value) {
     HapticFeedback.lightImpact();
@@ -439,8 +433,6 @@ class _AssessmentScreenState extends State<AssessmentScreen>
       );
   }
 
-  
-
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).extension<AppColors>() ?? AppColors.light;
@@ -462,8 +454,6 @@ class _AssessmentScreenState extends State<AssessmentScreen>
       ),
     );
   }
-
-  
 
   Widget _buildLoading(AppColors c) {
     return Stack(
@@ -517,8 +507,6 @@ class _AssessmentScreenState extends State<AssessmentScreen>
     );
   }
 
-  
-
   Widget _gradientBg(AppColors c) {
     return Positioned(
       top: 0,
@@ -539,8 +527,6 @@ class _AssessmentScreenState extends State<AssessmentScreen>
       ),
     );
   }
-
-  
 
   Widget _buildHeader(AppColors c) {
     return Positioned(
@@ -595,8 +581,8 @@ class _AssessmentScreenState extends State<AssessmentScreen>
                           'حفظ تلقائي للمحاولات',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              fontSize: 10, color: c.textSecondary),
+                          style:
+                              TextStyle(fontSize: 10, color: c.textSecondary),
                         ),
                       ),
                     ],
@@ -627,8 +613,6 @@ class _AssessmentScreenState extends State<AssessmentScreen>
       ),
     );
   }
-
-  
 
   Widget _buildQuestionFlow(AppColors c) {
     final q = _questions[_currentQuestionIndex];
@@ -667,8 +651,6 @@ class _AssessmentScreenState extends State<AssessmentScreen>
     );
   }
 
-  
-
   Widget _buildProgressCard(AppColors c, String dim) {
     final pct = (_progress * 100).toInt();
     final remaining = _totalQuestions - _answers.length;
@@ -706,8 +688,7 @@ class _AssessmentScreenState extends State<AssessmentScreen>
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.quiz_rounded,
-                              color: c.primary, size: 14),
+                          Icon(Icons.quiz_rounded, color: c.primary, size: 14),
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
@@ -726,8 +707,7 @@ class _AssessmentScreenState extends State<AssessmentScreen>
                     if (remaining > 0)
                       Text(
                         'متبقي $remaining',
-                        style: TextStyle(
-                            fontSize: 11, color: c.textSecondary),
+                        style: TextStyle(fontSize: 11, color: c.textSecondary),
                       ),
                   ],
                 ),
@@ -779,8 +759,6 @@ class _AssessmentScreenState extends State<AssessmentScreen>
       ),
     );
   }
-
-  
 
   Widget _buildQuestionCard(
       AppColors c, Map<String, dynamic> q, String dim, int? selected) {
@@ -845,8 +823,6 @@ class _AssessmentScreenState extends State<AssessmentScreen>
       ),
     );
   }
-
-  
 
   Widget _likertScale(AppColors c, int? selected) {
     const labels = [
@@ -932,8 +908,6 @@ class _AssessmentScreenState extends State<AssessmentScreen>
       }),
     );
   }
-
-  
 
   Widget _buildNavButtons(AppColors c) {
     final isLast = _currentQuestionIndex == _totalQuestions - 1;
@@ -1026,8 +1000,6 @@ class _AssessmentScreenState extends State<AssessmentScreen>
       ],
     );
   }
-
-  
 
   Widget _buildAnalyzing(AppColors c) {
     return Stack(
@@ -1179,8 +1151,6 @@ class _AssessmentScreenState extends State<AssessmentScreen>
       ),
     );
   }
-
-  
 
   Widget _buildResults(AppColors c) {
     final sorted = _dimensions.entries.toList()
@@ -1600,8 +1570,6 @@ class _AssessmentScreenState extends State<AssessmentScreen>
   }
 }
 
-
-
 class _RadarChartPainter extends CustomPainter {
   final Map<String, double> dimensions;
   final AppColors c;
@@ -1632,7 +1600,6 @@ class _RadarChartPainter extends CustomPainter {
     ];
     final angles = List.generate(6, (i) => (pi / 3) * i - pi / 2);
 
-    
     final webPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
@@ -1650,7 +1617,6 @@ class _RadarChartPainter extends CustomPainter {
       canvas.drawPath(path, webPaint);
     }
 
-    
     final axisPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
@@ -1663,7 +1629,6 @@ class _RadarChartPainter extends CustomPainter {
       );
     }
 
-    
     final dataPaint = Paint()
       ..style = PaintingStyle.fill
       ..color = c.primary.withValues(alpha: 0.2);
@@ -1683,7 +1648,6 @@ class _RadarChartPainter extends CustomPainter {
     canvas.drawPath(dataPath, dataPaint);
     canvas.drawPath(dataPath, strokePaint);
 
-    
     final dotPaint = Paint()..color = c.primary;
     for (int i = 0; i < 6; i++) {
       final val = (dimensions[keys[i]] ?? 50) / 100;
@@ -1692,7 +1656,6 @@ class _RadarChartPainter extends CustomPainter {
       canvas.drawCircle(Offset(x, y), 4, dotPaint);
     }
 
-    
     final labelPainter = TextPainter(textDirection: TextDirection.rtl);
     for (int i = 0; i < 6; i++) {
       final val = (dimensions[keys[i]] ?? 50).toInt();
@@ -1719,8 +1682,6 @@ class _RadarChartPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _RadarChartPainter old) => true;
 }
-
-
 
 class _ConfettiPainter extends CustomPainter {
   final double progress;

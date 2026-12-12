@@ -3,9 +3,6 @@ import 'package:flutter/material.dart';
 import '../theming/app_theme.dart';
 import 'app_buttons.dart';
 
-
-
-
 class AppPageHeader extends StatelessWidget {
   const AppPageHeader({
     super.key,
@@ -27,7 +24,6 @@ class AppPageHeader extends StatelessWidget {
   final bool gradient;
   final Widget? bottom;
 
-  
   final Widget? child;
 
   @override
@@ -129,7 +125,6 @@ class AppPageHeader extends StatelessWidget {
   }
 }
 
-
 class AppSliverPageHeader extends StatelessWidget {
   const AppSliverPageHeader({
     super.key,
@@ -190,9 +185,10 @@ class AppSliverPageHeader extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: context.textStyles.titleLarge?.copyWith(
+              style: context.textStyles.titleMedium?.copyWith(
                 color: c.onPrimary,
                 fontWeight: FontWeight.w800,
+                height: 1.25,
               ),
             ),
             if (subtitle != null)
@@ -200,8 +196,9 @@ class AppSliverPageHeader extends StatelessWidget {
                 subtitle!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: context.textStyles.bodySmall?.copyWith(
-                  color: c.onPrimary.withValues(alpha: 0.8),
+                style: context.textStyles.labelSmall?.copyWith(
+                  color: c.onPrimary.withValues(alpha: 0.82),
+                  height: 1.25,
                 ),
               ),
           ],

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theming/app_theme.dart';
 
-
 class AppSearchField extends StatelessWidget {
   const AppSearchField({
     super.key,

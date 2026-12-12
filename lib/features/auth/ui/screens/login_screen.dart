@@ -5,6 +5,9 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/networking/supabase_service.dart';
 import 'package:nextstep_ai_app/core/helpers/token_manager.dart';
+import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
+import 'package:nextstep_ai_app/core/widgets/app_card.dart';
+import 'package:nextstep_ai_app/core/widgets/app_dialogs.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -36,7 +39,7 @@ class _LoginScreenState extends State<LoginScreen>
       password: '123456789',
       role: 'student',
       icon: Icons.school_rounded,
-      color: Color(0xFF3B82F6),
+      color: Color(0xFF175CD3),
     ),
     _DevAccount(
       label: 'جامعة',
@@ -44,7 +47,7 @@ class _LoginScreenState extends State<LoginScreen>
       password: '123456789',
       role: 'university',
       icon: Icons.business_rounded,
-      color: Color(0xFF22C55E),
+      color: Color(0xFF067647),
     ),
     _DevAccount(
       label: 'إدارة',
@@ -52,7 +55,7 @@ class _LoginScreenState extends State<LoginScreen>
       password: '123456789',
       role: 'admin',
       icon: Icons.admin_panel_settings_rounded,
-      color: Color(0xFF8B5CF6),
+      color: Color(0xFF5B4BB7),
     ),
     _DevAccount(
       label: 'مركز تدريب',
@@ -60,7 +63,7 @@ class _LoginScreenState extends State<LoginScreen>
       password: '123456789',
       role: 'training_center',
       icon: Icons.workspace_premium_rounded,
-      color: Color(0xFFF97316),
+      color: Color(0xFFB54708),
     ),
   ];
 
@@ -95,368 +98,181 @@ class _LoginScreenState extends State<LoginScreen>
   }
 
   void _showNoInternetDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: [
-            Icon(Icons.wifi_off_rounded,
-                color: Colors.orange.shade700, size: 28),
-            const SizedBox(width: 12),
-            const Text(
-              'لا يوجد اتصال بالإنترنت',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+      builder: (dialogContext) {
+        final AppColors c = dialogContext.appColors;
+        return AlertDialog(
+          icon: Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: c.warningSoft,
+              shape: BoxShape.circle,
             ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'يبدو أنك غير متصل بالإنترنت. يرجى التحقق من اتصالك والمحاولة مرة أخرى.',
-              style: TextStyle(fontSize: 14, color: Colors.grey.shade700),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.orange.shade50,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.lightbulb_outline,
-                      color: Colors.orange.shade700, size: 20),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'تأكد من تشغيل الواي فاي أو بيانات الجوال',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.orange.shade800,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+            child: Icon(Icons.wifi_off_rounded, color: c.warning, size: 26),
+          ),
+          title: const Text(
+            'لا يوجد اتصال بالإنترنت',
+            textAlign: TextAlign.center,
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  'يبدو أنك غير متصل بالإنترنت. يرجى التحقق من اتصالك والمحاولة مرة أخرى.',
+                  style: dialogContext.textStyles.bodyMedium?.copyWith(
+                    color: c.textSecondary,
                   ),
-                ],
-              ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                const AppNoticeCard(
+                  message: 'تأكد من تشغيل الواي فاي أو بيانات الجوال',
+                  icon: Icons.lightbulb_outline_rounded,
+                  tone: AppNoticeTone.warning,
+                ),
+              ],
+            ),
+          ),
+          actionsAlignment: MainAxisAlignment.center,
+          actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          actions: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: AppSecondaryButton(
+                    label: 'حسناً',
+                    compact: true,
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: AppPrimaryButton(
+                    label: 'إعادة المحاولة',
+                    icon: Icons.refresh_rounded,
+                    compact: true,
+                    onPressed: () async {
+                      Navigator.of(dialogContext).pop();
+                      final bool hasInternet = await _checkInternet();
+                      if (!mounted) return;
+                      if (!hasInternet) {
+                        _showNoInternetDialog();
+                      }
+                    },
+                  ),
+                ),
+              ],
             ),
           ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('حسناً'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Navigator.pop(context);
-              final hasInternet = await _checkInternet();
-              if (!hasInternet) {
-                _showNoInternetDialog();
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primary,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: const Text('إعادة المحاولة'),
-          ),
-        ],
-        actionsAlignment: MainAxisAlignment.center,
-      ),
+        );
+      },
     );
   }
 
   void _showErrorDialog(String message) {
-    showDialog(
+    showDialog<void>(
       context: context,
       barrierDismissible: true,
-      barrierColor: Colors.black.withValues(alpha: 0.4),
-      builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
-        elevation: 0,
-        backgroundColor: Colors.transparent,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween<double>(begin: 0.0, end: 1.0),
-          duration: const Duration(milliseconds: 500),
-          curve: Curves.easeOut,
-          builder: (context, opacityValue, child) {
-            return Opacity(
-              opacity: opacityValue.clamp(0.0, 1.0),
-              child: TweenAnimationBuilder<double>(
-                tween: Tween<double>(begin: 0.7, end: 1.0),
-                duration: const Duration(milliseconds: 500),
-                curve: Curves.easeOutBack,
-                builder: (context, scaleValue, child) {
-                  return Transform.scale(scale: scaleValue, child: child);
-                },
-                child: child,
-              ),
-            );
-          },
-          child: Container(
-            width: double.infinity,
-            constraints: const BoxConstraints(maxWidth: 400),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(context).size.height * 0.85,
-              ),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(32),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(32),
+      builder: (dialogContext) {
+        final AppColors c = dialogContext.appColors;
+        return AlertDialog(
+          icon: Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: c.dangerSoft,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.close_rounded, color: c.danger, size: 26),
+          ),
+          title: const Text(
+            'فشل تسجيل الدخول',
+            textAlign: TextAlign.center,
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  'نعتذر، حدث خطأ أثناء محاولة تسجيل الدخول',
+                  style: dialogContext.textStyles.bodySmall?.copyWith(
+                    color: c.textSecondary,
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TweenAnimationBuilder<double>(
-                        tween: Tween<double>(begin: 1.0, end: 1.08),
-                        duration: const Duration(milliseconds: 1000),
-                        curve: Curves.easeInOut,
-                        builder: (context, scale, child) {
-                          return Transform.scale(
-                            scale: scale,
-                            child: Container(
-                              width: 100,
-                              height: 100,
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    Color(0xFFDC2626),
-                                    Color(0xFFEF4444)
-                                  ],
-                                ),
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0xFFDC2626)
-                                        .withValues(alpha: 0.25),
-                                    blurRadius: 40,
-                                    spreadRadius: 15,
-                                  ),
-                                ],
-                              ),
-                              child: const Center(
-                                child: Icon(Icons.close_rounded,
-                                    size: 48, color: Colors.white),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 24),
-                      const Text(
-                        'فشل تسجيل الدخول',
-                        style: TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w800,
-                          color: AppTheme.primaryContainer,
-                          letterSpacing: -0.5,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'نعتذر، حدث خطأ أثناء محاولة تسجيل الدخول',
-                        style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey.shade500,
-                            height: 1.4),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 20),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 18, vertical: 14),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Colors.red.shade50,
-                              Colors.red.shade100.withValues(alpha: 0.5)
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                              color: Colors.red.shade200, width: 1.5),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(Icons.error_outline_rounded,
-                                size: 22, color: Colors.red.shade700),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                message,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  height: 1.5,
-                                  color: Colors.red.shade800,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Colors.amber.shade50,
-                              Colors.orange.shade50
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                              color: Colors.amber.shade200, width: 1.2),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(6),
-                                  decoration: BoxDecoration(
-                                    color: Colors.amber.shade100,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    Icons.lightbulb_outline_rounded,
-                                    size: 16,
-                                    color: Colors.amber.shade700,
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Text(
-                                  'نصيحة',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.amber.shade800,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Padding(
-                              padding: const EdgeInsets.only(right: 30),
-                              child: Text(
-                                _getSuggestion(message),
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  color: Colors.amber.shade800,
-                                  fontWeight: FontWeight.w500,
-                                  height: 1.6,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: () => Navigator.pop(context),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: AppTheme.primaryContainer,
-                                side: BorderSide(color: Colors.grey.shade300),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16)),
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 16),
-                              ),
-                              child: const Text('إلغاء',
-                                  style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600)),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: ElevatedButton(
-                              onPressed: () {
-                                Navigator.pop(context);
-                                _login();
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppTheme.primary,
-                                foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16)),
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 16),
-                                elevation: 0,
-                              ),
-                              child: const Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.refresh_rounded, size: 20),
-                                  SizedBox(width: 8),
-                                  Text('إعادة المحاولة',
-                                      style: TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w700)),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text('لا تزال تواجه مشكلة؟',
-                              style: TextStyle(
-                                  fontSize: 13, color: Colors.grey.shade500)),
-                          TextButton(
-                            onPressed: () {
-                              Navigator.pop(context);
-                              context.push('/contact-us');
-                            },
-                            style: TextButton.styleFrom(
-                              foregroundColor: AppTheme.secondary,
-                              textStyle: const TextStyle(
-                                  fontSize: 13, fontWeight: FontWeight.w700),
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 4),
-                              minimumSize: Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            child: const Text('تواصل مع الدعم'),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                  textAlign: TextAlign.center,
                 ),
-              ),
+                const SizedBox(height: AppSpacing.md),
+                AppNoticeCard(
+                  message: message,
+                  icon: Icons.error_outline_rounded,
+                  tone: AppNoticeTone.danger,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppNoticeCard(
+                  title: 'نصيحة',
+                  message: _getSuggestion(message),
+                  icon: Icons.lightbulb_outline_rounded,
+                  tone: AppNoticeTone.warning,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppSpacing.xxs,
+                  children: <Widget>[
+                    Text(
+                      'لا تزال تواجه مشكلة؟',
+                      style: dialogContext.textStyles.bodySmall?.copyWith(
+                        color: c.textSecondary,
+                      ),
+                    ),
+                    AppInlineAction(
+                      label: 'تواصل مع الدعم',
+                      icon: Icons.support_agent_rounded,
+                      onPressed: () {
+                        Navigator.of(dialogContext).pop();
+                        context.push('/contact-us');
+                      },
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-        ),
-      ),
+          actionsAlignment: MainAxisAlignment.center,
+          actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          actions: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: AppSecondaryButton(
+                    label: 'إلغاء',
+                    compact: true,
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: AppPrimaryButton(
+                    label: 'إعادة المحاولة',
+                    icon: Icons.refresh_rounded,
+                    compact: true,
+                    onPressed: () {
+                      Navigator.of(dialogContext).pop();
+                      _login();
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 

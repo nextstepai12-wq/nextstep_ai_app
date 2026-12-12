@@ -39,10 +39,6 @@ class CenterProfileScreen extends StatelessWidget {
     );
   }
 
-  
-  
-  
-
   Widget _buildHeaderWithStats(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(bottom: 26.h),
@@ -411,10 +407,6 @@ class CenterProfileScreen extends StatelessWidget {
     );
   }
 
-  
-  
-  
-
   Widget _buildCompletionStrip(BuildContext context) {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 16.w),
@@ -494,10 +486,6 @@ class CenterProfileScreen extends StatelessWidget {
       ),
     );
   }
-
-  
-  
-  
 
   Widget _buildQuickAccess(BuildContext context) {
     return Padding(
@@ -615,10 +603,6 @@ class CenterProfileScreen extends StatelessWidget {
       ),
     );
   }
-
-  
-  
-  
 
   Widget _buildManagementSection(BuildContext context) {
     return _menuSection(
@@ -882,10 +866,6 @@ class CenterProfileScreen extends StatelessWidget {
     );
   }
 
-  
-  
-  
-
   Widget _buildLogout(BuildContext context) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -961,10 +941,6 @@ class CenterProfileScreen extends StatelessWidget {
       ],
     );
   }
-
-  
-  
-  
 
   void _showLogoutDialog(BuildContext context) {
     showDialog<void>(

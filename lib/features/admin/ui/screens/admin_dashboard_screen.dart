@@ -1,104 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shimmer/shimmer.dart';
-import 'package:nextstep_ai_app/core/theming/app_theme.dart';
-import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
+
 import 'package:nextstep_ai_app/core/helpers/hive_storage.dart';
 import 'package:nextstep_ai_app/core/helpers/token_manager.dart';
 import 'package:nextstep_ai_app/core/networking/supabase_service.dart';
-import 'package:nextstep_ai_app/features/admin/ui/screens/admin_notifications_screen.dart';
-
-
-
-
-
-class AdminStat {
-  final String id;
-  final String labelEn;
-  final String labelAr;
-  final String value;
-  final String delta;
-  final bool positive;
-  final IconData icon;
-  final Color color;
-  final Color softColor;
-  final List<double> spark;
-  final String periodEn;
-  final String periodAr;
-
-  const AdminStat({
-    required this.id,
-    required this.labelEn,
-    required this.labelAr,
-    required this.value,
-    required this.delta,
-    required this.positive,
-    required this.icon,
-    required this.color,
-    required this.softColor,
-    required this.spark,
-    required this.periodEn,
-    required this.periodAr,
-  });
-}
-
-class AdminQuickAction {
-  final IconData icon;
-  final Color color;
-  final Color softColor;
-  final String labelEn;
-  final String labelAr;
-  final String route;
-
-  const AdminQuickAction({
-    required this.icon,
-    required this.color,
-    required this.softColor,
-    required this.labelEn,
-    required this.labelAr,
-    required this.route,
-  });
-}
-
-class AdminProduct {
-  final String nameEn;
-  final String nameAr;
-  final int sold;
-  final double progress;
-
-  const AdminProduct({
-    required this.nameEn,
-    required this.nameAr,
-    required this.sold,
-    required this.progress,
-  });
-}
-
-enum AdminActivityType { success, info, warning }
-
-class AdminActivity {
-  final AdminActivityType type;
-  final String boldEn;
-  final String boldAr;
-  final String restEn;
-  final String restAr;
-  final String timeEn;
-  final String timeAr;
-
-  const AdminActivity({
-    required this.type,
-    this.boldEn = '',
-    this.boldAr = '',
-    required this.restEn,
-    required this.restAr,
-    required this.timeEn,
-    required this.timeAr,
-  });
-}
-
-
-
-
+import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/app_badge.dart';
+import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
+import 'package:nextstep_ai_app/core/widgets/app_card.dart';
+import 'package:nextstep_ai_app/core/widgets/app_drawer.dart';
+import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
+import 'package:nextstep_ai_app/core/widgets/app_section_header.dart';
+import 'package:nextstep_ai_app/core/widgets/app_states.dart';
+import 'package:nextstep_ai_app/features/admin/data/models/program_model.dart';
+import 'package:nextstep_ai_app/features/admin/data/repos/program_repository.dart';
+import 'package:nextstep_ai_app/features/admin/ui/widgets/admin_widgets.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key});
@@ -107,257 +23,68 @@ class AdminDashboardScreen extends StatefulWidget {
   State<AdminDashboardScreen> createState() => _AdminDashboardScreenState();
 }
 
-class _AdminDashboardScreenState extends State<AdminDashboardScreen>
-    with TickerProviderStateMixin {
-  
-  static const Color _indigo = Color(0xFF6366F1);
-  static const Color _indigoDark = Color(0xFF4F46E5);
-  static const Color _blue = Color(0xFF3B82F6);
-  static const Color _teal = Color(0xFF14B8A6);
-  static const Color _tealDark = Color(0xFF0D9488);
-  static const Color _amber = Color(0xFFF59E0B);
-  static const Color _amberDark = Color(0xFFD97706);
-  static const Color _purple = Color(0xFF8B5CF6);
-  static const Color _purpleDark = Color(0xFF7C3AED);
-  static const Color _roseDark = Color(0xFFE11D48);
-  static const Color _green = Color(0xFF10B981);
-  static const Color _blueInfo = Color(0xFF3B82F6);
-
+class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   final SupabaseService _supabase = SupabaseService();
+  final ProgramRepository _programRepository = ProgramRepository();
 
   bool _isLoading = true;
   bool _hasError = false;
-  bool _isEnglish = true;
+  String? _errorMessage;
   int _unreadNotifications = 0;
 
-  String _adminName = 'System Admin';
+  String _adminName = 'مدير النظام';
   String _adminEmail = '';
 
-  
-  final List<AdminStat> _stats = const [
-    AdminStat(
-      id: 'users',
-      labelEn: 'Total Users',
-      labelAr: 'إجمالي المستخدمين',
-      value: '12,845',
-      delta: '+8.2%',
-      positive: true,
-      icon: Icons.group_rounded,
-      color: _indigo,
-      softColor: Color(0xFFE0E7FF),
-      spark: [3, 5, 4, 6, 7.5, 6.5, 5.5],
-      periodEn: '7 days',
-      periodAr: '٧ أيام',
-    ),
-    AdminStat(
-      id: 'universities',
-      labelEn: 'Universities',
-      labelAr: 'الجامعات',
-      value: '48',
-      delta: '+3',
-      positive: true,
-      icon: Icons.account_balance_rounded,
-      color: _tealDark,
-      softColor: Color(0xFFCCFBF1),
-      spark: [3, 3, 4, 4, 5, 6, 6.5],
-      periodEn: 'This month',
-      periodAr: 'هذا الشهر',
-    ),
-    AdminStat(
-      id: 'programs',
-      labelEn: 'Academic Programs',
-      labelAr: 'التخصصات الأكاديمية',
-      value: '312',
-      delta: '+14',
-      positive: true,
-      icon: Icons.menu_book_rounded,
-      color: _amberDark,
-      softColor: Color(0xFFFEF3C7),
-      spark: [5, 5.5, 5, 6, 6.5, 7, 7.5],
-      periodEn: 'This month',
-      periodAr: 'هذا الشهر',
-    ),
-    AdminStat(
-      id: 'sessions',
-      labelEn: 'Active Students',
-      labelAr: 'طلاب نشطون',
-      value: '3,264',
-      delta: '+5.4%',
-      positive: true,
-      icon: Icons.school_rounded,
-      color: _purpleDark,
-      softColor: Color(0xFFEDE9FE),
-      spark: [3, 2, 4.5, 3, 5, 3.5, 4],
-      periodEn: '7 days',
-      periodAr: '٧ أيام',
-    ),
-  ];
+  List<Map<String, dynamic>> _users = <Map<String, dynamic>>[];
+  List<Map<String, dynamic>> _universities = <Map<String, dynamic>>[];
+  List<ProgramModel> _programs = <ProgramModel>[];
+  Map<String, dynamic> _remoteStats = <String, dynamic>{};
+  DateTime? _lastUpdated;
 
-  final List<AdminQuickAction> _quickActions = const [
-    AdminQuickAction(
-      icon: Icons.person_add_alt_rounded,
-      color: _indigo,
-      softColor: Color(0xFFE0E7FF),
-      labelEn: 'Add User',
-      labelAr: 'إضافة مستخدم',
+  static const List<_QuickAction> _quickActions = <_QuickAction>[
+    _QuickAction(
+      icon: Icons.person_add_alt_1_rounded,
+      label: 'إضافة مستخدم',
       route: '/admin/users/add',
+      toneIndex: 0,
     ),
-    AdminQuickAction(
-      icon: Icons.account_balance_rounded,
-      color: _tealDark,
-      softColor: Color(0xFFCCFBF1),
-      labelEn: 'Add University',
-      labelAr: 'إضافة جامعة',
+    _QuickAction(
+      icon: Icons.add_business_rounded,
+      label: 'إضافة جامعة',
       route: '/admin/universities/add',
+      toneIndex: 1,
     ),
-    AdminQuickAction(
+    _QuickAction(
       icon: Icons.post_add_rounded,
-      color: _amberDark,
-      softColor: Color(0xFFFEF3C7),
-      labelEn: 'Add Program',
-      labelAr: 'إضافة تخصص',
+      label: 'إضافة تخصص',
       route: '/admin/programs/add',
+      toneIndex: 2,
     ),
-    AdminQuickAction(
+    _QuickAction(
       icon: Icons.campaign_rounded,
-      color: _purpleDark,
-      softColor: Color(0xFFEDE9FE),
-      labelEn: 'Announcement',
-      labelAr: 'إعلان',
+      label: 'الإشعارات',
       route: '/admin/notifications',
+      toneIndex: 3,
     ),
-    AdminQuickAction(
+    _QuickAction(
       icon: Icons.bar_chart_rounded,
-      color: Color(0xFF475569),
-      softColor: Color(0xFFE2E8F0),
-      labelEn: 'Reports',
-      labelAr: 'التقارير',
+      label: 'التقارير',
       route: '/admin/reports',
+      toneIndex: 4,
     ),
-    AdminQuickAction(
+    _QuickAction(
       icon: Icons.settings_rounded,
-      color: Color(0xFF64748B),
-      softColor: Color(0xFFF1F5F9),
-      labelEn: 'Open Settings',
-      labelAr: 'فتح الإعدادات',
+      label: 'الإعدادات',
       route: '/admin/settings',
+      toneIndex: 5,
     ),
   ];
-
-  final List<double> _weeklyRegistrations = const [45, 60, 52, 75, 95, 68, 40];
-  static const List<String> _dayLabelsEn = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-  static const List<String> _dayLabelsAr = [
-    'إث',
-    'ث',
-    'أر',
-    'خ',
-    'ج',
-    'س',
-    'ح'
-  ];
-
-  final List<AdminProduct> _topPrograms = const [
-    AdminProduct(
-      nameEn: 'Computer Science',
-      nameAr: 'علوم الحاسوب',
-      sold: 840,
-      progress: 0.84,
-    ),
-    AdminProduct(
-      nameEn: 'Data Science & AI',
-      nameAr: 'علوم البيانات والذكاء الاصطناعي',
-      sold: 620,
-      progress: 0.62,
-    ),
-    AdminProduct(
-      nameEn: 'Business Administration',
-      nameAr: 'إدارة الأعمال',
-      sold: 480,
-      progress: 0.48,
-    ),
-    AdminProduct(
-      nameEn: 'Civil Engineering',
-      nameAr: 'الهندسة المدنية',
-      sold: 310,
-      progress: 0.31,
-    ),
-  ];
-
-  final List<AdminActivity> _activities = const [
-    AdminActivity(
-      type: AdminActivityType.success,
-      boldEn: 'Ahmed',
-      boldAr: 'أحمد',
-      restEn: ' registered as a new student',
-      restAr: ' سجّل حساب طالب جديد',
-      timeEn: '2m ago',
-      timeAr: 'منذ دقيقتين',
-    ),
-    AdminActivity(
-      type: AdminActivityType.info,
-      boldEn: 'Islamic University',
-      boldAr: 'الجامعة الإسلامية',
-      restEn: ' published a new program',
-      restAr: ' أضافت تخصصاً أكاديمياً جديداً',
-      timeEn: '15m ago',
-      timeAr: 'منذ ١٥ دقيقة',
-    ),
-    AdminActivity(
-      type: AdminActivityType.warning,
-      restEn: 'University verification pending review',
-      restAr: 'طلب توثيق جامعة بانتظار المراجعة',
-      timeEn: '1h ago',
-      timeAr: 'منذ ساعة',
-    ),
-    AdminActivity(
-      type: AdminActivityType.success,
-      boldEn: 'Sara',
-      boldAr: 'سارة',
-      restEn: ' completed the academic assessment',
-      restAr: ' أكملت التقييم الأكاديمي',
-      timeEn: '2h ago',
-      timeAr: 'منذ ساعتين',
-    ),
-    AdminActivity(
-      type: AdminActivityType.info,
-      restEn: 'Weekly analytics report generated',
-      restAr: 'تم إنشاء التقرير التحليلي الأسبوعي',
-      timeEn: '3h ago',
-      timeAr: 'منذ ٣ ساعات',
-    ),
-  ];
-
-  late final AnimationController _animationController;
-  late final Animation<double> _fadeAnimation;
-  late final Animation<Offset> _slideAnimation;
 
   @override
   void initState() {
     super.initState();
-
-    _animationController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-    );
-    _fadeAnimation = CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeOut,
-    );
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.05),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
-    );
-
     _loadAdminData();
     _loadUnreadNotifications();
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
   }
 
   Future<void> _loadAdminData() async {
@@ -365,58 +92,94 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     setState(() {
       _isLoading = true;
       _hasError = false;
+      _errorMessage = null;
     });
 
     try {
-      final cachedData = await TokenManager.getUserData();
-      if (cachedData['name'] != null &&
-          (cachedData['name'] as String).isNotEmpty) {
-        _adminName = cachedData['name']!;
-        _adminEmail = cachedData['email'] ?? '';
-      }
+      String name = _adminName;
+      String email = _adminEmail;
 
-      final user = _supabase.currentUser;
-      if (user != null) {
-        final userData = await _supabase.getUser(user.id);
-        if (userData != null) {
-          _adminName = userData.displayName;
-          _adminEmail = user.email;
+      final Map<String, dynamic> cachedData = await TokenManager.getUserData();
+      final String? cachedName = cachedData['name'] as String?;
+      final String? cachedEmail = cachedData['email'] as String?;
+      if (cachedName != null && cachedName.trim().isNotEmpty) {
+        name = cachedName;
+      }
+      if (cachedEmail != null) email = cachedEmail;
+
+      try {
+        final user = _supabase.currentUser;
+        if (user != null) {
+          final userData = await _supabase.getUser(user.id);
+          if (userData != null && userData.displayName.trim().isNotEmpty) {
+            name = userData.displayName;
+          }
+          if (user.email.trim().isNotEmpty) email = user.email;
         }
-      }
+      } catch (_) {}
 
-      if (mounted) {
-        setState(() => _isLoading = false);
-        _animationController.forward(from: 0);
-      }
-    } catch (_) {
+      List<Map<String, dynamic>> users = <Map<String, dynamic>>[];
+      List<Map<String, dynamic>> universities = <Map<String, dynamic>>[];
+      List<ProgramModel> programs = <ProgramModel>[];
+      Map<String, dynamic> remoteStats = <String, dynamic>{};
+
+      try {
+        final dynamic cachedUsers =
+            await HiveStorage.getData('users_cache', 'users');
+        if (cachedUsers is List) {
+          users = List<Map<String, dynamic>>.from(cachedUsers);
+        }
+      } catch (_) {}
+
+      try {
+        final dynamic cachedUniversities =
+            await HiveStorage.getData('universities_cache', 'universities');
+        if (cachedUniversities is List) {
+          universities = List<Map<String, dynamic>>.from(cachedUniversities);
+        }
+      } catch (_) {}
+
+      try {
+        programs = await _programRepository.getPrograms();
+      } catch (_) {}
+
+      try {
+        remoteStats = await _supabase.getDashboardStats();
+      } catch (_) {}
+
+      if (!mounted) return;
+      setState(() {
+        _adminName = name.trim().isEmpty ? 'مدير النظام' : name;
+        _adminEmail = email;
+        _users = users;
+        _universities = universities;
+        _programs = programs;
+        _remoteStats = remoteStats;
+        _lastUpdated = DateTime.now();
+        _isLoading = false;
+      });
+    } catch (e) {
       if (!mounted) return;
       setState(() {
         _hasError = true;
         _isLoading = false;
+        _errorMessage = e.toString();
       });
     }
   }
 
   Future<void> _loadUnreadNotifications() async {
     try {
-      final likes = await HiveStorage.getData(
-        'notifications_cache',
-        'notifications',
-      );
-      if (likes != null && (likes as List).isNotEmpty) {
-        final notifications = likes.cast<Map>();
-        final unread =
-            notifications.where((n) => n['status'] == 'غير مقروء').length;
+      final dynamic cached =
+          await HiveStorage.getData('notifications_cache', 'notifications');
+      if (cached is List) {
+        final int unread = cached
+            .whereType<Map>()
+            .where((Map n) => n['status'] == 'غير مقروء')
+            .length;
         if (mounted) setState(() => _unreadNotifications = unread);
       }
     } catch (_) {}
-  }
-
-  void _goToNotifications() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const AdminNotificationsScreen()),
-    ).then((_) => _loadUnreadNotifications());
   }
 
   Future<void> _logout() async {
@@ -426,26 +189,20 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
   }
 
   String _initials(String name) {
-    final parts =
-        name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-    if (parts.isEmpty) return '?';
-    final first = parts.first.substring(0, 1).toUpperCase();
-    final second =
+    final List<String> parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((String p) => p.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return '؟';
+    final String first = parts.first.substring(0, 1).toUpperCase();
+    final String second =
         parts.length > 1 ? parts[1].substring(0, 1).toUpperCase() : '';
     return '$first$second';
   }
 
-  String _formattedDate(bool en) {
-    const weekdaysEn = [
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday',
-      'Sunday',
-    ];
-    const weekdaysAr = [
+  String _formattedDate() {
+    const List<String> weekdays = <String>[
       'الإثنين',
       'الثلاثاء',
       'الأربعاء',
@@ -454,21 +211,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
       'السبت',
       'الأحد',
     ];
-    const monthsEn = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    const monthsAr = [
+    const List<String> months = <String>[
       'يناير',
       'فبراير',
       'مارس',
@@ -482,85 +225,102 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
       'نوفمبر',
       'ديسمبر',
     ];
-    final now = DateTime.now();
-    if (en) {
-      return '${weekdaysEn[now.weekday - 1]}, ${monthsEn[now.month - 1]} ${now.day}, ${now.year}';
-    }
-    return '${weekdaysAr[now.weekday - 1]}، ${now.day} ${monthsAr[now.month - 1]} ${now.year}';
+    final DateTime now = DateTime.now();
+    return '${weekdays[now.weekday - 1]}، ${now.day} ${months[now.month - 1]} ${now.year}';
   }
 
-  String t(bool en, String enText, String arText) => en ? enText : arText;
+  String _formattedTime(DateTime date) {
+    final String hour = date.hour.toString().padLeft(2, '0');
+    final String minute = date.minute.toString().padLeft(2, '0');
+    return '$hour:$minute';
+  }
+
+  int get _verifiedUsers => _users
+      .where((Map<String, dynamic> u) => u['email_confirmed'] == true)
+      .length;
+  int get _unverifiedUsers => _users.length - _verifiedUsers;
+  int get _activeUniversities => _universities.where((Map<String, dynamic> u) {
+        final String status = (u['status'] ?? 'active').toString();
+        return status == 'active' || status == 'نشط';
+      }).length;
+  int get _pendingUniversities => _universities.where((Map<String, dynamic> u) {
+        final String status = (u['status'] ?? '').toString();
+        return status == 'pending' || status == 'قيد الانتظار';
+      }).length;
+  int get _activePrograms =>
+      _programs.where((ProgramModel p) => p.isActive).length;
+
+  String _statValue(int localCount, String remoteKey) {
+    if (localCount > 0) return localCount.toString();
+    final dynamic remoteValue = _remoteStats[remoteKey];
+    if (remoteValue is num) return remoteValue.toInt().toString();
+    return '—';
+  }
 
   @override
   Widget build(BuildContext context) {
     final AppColors c = context.appColors;
-    final bool en = _isEnglish;
 
     return Directionality(
-      textDirection: en ? TextDirection.ltr : TextDirection.rtl,
+      textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: c.background,
-        appBar: _buildTopBar(en, c),
-        drawer: _buildDrawer(en, c),
-        body: _buildBody(en, c),
+        appBar: _buildTopBar(c),
+        drawer: _buildDrawer(c),
+        body: _buildBody(c),
       ),
     );
   }
 
-  
-
-  PreferredSizeWidget _buildTopBar(bool en, AppColors c) {
+  PreferredSizeWidget _buildTopBar(AppColors c) {
     return AppBar(
       toolbarHeight: 64,
-      backgroundColor: c.surface.withValues(alpha: 0.9),
+      backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       titleSpacing: 8,
       leadingWidth: 48,
       leading: Builder(
-        builder: (context) => IconButton(
-          tooltip: t(en, 'Open menu', 'فتح القائمة'),
+        builder: (BuildContext context) => IconButton(
+          tooltip: 'فتح القائمة',
           onPressed: () => Scaffold.of(context).openDrawer(),
           icon: Icon(Icons.menu_rounded, size: 22, color: c.textPrimary),
         ),
       ),
       title: Row(
-        children: [
+        children: <Widget>[
           Container(
-            width: 32,
-            height: 32,
+            width: 34,
+            height: 34,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [_indigo, _indigoDark],
-              ),
-              borderRadius: BorderRadius.circular(10),
+              gradient: AppGradients.hero(c),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.admin_panel_settings_rounded,
-              size: 18,
-              color: Colors.white,
+              size: 19,
+              color: c.onPrimary,
             ),
           ),
-          const SizedBox(width: 8),
-          Text(
-            'NextStep AI',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-              color: c.textPrimary,
-              letterSpacing: -0.2,
+          if (MediaQuery.sizeOf(context).width >= 380) ...<Widget>[
+            const SizedBox(width: AppSpacing.xs),
+            Flexible(
+              child: Text(
+                'NextStep AI',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.textStyles.titleSmall?.copyWith(
+                  color: c.textPrimary,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ),
-          ),
+          ],
         ],
       ),
-      actions: [
-        
-        _buildSearchChip(en, c),
-        _buildLangToggle(en, c),
+      actions: <Widget>[
         IconButton(
-          tooltip: t(en, 'Toggle dark mode', 'تبديل الوضع الداكن'),
+          tooltip: c.isDark ? 'الوضع الفاتح' : 'الوضع الداكن',
           onPressed: AppTheme.toggleTheme,
           icon: Icon(
             c.isDark ? Icons.light_mode_rounded : Icons.dark_mode_outlined,
@@ -568,128 +328,30 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
             color: c.textPrimary,
           ),
         ),
-        _buildNotifButton(en, c),
-        _buildAccountMenu(en, c),
-        const SizedBox(width: 4),
+        AppIconAction(
+          icon: Icons.notifications_outlined,
+          tooltip: 'الإشعارات',
+          onPressed: () => context.push('/admin/notifications').then(
+                (_) => _loadUnreadNotifications(),
+              ),
+          badgeCount: _unreadNotifications,
+        ),
+        _buildAccountMenu(c),
+        const SizedBox(width: AppSpacing.xxs),
       ],
     );
   }
 
-  Widget _buildSearchChip(bool en, AppColors c) {
+  Widget _buildAccountMenu(AppColors c) {
     return PopupMenuButton<String>(
-      tooltip: t(en, 'Search', 'بحث'),
+      tooltip: 'قائمة الحساب',
       color: c.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(999),
-        side: BorderSide(color: c.divider.withValues(alpha: 0.5)),
-      ),
-      offset: const Offset(0, 52),
-      itemBuilder: (_) => [
-        PopupMenuItem(
-          enabled: false,
-          child: SizedBox(
-            height: 40,
-            child: TextField(
-              autofocus: true,
-              decoration: InputDecoration(
-                isDense: true,
-                filled: true,
-                fillColor: c.surfaceAlt,
-                prefixIcon: Icon(Icons.search_rounded,
-                    size: 18, color: c.textSecondary),
-                hintText: t(en, 'Search...', 'بحث...'),
-                hintStyle: TextStyle(fontSize: 13, color: c.textSecondary),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(999),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-      child: Container(
-        width: 38,
-        height: 38,
-        margin: const EdgeInsets.symmetric(horizontal: 2),
-        decoration: BoxDecoration(
-          color: c.surfaceAlt,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(Icons.search_rounded, size: 19, color: c.textSecondary),
-      ),
-    );
-  }
-
-  Widget _buildLangToggle(bool en, AppColors c) {
-    return IconButton(
-      tooltip: t(en, 'Switch language', 'تغيير اللغة'),
-      onPressed: () => setState(() => _isEnglish = !_isEnglish),
-      icon: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-        decoration: BoxDecoration(
-          color: c.surfaceAlt,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Text(
-          en ? 'ع' : 'EN',
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
-            color: c.textPrimary,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNotifButton(bool en, AppColors c) {
-    return IconButton(
-      tooltip: t(en, 'Notifications', 'الإشعارات'),
-      onPressed: _goToNotifications,
-      icon: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Icon(Icons.notifications_outlined, size: 22, color: c.textPrimary),
-          if (_unreadNotifications > 0)
-            Positioned(
-              top: -3,
-              left: null,
-              right: _isEnglish ? -4 : null,
-              child: Container(
-                padding: const EdgeInsets.all(3),
-                constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFBA1A1A),
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  _unreadNotifications > 9 ? '9+' : '$_unreadNotifications',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 9,
-                    fontWeight: FontWeight.w800,
-                    height: 1,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAccountMenu(bool en, AppColors c) {
-    return PopupMenuButton<String>(
-      tooltip: t(en, 'Account menu', 'قائمة الحساب'),
-      color: c.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: c.divider.withValues(alpha: 0.5)),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        side: BorderSide(color: c.divider),
       ),
       offset: const Offset(0, 48),
-      onSelected: (value) {
+      onSelected: (String value) {
         if (value == 'profile') {
           context.push('/admin/profile');
         } else if (value == 'settings') {
@@ -698,694 +360,301 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           _logout();
         }
       },
-      itemBuilder: (context) => [
-        PopupMenuItem(
-          value: 'profile',
-          height: 42,
-          child: Row(children: [
-            Icon(Icons.person_outline_rounded,
-                size: 18, color: c.textSecondary),
-            const SizedBox(width: 10),
-            Text(t(en, 'Profile', 'الملف الشخصي'),
-                style: TextStyle(fontSize: 13, color: c.textPrimary)),
-          ]),
-        ),
-        PopupMenuItem(
-          value: 'settings',
-          height: 42,
-          child: Row(children: [
-            Icon(Icons.settings_outlined, size: 18, color: c.textSecondary),
-            const SizedBox(width: 10),
-            Text(t(en, 'Settings', 'الإعدادات'),
-                style: TextStyle(fontSize: 13, color: c.textPrimary)),
-          ]),
-        ),
+      itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+        _accountItem(
+            c, 'profile', Icons.person_outline_rounded, 'الملف الشخصي'),
+        _accountItem(c, 'settings', Icons.settings_outlined, 'الإعدادات'),
         const PopupMenuDivider(),
-        PopupMenuItem(
+        PopupMenuItem<String>(
           value: 'logout',
-          height: 42,
-          child: Row(children: [
-            Icon(Icons.logout_rounded, size: 18, color: c.danger),
-            const SizedBox(width: 10),
-            Text(t(en, 'Logout', 'تسجيل الخروج'),
-                style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: c.danger)),
-          ]),
+          height: 44,
+          child: Row(
+            children: <Widget>[
+              Icon(Icons.logout_rounded, size: 18, color: c.danger),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                'تسجيل الخروج',
+                style: context.textStyles.bodyMedium?.copyWith(
+                  color: c.danger,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
       child: Container(
-        width: 34,
-        height: 34,
+        width: 38,
+        height: 38,
         margin: const EdgeInsets.symmetric(horizontal: 4),
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [_indigo, _purple],
-          ),
+        decoration: BoxDecoration(
+          gradient: AppGradients.hero(c),
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,
         child: Text(
           _initials(_adminName),
-          style: const TextStyle(
-            fontSize: 12,
+          style: context.textStyles.labelSmall?.copyWith(
+            color: c.onPrimary,
             fontWeight: FontWeight.w800,
-            color: Colors.white,
           ),
         ),
       ),
     );
   }
 
-  
-
-  Widget _buildDrawer(bool en, AppColors c) {
-    final Widget? notifBadge = _unreadNotifications > 0
-        ? Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(
-              color: c.danger,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              '$_unreadNotifications',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          )
-        : null;
-
-    return Drawer(
-      width: 280,
-      backgroundColor: c.surface,
-      child: SafeArea(
-        child: Column(
-          children: [
-            
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [_indigoDark, _indigo],
-                ),
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(24),
-                  bottomRight: Radius.circular(24),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 52,
-                        height: 52,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
-                          shape: BoxShape.circle,
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          _initials(_adminName),
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          t(en, 'Admin', 'إدارة'),
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    _adminName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
-                  ),
-                  if (_adminEmail.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      _adminEmail,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.white.withValues(alpha: 0.75),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                children: [
-                  _drawerItem(Icons.dashboard_rounded,
-                      t(en, 'Dashboard', 'لوحة التحكم'), '', en, c,
-                      active: true),
-                  _drawerItem(Icons.group_rounded, t(en, 'Users', 'المستخدمون'),
-                      '/admin/users', en, c),
-                  _drawerItem(
-                      Icons.account_balance_rounded,
-                      t(en, 'Universities', 'الجامعات'),
-                      '/admin/universities',
-                      en,
-                      c),
-                  _drawerItem(Icons.menu_book_rounded,
-                      t(en, 'Programs', 'التخصصات'), '/admin/programs', en, c),
-                  _drawerItem(Icons.analytics_rounded,
-                      t(en, 'Reports', 'التقارير'), '/admin/reports', en, c),
-                  _drawerItem(
-                      Icons.memory_rounded,
-                      t(en, 'LLM Usage', 'استخدام الذكاء الاصطناعي'),
-                      '/admin/llm-usage',
-                      en,
-                      c),
-                  _drawerItem(Icons.notifications_rounded,
-                      t(en, 'Notifications', 'الإشعارات'), 'NOTIF', en, c,
-                      trailing: notifBadge),
-                  _drawerItem(
-                      Icons.person_rounded,
-                      t(en, 'Profile', 'الملف الشخصي'),
-                      '/admin/profile',
-                      en,
-                      c),
-                  _drawerItem(Icons.settings_rounded,
-                      t(en, 'Settings', 'الإعدادات'), '/admin/settings', en, c),
-                ],
-              ),
-            ),
-            Divider(height: 1, color: c.divider.withValues(alpha: 0.5)),
-            _drawerItem(Icons.logout_rounded, t(en, 'Logout', 'تسجيل الخروج'),
-                'LOGOUT', en, c,
-                danger: true),
-            const SizedBox(height: 10),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _drawerItem(
+  PopupMenuItem<String> _accountItem(
+    AppColors c,
+    String value,
     IconData icon,
     String label,
-    String route,
-    bool en,
-    AppColors c, {
-    bool active = false,
-    bool danger = false,
-    Widget? trailing,
-  }) {
-    final Color fg = danger
-        ? c.danger
-        : active
-            ? _indigo
-            : c.textSecondary;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Material(
-        color: active ? c.primarySoft : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: () {
-            Navigator.pop(context);
-            if (route == 'LOGOUT') {
-              _logout();
-            } else if (route == 'NOTIF') {
-              _goToNotifications();
-            } else if (route.isNotEmpty) {
-              context.push(route);
-            }
-          },
-          child: Container(
-            height: 46,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                if (active) ...[
-                  Container(
-                    width: 4,
-                    height: 20,
-                    decoration: BoxDecoration(
-                      color: _indigo,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                ],
-                Icon(icon, size: 21, color: fg),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-                      color: fg,
-                    ),
-                  ),
-                ),
-                if (trailing != null) trailing,
-              ],
+  ) {
+    return PopupMenuItem<String>(
+      value: value,
+      height: 44,
+      child: Row(
+        children: <Widget>[
+          Icon(icon, size: 18, color: c.textSecondary),
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            label,
+            style: context.textStyles.bodyMedium?.copyWith(
+              color: c.textPrimary,
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  
-
-  Widget _buildBody(bool en, AppColors c) {
-    if (_isLoading) return _buildSkeleton(c);
-    if (_hasError) return _buildErrorState(en, c);
-
-    return FadeTransition(
-      opacity: _fadeAnimation,
-      child: SlideTransition(
-        position: _slideAnimation,
-        child: RefreshIndicator(
-          color: _indigo,
-          backgroundColor: c.surface,
-          onRefresh: _loadAdminData,
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(
-              parent: BouncingScrollPhysics(),
-            ),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        t(en, 'Admin Panel', 'لوحة الإدارة'),
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: c.textPrimary,
-                          letterSpacing: -0.4,
-                        ),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: c.primarySoft,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        t(en, 'Admin', 'إدارة'),
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: _indigo,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    SampleDataBadge(
-                      label: en ? 'Sample data' : 'بيانات تجريبية',
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-
-                
-                _buildWelcomeCard(en, c),
-                const SizedBox(height: 20),
-
-                
-                _buildStatsGrid(en, c),
-                const SizedBox(height: 20),
-
-                
-                _buildQuickActions(en, c),
-                const SizedBox(height: 20),
-
-                
-                _buildSalesOverview(en, c),
-                const SizedBox(height: 20),
-
-                
-                _buildTopProducts(en, c),
-                const SizedBox(height: 20),
-
-                
-                _buildRecentActivity(en, c),
-                const SizedBox(height: 24),
-
-                
-                _buildFooter(en, c),
-                const SizedBox(height: 64),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  
-
-  Widget _buildWelcomeCard(bool en, AppColors c) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [_indigoDark, _blue, _tealDark],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: _indigoDark.withValues(alpha: 0.28),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Stack(
-          children: [
-            
-            Positioned(
-              right: en ? -24 : null,
-              left: en ? null : -24,
-              bottom: -24,
-              child: Container(
-                width: 140,
-                height: 140,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-            Positioned(
-              right: en ? 10 : null,
-              left: en ? null : 10,
-              top: -20,
-              child: Container(
-                width: 100,
-                height: 100,
-                decoration: BoxDecoration(
-                  color: _teal.withValues(alpha: 0.25),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-            
-            Positioned(
-              bottom: 4,
-              right: en ? 8 : null,
-              left: en ? null : 8,
-              child: Icon(Icons.trending_up_rounded,
-                  size: 90, color: Colors.white.withValues(alpha: 0.12)),
-            ),
-            
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.calendar_today_rounded,
-                          size: 14, color: Colors.white),
-                      const SizedBox(width: 6),
-                      Text(
-                        _formattedDate(en),
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  '${t(en, 'Welcome back', 'مرحباً بعودتك')}, $_adminName 👋',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    letterSpacing: -0.4,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  t(
-                    en,
-                    "Here's the learning platform overview for today.",
-                    'إليك نظرة عامة على المنصة التعليمية اليوم.',
-                  ),
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.white.withValues(alpha: 0.9),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                
-                Material(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: () => context.push('/admin/reports'),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 11),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            t(en, 'View Full Report', 'عرض التقرير الكامل'),
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                              color: _indigo,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Icon(
-                            en
-                                ? Icons.arrow_forward_rounded
-                                : Icons.arrow_back_rounded,
-                            size: 17,
-                            color: _indigo,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 4),
-              ],
-            ),
-          ],
+    );
+  }
+
+  Widget _buildDrawer(AppColors c) {
+    return AppDrawer(
+      width: 288,
+      children: <Widget>[
+        AppDrawerHeader(
+          name: _adminName,
+          subtitle: _adminEmail.isNotEmpty ? _adminEmail : null,
+          roleLabel: 'إدارة',
         ),
-      ),
-    );
-  }
-
-  
-
-  Widget _sparkline(List<double> points, Color color,
-      {double width = 64, double height = 20, double strokeWidth = 2.2}) {
-    return SizedBox(
-      width: width,
-      height: height,
-      child:
-          CustomPaint(painter: _SparklinePainter(points, color, strokeWidth)),
-    );
-  }
-
-  
-
-  Widget _buildStatsGrid(bool en, AppColors c) {
-    final List<Widget> cards = _stats.map((s) => _statCard(en, c, s)).toList();
-
-    return LayoutBuilder(builder: (context, cons) {
-      final bool fourUp = cons.maxWidth >= 900;
-      final bool twoUp = cons.maxWidth >= 480;
-
-      if (fourUp) {
-        return Row(
-          children: [
-            for (int i = 0; i < cards.length; i++) ...[
-              if (i > 0) const SizedBox(width: 12),
-              Expanded(child: cards[i]),
+        const SizedBox(height: AppSpacing.sm),
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.zero,
+            children: <Widget>[
+              AppDrawerItem(
+                icon: Icons.dashboard_rounded,
+                label: 'لوحة التحكم',
+                selected: true,
+                onTap: () => Navigator.pop(context),
+              ),
+              AppDrawerItem(
+                icon: Icons.group_rounded,
+                label: 'المستخدمون',
+                onTap: () {
+                  Navigator.pop(context);
+                  context.push('/admin/users');
+                },
+              ),
+              AppDrawerItem(
+                icon: Icons.account_balance_rounded,
+                label: 'الجامعات',
+                onTap: () {
+                  Navigator.pop(context);
+                  context.push('/admin/universities');
+                },
+              ),
+              AppDrawerItem(
+                icon: Icons.menu_book_rounded,
+                label: 'التخصصات',
+                onTap: () {
+                  Navigator.pop(context);
+                  context.push('/admin/programs');
+                },
+              ),
+              AppDrawerItem(
+                icon: Icons.analytics_rounded,
+                label: 'التقارير',
+                onTap: () {
+                  Navigator.pop(context);
+                  context.push('/admin/reports');
+                },
+              ),
+              AppDrawerItem(
+                icon: Icons.memory_rounded,
+                label: 'استخدام الذكاء الاصطناعي',
+                onTap: () {
+                  Navigator.pop(context);
+                  context.push('/admin/llm-usage');
+                },
+              ),
+              AppDrawerItem(
+                icon: Icons.notifications_rounded,
+                label: 'الإشعارات',
+                badgeCount: _unreadNotifications,
+                onTap: () {
+                  Navigator.pop(context);
+                  context.push('/admin/notifications').then(
+                        (_) => _loadUnreadNotifications(),
+                      );
+                },
+              ),
+              const AppDrawerSectionLabel(label: 'الحساب'),
+              AppDrawerItem(
+                icon: Icons.person_rounded,
+                label: 'الملف الشخصي',
+                onTap: () {
+                  Navigator.pop(context);
+                  context.push('/admin/profile');
+                },
+              ),
+              AppDrawerItem(
+                icon: Icons.settings_rounded,
+                label: 'الإعدادات',
+                onTap: () {
+                  Navigator.pop(context);
+                  context.push('/admin/settings');
+                },
+              ),
             ],
-          ],
-        );
-      }
-      if (twoUp) {
-        return Column(
-          children: [
-            Row(
-              children: [
-                Expanded(child: cards[0]),
-                const SizedBox(width: 12),
-                Expanded(child: cards[1]),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(child: cards[2]),
-                const SizedBox(width: 12),
-                Expanded(child: cards[3]),
-              ],
-            ),
-          ],
-        );
-      }
-      return Column(
-        children: [
-          for (int i = 0; i < cards.length; i++) ...[
-            if (i > 0) const SizedBox(height: 12),
-            cards[i],
-          ],
-        ],
-      );
-    });
+          ),
+        ),
+        const Divider(),
+        AppDrawerItem(
+          icon: Icons.logout_rounded,
+          label: 'تسجيل الخروج',
+          destructive: true,
+          onTap: _logout,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+      ],
+    );
   }
 
-  Widget _statCard(bool en, AppColors c, AdminStat s) {
-    final Color deltaFg = s.positive ? const Color(0xFF047857) : _roseDark;
-    final Color deltaBg =
-        s.positive ? const Color(0xFFD1FAE5) : const Color(0xFFFFE4E6);
+  Widget _buildBody(AppColors c) {
+    if (_isLoading) {
+      return const AppLoadingState(message: 'جارٍ تحميل لوحة التحكم...');
+    }
+    if (_hasError) {
+      return AppErrorState(
+        message: _errorMessage ?? 'يرجى المحاولة مرة أخرى.',
+        onRetry: _loadAdminData,
+      );
+    }
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c.divider.withValues(alpha: 0.35)),
-        boxShadow: [
-          if (!c.isDark)
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 12,
-              offset: const Offset(0, 5),
+    return RefreshIndicator(
+      color: c.primary,
+      backgroundColor: c.surface,
+      onRefresh: _loadAdminData,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
+        ),
+        slivers: <Widget>[
+          SliverToBoxAdapter(
+            child: AppPageBody(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _buildWelcomeCard(c),
+                  const SizedBox(height: AppSpacing.xl),
+                  _buildStatsGrid(c),
+                  const SizedBox(height: AppSpacing.xl),
+                  _buildQuickActions(c),
+                  const SizedBox(height: AppSpacing.xl),
+                  _buildAttentionSection(c),
+                  const SizedBox(height: AppSpacing.xl),
+                  _buildRoleOverview(c),
+                  const SizedBox(height: AppSpacing.xl),
+                  _buildRecentUsers(c),
+                  const SizedBox(height: AppSpacing.xxxl),
+                ],
+              ),
             ),
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _buildWelcomeCard(AppColors c) {
+    return AppCard(
+      gradient: AppGradients.hero(c),
+      showBorder: false,
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: s.softColor,
-                  shape: BoxShape.circle,
+        children: <Widget>[
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: c.onPrimary.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(
+                  Icons.calendar_today_rounded,
+                  size: 14,
+                  color: c.onPrimary,
                 ),
-                child: Icon(s.icon, size: 19, color: s.color),
-              ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: deltaBg,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  s.delta,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: deltaFg,
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    _formattedDate(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textStyles.labelSmall?.copyWith(
+                      color: c.onPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.md),
           Text(
-            en ? s.labelEn : s.labelAr,
-            style: TextStyle(
-              fontSize: 12,
+            'مرحباً بعودتك',
+            style: context.textStyles.bodyMedium?.copyWith(
+              color: c.onPrimary.withValues(alpha: 0.84),
               fontWeight: FontWeight.w600,
-              color: c.textSecondary,
             ),
           ),
           const SizedBox(height: 2),
           Text(
-            s.value,
-            style: TextStyle(
-              fontSize: 22,
+            _adminName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.textStyles.headlineSmall?.copyWith(
+              color: c.onPrimary,
               fontWeight: FontWeight.w800,
-              color: c.textPrimary,
-              letterSpacing: -0.4,
             ),
           ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  en ? s.periodEn : s.periodAr,
-                  style: TextStyle(fontSize: 11, color: c.textSecondary),
-                ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(
+            _lastUpdated == null
+                ? 'جارٍ مزامنة بيانات الإدارة.'
+                : 'آخر تحديث للبيانات المحلية ${_formattedTime(_lastUpdated!)}.',
+            style: context.textStyles.bodySmall?.copyWith(
+              color: c.onPrimary.withValues(alpha: 0.86),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: <Widget>[
+              _HeroButton(
+                label: 'إدارة المستخدمين',
+                icon: Icons.group_rounded,
+                onTap: () => context.push('/admin/users'),
               ),
-              _sparkline(s.spark, s.color),
+              _HeroGhostButton(
+                label: 'التقارير',
+                icon: Icons.analytics_rounded,
+                onTap: () => context.push('/admin/reports'),
+              ),
             ],
           ),
         ],
@@ -1393,670 +662,649 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     );
   }
 
-  
+  Widget _buildStatsGrid(AppColors c) {
+    final bool hasLocalData =
+        _users.isNotEmpty || _universities.isNotEmpty || _programs.isNotEmpty;
 
-  Widget _buildQuickActions(bool en, AppColors c) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            const Icon(Icons.bolt_rounded, size: 20, color: _indigo),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                t(en, 'Quick Actions', 'إجراءات سريعة'),
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: c.textPrimary,
+      children: <Widget>[
+        AppSectionHeader(
+          title: 'نظرة عامة',
+          subtitle: hasLocalData
+              ? 'بيانات محفوظة على هذا الجهاز'
+              : 'لا تتوفر بيانات محلية بعد',
+          icon: Icons.insights_rounded,
+          trailing: hasLocalData
+              ? const AppBadge(
+                  label: 'محلي',
+                  tone: AppBadgeTone.info,
+                  icon: Icons.devices_rounded,
+                  dense: true,
+                )
+              : null,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        AppAdaptiveGrid(
+          minItemWidth: 160,
+          maxColumns: 4,
+          spacing: AppSpacing.sm,
+          children: <Widget>[
+            AdminStatCard(
+              label: 'المستخدمون',
+              value: _statValue(_users.length, 'totalUsers'),
+              icon: Icons.group_rounded,
+              tone: c.info,
+              soft: c.infoSoft,
+              helper: _users.isEmpty
+                  ? 'لم تُحمّل بيانات المستخدمين'
+                  : '$_verifiedUsers موثّق • $_unverifiedUsers غير موثّق',
+              onTap: () => context.push('/admin/users'),
+            ),
+            AdminStatCard(
+              label: 'الجامعات',
+              value: _statValue(_universities.length, 'totalUniversities'),
+              icon: Icons.account_balance_rounded,
+              tone: c.success,
+              soft: c.successSoft,
+              helper: _universities.isEmpty
+                  ? 'لا توجد جامعات محفوظة'
+                  : '$_activeUniversities نشطة • $_pendingUniversities بالانتظار',
+              onTap: () => context.push('/admin/universities'),
+            ),
+            AdminStatCard(
+              label: 'التخصصات',
+              value: _statValue(_programs.length, 'totalPrograms'),
+              icon: Icons.menu_book_rounded,
+              tone: c.purple,
+              soft: c.purpleSoft,
+              helper: _programs.isEmpty
+                  ? 'لا توجد تخصصات محفوظة'
+                  : '$_activePrograms نشط من ${_programs.length}',
+              onTap: () => context.push('/admin/programs'),
+            ),
+            AdminStatCard(
+              label: 'مراكز التدريب',
+              value: _statValue(0, 'totalTrainingCenters'),
+              icon: Icons.school_rounded,
+              tone: c.warning,
+              soft: c.warningSoft,
+              helper: 'غير متاح للعرض من هذا الجهاز',
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuickActions(AppColors c) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        const AppSectionHeader(
+          title: 'إجراءات سريعة',
+          subtitle: 'المهام الإدارية الأكثر استخداماً',
+          icon: Icons.bolt_rounded,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        AppAdaptiveGrid(
+          minItemWidth: 170,
+          maxColumns: 3,
+          spacing: AppSpacing.sm,
+          children: _quickActions.map((_QuickAction action) {
+            final (Color tone, Color soft) = _actionTone(c, action.toneIndex);
+            return AppCard(
+              onTap: () => context.push(action.route),
+              semanticLabel: action.label,
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              child: Row(
+                children: <Widget>[
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: soft,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                    child: Icon(action.icon, size: 20, color: tone),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      action.label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textStyles.titleSmall?.copyWith(
+                        color: c.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_left_rounded,
+                    size: 18,
+                    color: c.textHint,
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  (Color, Color) _actionTone(AppColors c, int index) {
+    return switch (index % 6) {
+      0 => (c.info, c.infoSoft),
+      1 => (c.success, c.successSoft),
+      2 => (c.purple, c.purpleSoft),
+      3 => (c.warning, c.warningSoft),
+      4 => (c.accent, c.accentSoft),
+      _ => (c.textSecondary, c.surfaceAlt),
+    };
+  }
+
+  Widget _buildAttentionSection(AppColors c) {
+    final List<Widget> items = <Widget>[];
+
+    if (_unverifiedUsers > 0) {
+      items.add(
+        _attentionItem(
+          c: c,
+          icon: Icons.verified_user_outlined,
+          tone: c.warning,
+          soft: c.warningSoft,
+          title: '$_unverifiedUsers مستخدم بحاجة إلى توثيق',
+          subtitle: 'راجع حسابات المستخدمين غير الموثقة.',
+          onTap: () => context.push('/admin/users'),
+        ),
+      );
+    }
+
+    if (_pendingUniversities > 0) {
+      items.add(
+        _attentionItem(
+          c: c,
+          icon: Icons.hourglass_top_rounded,
+          tone: c.info,
+          soft: c.infoSoft,
+          title: '$_pendingUniversities جامعة بانتظار المراجعة',
+          subtitle: 'راجع طلبات الجامعات المعلّقة.',
+          onTap: () => context.push('/admin/universities'),
+        ),
+      );
+    }
+
+    if (_unreadNotifications > 0) {
+      items.add(
+        _attentionItem(
+          c: c,
+          icon: Icons.notifications_active_outlined,
+          tone: c.purple,
+          soft: c.purpleSoft,
+          title: '$_unreadNotifications إشعار غير مقروء',
+          subtitle: 'افتح مركز الإشعارات لمتابعة التحديثات.',
+          onTap: () => context.push('/admin/notifications'),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        const AppSectionHeader(
+          title: 'بحاجة إلى متابعة',
+          subtitle: 'مهام إدارية مبنية على البيانات المتاحة',
+          icon: Icons.task_alt_rounded,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        if (items.isEmpty)
+          AppCard(
+            child: Row(
+              children: <Widget>[
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: c.successSoft,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                  ),
+                  child: Icon(
+                    Icons.check_circle_outline_rounded,
+                    color: c.success,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    'لا توجد مهام معلّقة على البيانات المحلية حالياً.',
+                    style: context.textStyles.bodyMedium?.copyWith(
+                      color: c.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          ...items,
+      ],
+    );
+  }
+
+  Widget _attentionItem({
+    required AppColors c,
+    required IconData icon,
+    required Color tone,
+    required Color soft,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return AppCard(
+      onTap: onTap,
+      semanticLabel: title,
+      margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Row(
+        children: <Widget>[
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: soft,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Icon(icon, size: 20, color: tone),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textStyles.titleSmall?.copyWith(
+                    color: c.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textStyles.bodySmall?.copyWith(
+                    color: c.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_left_rounded, size: 18, color: c.textHint),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRoleOverview(AppColors c) {
+    final int total = _users.length;
+    final int students =
+        _users.where((Map<String, dynamic> u) => u['role'] == 'student').length;
+    final int universities = _users
+        .where((Map<String, dynamic> u) => u['role'] == 'university')
+        .length;
+    final int admins =
+        _users.where((Map<String, dynamic> u) => u['role'] == 'admin').length;
+    final int others = total - students - universities - admins;
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(Icons.pie_chart_outline_rounded, size: 20, color: c.primary),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  'توزيع المستخدمين',
+                  style: context.textStyles.titleMedium?.copyWith(
+                    color: c.textPrimary,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: c.surfaceAlt,
-                borderRadius: BorderRadius.circular(999),
+              if (total > 0)
+                Text(
+                  '$total حساب',
+                  style: context.textStyles.labelSmall?.copyWith(
+                    color: c.textSecondary,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          if (total == 0)
+            Text(
+              'لا توجد بيانات مستخدمين محفوظة لعرض التوزيع.',
+              style: context.textStyles.bodySmall?.copyWith(
+                color: c.textSecondary,
               ),
+            )
+          else ...<Widget>[
+            _roleRow(c, 'طلاب', students, total, c.info),
+            const SizedBox(height: AppSpacing.sm),
+            _roleRow(c, 'جامعات', universities, total, c.success),
+            const SizedBox(height: AppSpacing.sm),
+            _roleRow(c, 'إدارة', admins, total, c.purple),
+            if (others > 0) ...<Widget>[
+              const SizedBox(height: AppSpacing.sm),
+              _roleRow(c, 'أدوار أخرى', others, total, c.textSecondary),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _roleRow(
+    AppColors c,
+    String label,
+    int value,
+    int total,
+    Color color,
+  ) {
+    final double ratio = total == 0 ? 0 : value / total;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
               child: Text(
-                t(en, 'Actions', 'إجراءات'),
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
+                label,
+                style: context.textStyles.labelMedium?.copyWith(
                   color: c.textSecondary,
                 ),
               ),
             ),
+            Text(
+              '$value',
+              style: context.textStyles.labelMedium?.copyWith(
+                color: c.textPrimary,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ],
         ),
-        const SizedBox(height: 12),
-        LayoutBuilder(builder: (context, cons) {
-          final int cols = cons.maxWidth >= 720
-              ? 3
-              : cons.maxWidth >= 420
-                  ? 2
-                  : 1;
-
-          return Column(
-            children: [
-              for (int row = 0; row < _quickActions.length / cols; row++)
-                Padding(
-                  padding: EdgeInsets.only(top: row > 0 ? 10 : 0),
-                  child: Row(
-                    children: [
-                      for (int col = 0; col < cols; col++)
-                        Expanded(
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                                left: en ? (col > 0 ? 10.0 : 0) : 0,
-                                right: en ? 0 : (col > 0 ? 10.0 : 0)),
-                            child: col < _quickActions.length - row * cols
-                                ? _quickActionCard(
-                                    en,
-                                    c,
-                                    _quickActions[row * cols + col],
-                                  )
-                                : const SizedBox(),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-            ],
-          );
-        }),
+        const SizedBox(height: 5),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          child: LinearProgressIndicator(
+            value: ratio,
+            minHeight: 6,
+            backgroundColor: c.surfaceAlt,
+            valueColor: AlwaysStoppedAnimation<Color>(color),
+          ),
+        ),
       ],
     );
   }
 
-  Widget _quickActionCard(bool en, AppColors c, AdminQuickAction action) {
-    return Material(
-      color: c.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: c.divider.withValues(alpha: 0.4)),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: () => context.push(action.route),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: action.softColor,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(action.icon, size: 18, color: action.color),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  en ? action.labelEn : action.labelAr,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: c.textPrimary,
-                  ),
-                ),
-              ),
-            ],
-          ),
+  Widget _buildRecentUsers(AppColors c) {
+    final List<Map<String, dynamic>> recent =
+        List<Map<String, dynamic>>.from(_users);
+    recent.sort((Map<String, dynamic> a, Map<String, dynamic> b) {
+      final DateTime? ad = DateTime.tryParse(
+        (a['created_at'] ?? '').toString(),
+      );
+      final DateTime? bd = DateTime.tryParse(
+        (b['created_at'] ?? '').toString(),
+      );
+      return (bd ?? DateTime.fromMillisecondsSinceEpoch(0)).compareTo(
+        ad ?? DateTime.fromMillisecondsSinceEpoch(0),
+      );
+    });
+    final List<Map<String, dynamic>> latest = recent.take(4).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        AppSectionHeader(
+          title: 'أحدث المستخدمين',
+          subtitle: _users.isEmpty ? null : 'آخر الحسابات المحفوظة محلياً',
+          icon: Icons.people_alt_rounded,
+          actionLabel: _users.isEmpty ? null : 'عرض الكل',
+          onAction: _users.isEmpty ? null : () => context.push('/admin/users'),
         ),
-      ),
-    );
-  }
-
-  
-
-  Widget _buildSalesOverview(bool en, AppColors c) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c.divider.withValues(alpha: 0.35)),
-        boxShadow: [
-          if (!c.isDark)
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 12,
-              offset: const Offset(0, 5),
-            ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      t(en, 'Student Registrations', 'تسجيلات الطلاب'),
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: c.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      t(en, 'Last 7 days registration activity',
-                          'نشاط التسجيل خلال آخر ٧ أيام'),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: c.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: _teal.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  t(en, '+14.8% trend', '+14.8% اتجاه'),
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: _tealDark,
+        const SizedBox(height: AppSpacing.md),
+        if (latest.isEmpty)
+          AppCard(
+            child: Row(
+              children: <Widget>[
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: c.primarySoft,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                  ),
+                  child: Icon(
+                    Icons.person_off_outlined,
+                    color: c.primary,
+                    size: 20,
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          
-          SizedBox(
-            height: 120,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (int i = 0; i < 7; i++) ...[
-                  if (i > 0) const SizedBox(width: 6),
-                  Expanded(child: _bar(en, c, i)),
-                ],
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    'لا توجد بيانات مستخدمين محفوظة. أضف مستخدماً أو حدّث القائمة.',
+                    style: context.textStyles.bodySmall?.copyWith(
+                      color: c.textSecondary,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => context.push('/admin/users/add'),
+                  child: const Text('إضافة'),
+                ),
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _bar(bool en, AppColors c, int i) {
-    final bool peak = i == 4; 
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        Expanded(
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            child: Container(
-              width: double.infinity,
-              constraints: const BoxConstraints(maxWidth: 24),
-              height: _weeklyRegistrations[i] / 100 * 100,
-              decoration: BoxDecoration(
-                gradient: peak
-                    ? const LinearGradient(
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
-                        colors: [_indigo, _teal],
-                      )
-                    : null,
-                color: peak ? null : _indigo.withValues(alpha: 0.3),
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(5),
-                  topRight: Radius.circular(5),
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          en ? _dayLabelsEn[i] : _dayLabelsAr[i],
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: peak ? FontWeight.w800 : FontWeight.w500,
-            color: peak ? _indigo : c.textSecondary,
-          ),
-        ),
-      ],
-    );
-  }
-
-  
-
-  Widget _buildTopProducts(bool en, AppColors c) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c.divider.withValues(alpha: 0.35)),
-        boxShadow: [
-          if (!c.isDark)
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 12,
-              offset: const Offset(0, 5),
-            ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.star_rounded, size: 20, color: _tealDark),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  t(en, 'Top Specializations', 'أعلى التخصصات إقبالاً'),
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: c.textPrimary,
+          )
+        else
+          ...latest.map((Map<String, dynamic> user) {
+            final String name = (user['name'] ?? 'مستخدم').toString();
+            final String email = (user['email'] ?? '').toString();
+            final String role = (user['role'] ?? 'student').toString();
+            final bool verified = user['email_confirmed'] == true;
+            return AppCard(
+              margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              onTap: () => context.push('/admin/users'),
+              semanticLabel: name,
+              child: Row(
+                children: <Widget>[
+                  CircleAvatar(
+                    radius: 21,
+                    backgroundColor: c.primarySoft,
+                    child: Text(
+                      _initials(name),
+                      style: context.textStyles.labelMedium?.copyWith(
+                        color: c.primaryText,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              Text(
-                t(en, 'Interested students', 'طلاب مهتمون'),
-                style: TextStyle(fontSize: 11, color: c.textSecondary),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          ...List.generate(_topPrograms.length, (i) {
-            final p = _topPrograms[i];
-            return Padding(
-              padding: EdgeInsets.only(top: i > 0 ? 12 : 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          en ? p.nameEn : p.nameAr,
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                          style: context.textStyles.titleSmall?.copyWith(
                             color: c.textPrimary,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        '${p.sold} ${t(en, 'interested', 'مهتم')}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: _indigo,
+                        Text(
+                          email,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.textStyles.bodySmall?.copyWith(
+                            color: c.textSecondary,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
-                    child: LinearProgressIndicator(
-                      value: p.progress,
-                      minHeight: 7,
-                      backgroundColor: c.surfaceAlt,
-                      valueColor: const AlwaysStoppedAnimation<Color>(_indigo),
+                      ],
                     ),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  AppBadge(
+                    label: _roleLabel(role),
+                    tone: _roleTone(role),
+                    dense: true,
+                  ),
+                  const SizedBox(width: AppSpacing.xxs),
+                  Icon(
+                    verified
+                        ? Icons.verified_rounded
+                        : Icons.error_outline_rounded,
+                    size: 17,
+                    color: verified ? c.success : c.warning,
                   ),
                 ],
               ),
             );
           }),
-        ],
-      ),
-    );
-  }
-
-  
-
-  Color _activityColor(AdminActivityType t) {
-    switch (t) {
-      case AdminActivityType.success:
-        return _green;
-      case AdminActivityType.info:
-        return _blueInfo;
-      case AdminActivityType.warning:
-        return _amber;
-    }
-  }
-
-  Widget _buildRecentActivity(bool en, AppColors c) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c.divider.withValues(alpha: 0.35)),
-        boxShadow: [
-          if (!c.isDark)
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 12,
-              offset: const Offset(0, 5),
-            ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.history_rounded, size: 20, color: _indigo),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  t(en, 'Recent Activity', 'النشاط الأخير'),
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: c.textPrimary,
-                  ),
-                ),
-              ),
-              InkWell(
-                onTap: () => context.push('/admin/users'),
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                  child: Text(
-                    t(en, 'View All', 'عرض الكل'),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: _indigo,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ...List.generate(_activities.length, (i) {
-            final a = _activities[i];
-            final color = _activityColor(a.type);
-
-            return Container(
-              margin: EdgeInsets.only(top: i > 0 ? 8 : 0),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: c.surfaceAlt.withValues(alpha: 0.55),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration:
-                        BoxDecoration(color: color, shape: BoxShape.circle),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          if (en ? a.boldEn.isNotEmpty : a.boldAr.isNotEmpty)
-                            TextSpan(
-                              text: en ? a.boldEn : a.boldAr,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                color: c.textPrimary,
-                              ),
-                            ),
-                          TextSpan(
-                            text: en ? a.restEn : a.restAr,
-                            style: TextStyle(color: c.textPrimary),
-                          ),
-                        ],
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.13),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      en ? a.timeEn : a.timeAr,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: color,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
-  
-
-  Widget _buildFooter(bool en, AppColors c) {
-    return Column(
-      children: [
-        Divider(height: 1, color: c.divider.withValues(alpha: 0.35)),
-        const SizedBox(height: 14),
-        Text(
-          t(en, '© 2025 NextStep AI. All rights reserved.',
-              '© 2025 NextStep AI. جميع الحقوق محفوظة.'),
-          style: TextStyle(fontSize: 12, color: c.textSecondary),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (int i = 0; i < 3; i++) ...[
-              if (i > 0)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text('•', style: TextStyle(color: c.divider)),
-                ),
-              Text(
-                ['Docs', 'Support', 'Privacy'][i],
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: _indigo,
-                ),
-              ),
-            ],
-          ],
-        ),
       ],
     );
   }
 
-  
-
-  Widget _buildErrorState(bool en, AppColors c) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: c.dangerSoft,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.cloud_off_rounded, size: 32, color: c.danger),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              t(en, 'Failed to load data', 'تعذّر تحميل البيانات'),
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: c.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              t(
-                en,
-                'Please check your connection and try again.',
-                'يرجى التحقق من الاتصال والمحاولة مرة أخرى.',
-              ),
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: c.textSecondary),
-            ),
-            const SizedBox(height: 20),
-            FilledButton.icon(
-              onPressed: _loadAdminData,
-              style: FilledButton.styleFrom(
-                backgroundColor: _indigo,
-                foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: Text(t(en, 'Retry', 'إعادة المحاولة')),
-            ),
-          ],
-        ),
-      ),
-    );
+  String _roleLabel(String role) {
+    return switch (role) {
+      'student' => 'طالب',
+      'university' => 'جامعة',
+      'admin' => 'إدارة',
+      _ => role,
+    };
   }
 
-  
+  AppBadgeTone _roleTone(String role) {
+    return switch (role) {
+      'student' => AppBadgeTone.info,
+      'university' => AppBadgeTone.success,
+      'admin' => AppBadgeTone.purple,
+      _ => AppBadgeTone.neutral,
+    };
+  }
+}
 
-  Widget _buildSkeleton(AppColors c) {
-    final bool isDark = c.isDark;
+class _QuickAction {
+  final IconData icon;
+  final String label;
+  final String route;
+  final int toneIndex;
 
-    Widget box(double? w, double h, {double r = 8}) {
-      return Container(
-        width: w,
-        height: h,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(r),
-        ),
-      );
-    }
+  const _QuickAction({
+    required this.icon,
+    required this.label,
+    required this.route,
+    required this.toneIndex,
+  });
+}
 
-    Widget sh(Widget child) {
-      return Shimmer.fromColors(
-        baseColor: isDark ? const Color(0xFF334155) : const Color(0xFFE4E8F4),
-        highlightColor: isDark ? const Color(0xFF475569) : Colors.white,
-        child: child,
-      );
-    }
+class _HeroButton extends StatelessWidget {
+  const _HeroButton({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
 
-    return SingleChildScrollView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          sh(box(180, 24, r: 10)),
-          const SizedBox(height: 16),
-          sh(box(null, 190, r: 20)),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(child: sh(box(null, 130, r: 18))),
-              const SizedBox(width: 12),
-              Expanded(child: sh(box(null, 130, r: 18))),
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColors c = context.appColors;
+    return Material(
+      color: c.surface,
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(icon, size: 18, color: c.primaryText),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: context.textStyles.labelLarge?.copyWith(
+                  color: c.primaryText,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 16),
-          sh(box(null, 60, r: 18)),
-          const SizedBox(height: 16),
-          sh(box(null, 160, r: 18)),
-          const SizedBox(height: 16),
-          sh(box(null, 190, r: 18)),
-          const SizedBox(height: 16),
-          sh(box(null, 220, r: 18)),
-        ],
+        ),
       ),
     );
   }
 }
 
+class _HeroGhostButton extends StatelessWidget {
+  const _HeroGhostButton({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
 
-class _SparklinePainter extends CustomPainter {
-  final List<double> points;
-  final Color color;
-  final double strokeWidth;
-
-  _SparklinePainter(this.points, this.color, this.strokeWidth);
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    if (points.length < 2) return;
-
-    final double maxV =
-        points.reduce((a, b) => a > b ? a : b).clamp(0.001, double.infinity);
-    final double minV =
-        points.reduce((a, b) => a < b ? a : b).clamp(0, double.infinity);
-    final double range = (maxV - minV) == 0 ? 1 : (maxV - minV);
-
-    final Path path = Path();
-    for (int i = 0; i < points.length; i++) {
-      final double x = i / (points.length - 1) * size.width;
-      final double y =
-          size.height - ((points[i] - minV) / range) * (size.height - 3) - 1.5;
-      if (i == 0) {
-        path.moveTo(x, y);
-      } else {
-        path.lineTo(x, y);
-      }
-    }
-
-    final Paint paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    canvas.drawPath(path, paint);
+  Widget build(BuildContext context) {
+    final AppColors c = context.appColors;
+    return Material(
+      color: c.onPrimary.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(icon, size: 18, color: c.onPrimary),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: context.textStyles.labelLarge?.copyWith(
+                  color: c.onPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
-
-  @override
-  bool shouldRepaint(covariant _SparklinePainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.points != points;
 }

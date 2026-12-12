@@ -192,8 +192,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
 
   List<StudentRequest> get _visibleRequests {
     final list = _requests.where((request) {
-      final matchesTab =
-          _selectedTab == null || request.status == _selectedTab;
+      final matchesTab = _selectedTab == null || request.status == _selectedTab;
       final matchesCourse =
           _courseFilter == null || request.course == _courseFilter;
       return matchesTab && matchesCourse;
@@ -1198,9 +1197,7 @@ class _FilterButton extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 11.w),
           decoration: BoxDecoration(
             border: Border.all(
-              color: active
-                  ? TrainingColors.accent
-                  : TrainingColors.divider,
+              color: active ? TrainingColors.accent : TrainingColors.divider,
             ),
             borderRadius: BorderRadius.circular(10.r),
           ),

@@ -4,10 +4,6 @@ import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/features/university/ui/widgets/university_bottom_nav.dart';
 
-
-
-
-
 class _StatData {
   const _StatData({
     required this.icon,
@@ -123,10 +119,6 @@ const List<_StudentData> _students = <_StudentData>[
     avatarGradient: <Color>[Color(0xFF0D9488), Color(0xFF2DD4BF)],
   ),
 ];
-
-
-
-
 
 class UniversityHomeScreen extends StatefulWidget {
   const UniversityHomeScreen({super.key});
@@ -370,10 +362,6 @@ class _UniversityHomeScreenState extends State<UniversityHomeScreen>
   }
 }
 
-
-
-
-
 class _HeaderCard extends StatelessWidget {
   const _HeaderCard({
     required this.greeting,
@@ -537,10 +525,6 @@ class _NotificationButton extends StatelessWidget {
   }
 }
 
-
-
-
-
 class _StatsStrip extends StatelessWidget {
   const _StatsStrip({required this.items});
 
@@ -610,10 +594,6 @@ class _StatItem extends StatelessWidget {
     );
   }
 }
-
-
-
-
 
 class _QuickActionsSection extends StatelessWidget {
   const _QuickActionsSection({required this.actions});
@@ -698,10 +678,6 @@ class _QuickAction extends StatelessWidget {
     );
   }
 }
-
-
-
-
 
 class _TopProgramsSection extends StatelessWidget {
   const _TopProgramsSection({
@@ -886,10 +862,6 @@ class _TopProgramCard extends StatelessWidget {
     );
   }
 }
-
-
-
-
 
 class _InterestedStudentsSection extends StatelessWidget {
   const _InterestedStudentsSection({
@@ -1090,11 +1062,6 @@ class _StudentRow extends StatelessWidget {
   }
 }
 
-
-
-
-
-
 class _SectionEntrance extends StatelessWidget {
   const _SectionEntrance({
     required this.opacity,
@@ -1114,7 +1081,6 @@ class _SectionEntrance extends StatelessWidget {
     );
   }
 }
-
 
 class _ScaleTap extends StatefulWidget {
   const _ScaleTap({required this.onTap, required this.child});
@@ -1148,8 +1114,6 @@ class _ScaleTapState extends State<_ScaleTap> {
     );
   }
 }
-
-
 
 class _PressScale extends StatefulWidget {
   const _PressScale({

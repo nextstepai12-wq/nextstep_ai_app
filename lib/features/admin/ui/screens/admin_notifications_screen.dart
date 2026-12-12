@@ -1,6 +1,17 @@
 import 'package:flutter/material.dart';
+
 import 'package:nextstep_ai_app/core/helpers/hive_storage.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/app_badge.dart';
+import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
+import 'package:nextstep_ai_app/core/widgets/app_card.dart';
+import 'package:nextstep_ai_app/core/widgets/app_dialogs.dart';
+import 'package:nextstep_ai_app/core/widgets/app_form.dart';
+import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
+import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
+import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
+import 'package:nextstep_ai_app/core/widgets/app_states.dart';
+import 'package:nextstep_ai_app/features/admin/ui/widgets/admin_widgets.dart';
 
 class AdminNotificationsScreen extends StatefulWidget {
   const AdminNotificationsScreen({super.key});
@@ -10,8 +21,7 @@ class AdminNotificationsScreen extends StatefulWidget {
       _AdminNotificationsScreenState();
 }
 
-class _AdminNotificationsScreenState extends State<AdminNotificationsScreen>
-    with SingleTickerProviderStateMixin {
+class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
   bool _isLoading = true;
   String? _errorMessage;
   String _selectedTab = 'الكل';
@@ -21,561 +31,372 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen>
   int _sentCount = 0;
   int _readCount = 0;
 
-  List<Map<String, dynamic>> _notifications = [];
+  List<Map<String, dynamic>> _notifications = <Map<String, dynamic>>[];
 
-  final List<String> _tabs = ['الكل', 'غير مقروء', 'مقروء', 'مرسلة'];
-
-  late AnimationController _animationController;
-  late Animation<double> _fadeAnimation;
-  late Animation<Offset> _slideAnimation;
+  static const List<String> _tabs = <String>[
+    'الكل',
+    'غير مقروء',
+    'مقروء',
+    'مرسلة',
+  ];
 
   @override
   void initState() {
     super.initState();
-    _animationController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    );
-    _fadeAnimation = CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeOut,
-    );
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.05),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
-    );
-
     _loadData();
   }
 
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
-
   Future<void> _loadData() async {
+    if (!mounted) return;
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
     try {
+      final dynamic cached =
+          await HiveStorage.getData('notifications_cache', 'notifications');
+      final List<Map<String, dynamic>> notifications = cached is List
+          ? List<Map<String, dynamic>>.from(cached)
+          : <Map<String, dynamic>>[];
+
       if (!mounted) return;
       setState(() {
-        _isLoading = true;
-        _errorMessage = null;
+        _notifications = notifications;
+        _updateStats();
+        _isLoading = false;
       });
-
-      final cached =
-          await HiveStorage.getData('notifications_cache', 'notifications');
-
-      if (cached != null && cached.isNotEmpty) {
-        _notifications = List<Map<String, dynamic>>.from(cached);
-        _updateStats();
-      } else {
-        _notifications = _getMockNotifications();
-        await HiveStorage.saveData(
-            'notifications_cache', 'notifications', _notifications);
-        _updateStats();
-      }
-
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _animationController.forward();
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _errorMessage = 'فشل تحميل الإشعارات: ${e.toString()}';
-          _isLoading = false;
-        });
-      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _notifications = <Map<String, dynamic>>[];
+        _isLoading = false;
+        _errorMessage = 'تعذّر تحميل الإشعارات. حاول مرة أخرى.';
+      });
     }
   }
 
   void _updateStats() {
     _totalNotifications = _notifications.length;
-    _unreadCount =
-        _notifications.where((n) => n['status'] == 'غير مقروء').length;
-    _sentCount = _notifications.where((n) => n['status'] == 'مرسلة').length;
-    _readCount = _notifications.where((n) => n['status'] == 'مقروء').length;
+    _unreadCount = _notifications.where((Map<String, dynamic> n) {
+      return n['status'] == 'غير مقروء';
+    }).length;
+    _sentCount = _notifications.where((Map<String, dynamic> n) {
+      return n['status'] == 'مرسلة';
+    }).length;
+    _readCount = _notifications.where((Map<String, dynamic> n) {
+      return n['status'] == 'مقروء';
+    }).length;
   }
 
   List<Map<String, dynamic>> get _filteredNotifications {
-    if (_selectedTab == 'الكل') return _notifications;
-    if (_selectedTab == 'غير مقروء') {
-      return _notifications.where((n) => n['status'] == 'غير مقروء').toList();
-    }
-    if (_selectedTab == 'مقروء') {
-      return _notifications.where((n) => n['status'] == 'مقروء').toList();
-    }
-    if (_selectedTab == 'مرسلة') {
-      return _notifications.where((n) => n['status'] == 'مرسلة').toList();
-    }
-    return _notifications;
-  }
-
-  List<Map<String, dynamic>> _getMockNotifications() {
-    return [
-      {
-        'id': '1',
-        'title': '🎉 ترحيب بالمستخدمين الجدد',
-        'message':
-            'نرحب بجميع الطلاب الجدد في منصة NextStep AI للارشاد الأكاديمي والمهني',
-        'type': 'general',
-        'target': 'الكل',
-        'status': 'مقروء',
-        'sentAt': '2026-08-14 10:30',
-        'readBy': 45,
-        'totalRecipients': 150,
-        'priority': 'high',
-        'author': 'مدير النظام',
-      },
-      {
-        'id': '2',
-        'title': '🚀 تحديث نظام التوصية',
-        'message':
-            'تم تحديث محرك التوصية ليصبح أكثر دقة بنسبة 35% باستخدام تقنيات الذكاء الاصطناعي المتقدمة',
-        'type': 'system',
-        'target': 'الطلاب',
-        'status': 'غير مقروء',
-        'sentAt': '2026-08-14 09:15',
-        'readBy': 12,
-        'totalRecipients': 120,
-        'priority': 'urgent',
-        'author': 'فريق التطوير',
-      },
-      {
-        'id': '3',
-        'title': '🏛️ دعوة للجامعات الشريكة',
-        'message':
-            'ندعو جميع الجامعات الفلسطينية للتسجيل في المنصة والاستفادة من خدمات الإرشاد الذكي',
-        'type': 'promotional',
-        'target': 'الجامعات',
-        'status': 'مقروء',
-        'sentAt': '2026-08-13 16:45',
-        'readBy': 18,
-        'totalRecipients': 24,
-        'priority': 'medium',
-        'author': 'إدارة المنصة',
-      },
-      {
-        'id': '4',
-        'title': '🔧 صيانة النظام',
-        'message':
-            'سيتم إجراء صيانة دورية للنظام يوم الجمعة من الساعة 2:00 صباحاً حتى 4:00 صباحاً',
-        'type': 'system',
-        'target': 'الكل',
-        'status': 'غير مقروء',
-        'sentAt': '2026-08-13 14:20',
-        'readBy': 30,
-        'totalRecipients': 200,
-        'priority': 'urgent',
-        'author': 'فريق التقنية',
-      },
-      {
-        'id': '5',
-        'title': '📊 نتائج التقييم الجديدة',
-        'message':
-            'تم إضافة ميزة عرض نتائج التقييم بشكل رسومي مع تحليلات تفصيلية',
-        'type': 'feature',
-        'target': 'الطلاب',
-        'status': 'مقروء',
-        'sentAt': '2026-08-12 11:00',
-        'readBy': 78,
-        'totalRecipients': 100,
-        'priority': 'medium',
-        'author': 'فريق التطوير',
-      },
-    ];
+    return switch (_selectedTab) {
+      'غير مقروء' => _notifications
+          .where((Map<String, dynamic> n) => n['status'] == 'غير مقروء')
+          .toList(),
+      'مقروء' => _notifications
+          .where((Map<String, dynamic> n) => n['status'] == 'مقروء')
+          .toList(),
+      'مرسلة' => _notifications
+          .where((Map<String, dynamic> n) => n['status'] == 'مرسلة')
+          .toList(),
+      _ => _notifications,
+    };
   }
 
   @override
   Widget build(BuildContext context) {
+    final AppColors c = context.appColors;
+    final List<Map<String, dynamic>> filtered = _filteredNotifications;
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        appBar: _buildAppBar(),
-        body: _isLoading
-            ? const Center(
-                child: CircularProgressIndicator(color: Color(0xFF8B5CF6)),
-              )
-            : _errorMessage != null
-                ? _buildErrorState()
-                : FadeTransition(
-                    opacity: _fadeAnimation,
-                    child: SlideTransition(
-                      position: _slideAnimation,
-                      child: RefreshIndicator(
-                        onRefresh: _loadData,
-                        child: Column(
-                          children: [
-                            _buildStatsRow(),
-                            _buildTabs(),
-                            Expanded(
-                              child: _filteredNotifications.isEmpty
-                                  ? _buildEmptyState()
-                                  : ListView.builder(
-                                      physics: const BouncingScrollPhysics(),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 8,
-                                      ),
-                                      itemCount: _filteredNotifications.length,
-                                      itemBuilder: (context, index) {
-                                        final notification =
-                                            _filteredNotifications[index];
-                                        return _buildNotificationCard(
-                                            notification);
-                                      },
-                                    ),
-                            ),
-                          ],
-                        ),
+        backgroundColor: c.background,
+        body: RefreshIndicator(
+          onRefresh: _loadData,
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
+            slivers: <Widget>[
+              AppSliverPageHeader(
+                title: 'الإشعارات',
+                subtitle: 'إدارة الرسائل والتحديثات الموجهة للمستخدمين',
+                expandedHeight: 132,
+                actions: <Widget>[
+                  IconButton(
+                    tooltip: 'تحديد الكل كمقروء',
+                    onPressed: _markAllAsRead,
+                    icon: Icon(Icons.done_all_rounded, color: c.onPrimary),
+                  ),
+                  IconButton(
+                    tooltip: 'إنشاء إشعار',
+                    onPressed: _showComposeSheet,
+                    icon: Icon(Icons.add_rounded, color: c.onPrimary),
+                  ),
+                  const SizedBox(width: AppSpacing.xxs),
+                ],
+              ),
+              if (_errorMessage != null)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.xs,
+                    ),
+                    child: AppNoticeCard(
+                      title: 'تعذّر تحميل الإشعارات',
+                      message: _errorMessage!,
+                      tone: AppNoticeTone.danger,
+                      icon: Icons.error_outline_rounded,
+                      action: TextButton(
+                        onPressed: _loadData,
+                        child: const Text('إعادة المحاولة'),
                       ),
                     ),
                   ),
-        floatingActionButton: _buildFAB(),
+                ),
+              SliverToBoxAdapter(child: _buildStats(c)),
+              SliverToBoxAdapter(child: _buildTabs(c)),
+              if (_isLoading)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: AppLoadingState(message: 'جارٍ تحميل الإشعارات...'),
+                )
+              else if (filtered.isEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: AppEmptyState(
+                    icon: Icons.notifications_none_rounded,
+                    title: _selectedTab == 'الكل'
+                        ? 'لا توجد إشعارات'
+                        : 'لا توجد نتائج',
+                    message: _selectedTab == 'الكل'
+                        ? 'أنشئ أول إشعار للتواصل مع المستخدمين.'
+                        : 'جرّب تبويباً آخر لعرض إشعارات مختلفة.',
+                    actionLabel: _selectedTab == 'الكل' ? 'إشعار جديد' : null,
+                    onAction: _selectedTab == 'الكل' ? _showComposeSheet : null,
+                  ),
+                )
+              else
+                SliverToBoxAdapter(
+                  child: AppPageBody(
+                    padding: EdgeInsets.fromLTRB(
+                      context.pagePadding.horizontal / 2,
+                      AppSpacing.xs,
+                      context.pagePadding.horizontal / 2,
+                      120,
+                    ),
+                    child: Column(
+                      children: filtered
+                          .map((Map<String, dynamic> n) => _buildCard(c, n))
+                          .toList(),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: _showComposeSheet,
+          icon: const Icon(Icons.edit_rounded),
+          label: const Text('إشعار جديد'),
+        ),
       ),
     );
   }
 
-  AppBar _buildAppBar() {
-    return AppBar(
-      backgroundColor: Colors.white,
-      elevation: 0,
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back_rounded,
-            color: AppTheme.primaryContainer),
-        onPressed: () => Navigator.pop(context),
+  Widget _buildStats(AppColors c) {
+    return AdminContentWidth(
+      padding: EdgeInsets.fromLTRB(
+        context.pagePadding.horizontal / 2,
+        AppSpacing.md,
+        context.pagePadding.horizontal / 2,
+        0,
       ),
-      title: const Text(
-        'الإشعارات',
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          color: AppTheme.primaryContainer,
-        ),
-      ),
-      centerTitle: true,
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.done_all_rounded,
-              color: AppTheme.primaryContainer),
-          tooltip: 'تحديد الكل كمقروء',
-          onPressed: () => _markAllAsRead(),
-        ),
-        IconButton(
-          icon: const Icon(Icons.refresh_rounded,
-              color: AppTheme.primaryContainer),
-          onPressed: _loadData,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStatsRow() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey.shade200, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+      child: AppAdaptiveGrid(
+        minItemWidth: 140,
+        maxColumns: 4,
+        spacing: AppSpacing.xs,
+        children: <Widget>[
+          AdminStatCard(
+            label: 'الإجمالي',
+            value: '$_totalNotifications',
+            icon: Icons.notifications_rounded,
+            tone: c.info,
+            soft: c.infoSoft,
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: _buildStatItem(
-              label: 'الإجمالي',
-              value: _totalNotifications.toString(),
-              icon: Icons.notifications_rounded,
-              color: const Color(0xFF3B82F6),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF3B82F6), Color(0xFF1D4ED8)],
-              ),
-            ),
+          AdminStatCard(
+            label: 'غير مقروء',
+            value: '$_unreadCount',
+            icon: Icons.mark_email_unread_outlined,
+            tone: c.danger,
+            soft: c.dangerSoft,
           ),
-          Container(width: 1, height: 32, color: Colors.grey.shade200),
-          Expanded(
-            child: _buildStatItem(
-              label: 'غير مقروء',
-              value: _unreadCount.toString(),
-              icon: Icons.circle_rounded,
-              color: const Color(0xFFDC2626),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFFDC2626), Color(0xFF991B1B)],
-              ),
-            ),
+          AdminStatCard(
+            label: 'مقروء',
+            value: '$_readCount',
+            icon: Icons.mark_email_read_outlined,
+            tone: c.success,
+            soft: c.successSoft,
           ),
-          Container(width: 1, height: 32, color: Colors.grey.shade200),
-          Expanded(
-            child: _buildStatItem(
-              label: 'مقروء',
-              value: _readCount.toString(),
-              icon: Icons.check_circle_rounded,
-              color: const Color(0xFF22C55E),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF22C55E), Color(0xFF16A34A)],
-              ),
-            ),
+          AdminStatCard(
+            label: 'مرسلة',
+            value: '$_sentCount',
+            icon: Icons.send_rounded,
+            tone: c.purple,
+            soft: c.purpleSoft,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildStatItem({
-    required String label,
-    required String value,
-    required IconData icon,
-    required Color color,
-    required Gradient gradient,
-  }) {
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            gradient: gradient,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, size: 16, color: Colors.white),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: AppTheme.primaryContainer,
-          ),
-        ),
-        Text(
-          label,
-          style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTabs() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      height: 36,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        itemCount: _tabs.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final tab = _tabs[index];
-          final isSelected = _selectedTab == tab;
-          return ChoiceChip(
-            label: Text(tab),
-            selected: isSelected,
-            onSelected: (_) => setState(() => _selectedTab = tab),
-            backgroundColor: Colors.white,
-            selectedColor: const Color(0xFF8B5CF6).withValues(alpha: 0.1),
-            labelStyle: TextStyle(
-              fontSize: 13,
-              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              color:
-                  isSelected ? const Color(0xFF8B5CF6) : Colors.grey.shade700,
-            ),
-            side: BorderSide(
-              color:
-                  isSelected ? const Color(0xFF8B5CF6) : Colors.grey.shade300,
-              width: 1.4,
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-          );
-        },
+  Widget _buildTabs(AppColors c) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.xxs,
+      ),
+      child: AdminFilterChips(
+        options: _tabs,
+        selected: _selectedTab,
+        onSelected: (String value) => setState(() => _selectedTab = value),
       ),
     );
   }
 
-  Widget _buildNotificationCard(Map<String, dynamic> notification) {
-    final isUnread = notification['status'] == 'غير مقروء';
-    final isSent = notification['status'] == 'مرسلة';
-    final priority = notification['priority'] ?? 'normal';
-
-    final typeColors = {
-      'general': const Color(0xFF3B82F6),
-      'system': const Color(0xFFF97316),
-      'promotional': const Color(0xFF22C55E),
-      'feature': const Color(0xFF8B5CF6),
+  (Color, Color) _typeTone(AppColors c, String type) {
+    return switch (type) {
+      'system' => (c.warning, c.warningSoft),
+      'promotional' => (c.success, c.successSoft),
+      'feature' => (c.purple, c.purpleSoft),
+      _ => (c.info, c.infoSoft),
     };
-    final typeIcons = {
-      'general': Icons.info_rounded,
-      'system': Icons.settings_rounded,
-      'promotional': Icons.campaign_rounded,
-      'feature': Icons.star_rounded,
+  }
+
+  IconData _typeIcon(String type) {
+    return switch (type) {
+      'system' => Icons.settings_rounded,
+      'promotional' => Icons.campaign_rounded,
+      'feature' => Icons.auto_awesome_rounded,
+      _ => Icons.info_outline_rounded,
     };
-    final typeLabels = {
-      'general': 'عام',
-      'system': 'نظام',
-      'promotional': 'ترويجي',
-      'feature': 'ميزة جديدة',
+  }
+
+  String _typeLabel(String type) {
+    return switch (type) {
+      'system' => 'نظام',
+      'promotional' => 'ترويجي',
+      'feature' => 'ميزة جديدة',
+      _ => 'عام',
     };
+  }
 
-    final color = typeColors[notification['type']] ?? Colors.grey;
-    final icon = typeIcons[notification['type']] ?? Icons.notifications_rounded;
-    final typeLabel = typeLabels[notification['type']] ?? 'عام';
+  String _priorityLabel(String? priority) {
+    return switch (priority) {
+      'urgent' => 'عاجل',
+      'high' => 'مهم',
+      'medium' => 'متوسط',
+      _ => 'عادي',
+    };
+  }
 
-    Color priorityColor = Colors.grey;
-    String priorityLabel = 'عادي';
-    if (priority == 'urgent') {
-      priorityColor = Colors.red;
-      priorityLabel = '🔴 عاجل';
-    } else if (priority == 'high') {
-      priorityColor = Colors.orange;
-      priorityLabel = '🟠 مهم';
-    } else if (priority == 'medium') {
-      priorityColor = Colors.blue;
-      priorityLabel = '🔵 متوسط';
-    }
+  AppBadgeTone _priorityTone(String? priority) {
+    return switch (priority) {
+      'urgent' => AppBadgeTone.danger,
+      'high' => AppBadgeTone.warning,
+      'medium' => AppBadgeTone.info,
+      _ => AppBadgeTone.neutral,
+    };
+  }
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isUnread
-            ? const Color(0xFFF5F0FF)
-            : isSent
-                ? Colors.green.shade50
-                : Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: isUnread
-              ? const Color(0xFF8B5CF6)
-              : isSent
-                  ? Colors.green.shade300
-                  : Colors.grey.shade200,
-          width: isUnread ? 2 : 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: isUnread
-                ? const Color(0xFF8B5CF6).withValues(alpha: 0.08)
-                : Colors.black.withValues(alpha: 0.02),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+  Widget _buildCard(AppColors c, Map<String, dynamic> notification) {
+    final bool isUnread = notification['status'] == 'غير مقروء';
+    final bool isSent = notification['status'] == 'مرسلة';
+    final String type = (notification['type'] ?? 'general').toString();
+    final (Color tone, Color soft) = _typeTone(c, type);
+
+    return AppCard(
+      margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+      borderColor: isUnread ? c.primary : null,
+      onTap: () => _openNotification(notification),
+      semanticLabel: (notification['title'] ?? 'إشعار').toString(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        children: <Widget>[
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+            children: <Widget>[
               Container(
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
+                  color: soft,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: Icon(icon, color: color, size: 20),
+                child: Icon(_typeIcon(type), color: tone, size: 20),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  children: <Widget>[
                     Row(
-                      children: [
+                      children: <Widget>[
                         Expanded(
                           child: Text(
-                            notification['title'] as String,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight:
-                                  isUnread ? FontWeight.w700 : FontWeight.w600,
-                              color: AppTheme.primaryContainer,
-                            ),
+                            (notification['title'] ?? 'بدون عنوان').toString(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
+                            style: context.textStyles.titleSmall?.copyWith(
+                              color: c.textPrimary,
+                              fontWeight:
+                                  isUnread ? FontWeight.w800 : FontWeight.w700,
+                            ),
                           ),
                         ),
                         if (isUnread)
                           Container(
-                            width: 8,
-                            height: 8,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF8B5CF6),
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: c.primary,
                               shape: BoxShape.circle,
                             ),
                           ),
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: color.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            typeLabel,
-                            style: TextStyle(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w600,
-                              color: color,
-                            ),
-                          ),
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: <Widget>[
+                        AppBadge(
+                          label: _typeLabel(type),
+                          tone: _typeBadgeTone(type),
+                          icon: _typeIcon(type),
+                          dense: true,
                         ),
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
+                        AppBadge(
+                          label: _priorityLabel(
+                            notification['priority']?.toString(),
                           ),
-                          decoration: BoxDecoration(
-                            color: priorityColor.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(8),
+                          tone: _priorityTone(
+                            notification['priority']?.toString(),
                           ),
-                          child: Text(
-                            priorityLabel,
-                            style: TextStyle(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w600,
-                              color: priorityColor,
-                            ),
-                          ),
+                          dense: true,
                         ),
-                        const SizedBox(width: 6),
-                        Text(
-                          '👤 ${notification['author'] ?? 'النظام'}',
-                          style: TextStyle(
-                            fontSize: 9,
-                            color: Colors.grey.shade500,
+                        if (isSent)
+                          const AppBadge(
+                            label: 'مرسلة',
+                            tone: AppBadgeTone.purple,
+                            dense: true,
                           ),
-                        ),
                       ],
                     ),
                   ],
@@ -583,68 +404,33 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen>
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.xs),
           Text(
-            notification['message'] as String,
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey.shade700,
-              height: 1.4,
-            ),
+            (notification['message'] ?? '').toString(),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
+            style: context.textStyles.bodySmall?.copyWith(
+              color: c.textSecondary,
+              height: 1.55,
+            ),
           ),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.access_time_rounded,
-                    size: 12,
-                    color: Colors.grey.shade400,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    notification['sentAt'] as String,
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Colors.grey.shade500,
-                    ),
-                  ),
-                ],
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            spacing: AppSpacing.md,
+            runSpacing: 4,
+            children: <Widget>[
+              AdminMetaText(
+                icon: Icons.schedule_rounded,
+                label: (notification['sentAt'] ?? '-').toString(),
               ),
-              Row(
-                children: [
-                  Icon(
-                    Icons.visibility_rounded,
-                    size: 12,
-                    color: Colors.grey.shade400,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${notification['readBy']}/${notification['totalRecipients']}',
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Colors.grey.shade500,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Icon(
-                    Icons.people_rounded,
-                    size: 12,
-                    color: Colors.grey.shade400,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    notification['target'] as String,
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Colors.grey.shade500,
-                    ),
-                  ),
-                ],
+              AdminMetaText(
+                icon: Icons.people_outline_rounded,
+                label: (notification['target'] ?? 'الكل').toString(),
+              ),
+              AdminMetaText(
+                icon: Icons.visibility_outlined,
+                label:
+                    '${notification['readBy'] ?? 0}/${notification['totalRecipients'] ?? 0}',
               ),
             ],
           ),
@@ -653,510 +439,420 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen>
     );
   }
 
-  Widget _buildFAB() {
-    return FloatingActionButton.extended(
-      onPressed: () => _showSendNotificationDialog(context),
-      backgroundColor: const Color(0xFF8B5CF6),
-      icon: const Icon(Icons.add_rounded, color: Colors.white),
-      label: const Text(
-        'إشعار جديد',
-        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
-      ),
-    );
+  AppBadgeTone _typeBadgeTone(String type) {
+    return switch (type) {
+      'system' => AppBadgeTone.warning,
+      'promotional' => AppBadgeTone.success,
+      'feature' => AppBadgeTone.purple,
+      _ => AppBadgeTone.info,
+    };
   }
 
   Future<void> _markAllAsRead() async {
     if (_unreadCount == 0) {
-      _showSnackBar('جميع الإشعارات مقروءة بالفعل', Colors.blue);
+      AppSnack.info(context, 'جميع الإشعارات مقروءة بالفعل');
       return;
     }
 
-    setState(() {
-      _notifications = _notifications.map((n) {
-        if (n['status'] == 'غير مقروء') {
-          return {...n, 'status': 'مقروء'};
-        }
-        return n;
-      }).toList();
-      _updateStats();
-    });
+    final List<Map<String, dynamic>> updated =
+        _notifications.map((Map<String, dynamic> n) {
+      if (n['status'] == 'غير مقروء') {
+        return <String, dynamic>{...n, 'status': 'مقروء'};
+      }
+      return n;
+    }).toList();
 
-    await HiveStorage.saveData(
-        'notifications_cache', 'notifications', _notifications);
-    _showSnackBar('✅ تم تحديد جميع الإشعارات كمقروءة', Colors.green);
-  }
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: const Color(0xFF8B5CF6).withValues(alpha: 0.05),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.notifications_off_rounded,
-                size: 48,
-                color: Colors.grey.shade400,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              _selectedTab == 'الكل'
-                  ? 'لا توجد إشعارات'
-                  : 'لا توجد نتائج مطابقة',
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.primaryContainer,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              _selectedTab == 'الكل'
-                  ? 'يمكنك إرسال إشعار جديد باستخدام زر الإضافة'
-                  : 'جرب تغيير التبويب لعرض إشعارات أخرى',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.grey.shade600,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildErrorState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.error_outline_rounded,
-                size: 64, color: Colors.grey.shade400),
-            const SizedBox(height: 16),
-            Text(
-              _errorMessage!,
-              style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              onPressed: _loadData,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('إعادة المحاولة'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF8B5CF6),
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showSendNotificationDialog(BuildContext context) {
-    final titleController = TextEditingController();
-    final messageController = TextEditingController();
-    String selectedTarget = 'الكل';
-    String selectedType = 'general';
-    String selectedPriority = 'normal';
-
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext dialogContext) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          title: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.send_rounded,
-                  color: Colors.white,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Text(
-                  'إرسال إشعار جديد',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.primaryContainer,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: titleController,
-                  textDirection: TextDirection.rtl,
-                  textAlign: TextAlign.right,
-                  decoration: InputDecoration(
-                    labelText: 'عنوان الإشعار',
-                    hintText: 'مثال: تحديث جديد في المنصة',
-                    hintStyle: TextStyle(color: Colors.grey.shade400),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(color: Colors.grey.shade300),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide:
-                          const BorderSide(color: Color(0xFF8B5CF6), width: 2),
-                    ),
-                    prefixIcon: const Icon(Icons.title_rounded,
-                        color: Color(0xFF8B5CF6)),
-                    filled: true,
-                    fillColor: Colors.grey.shade50,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: messageController,
-                  textDirection: TextDirection.rtl,
-                  textAlign: TextAlign.right,
-                  maxLines: 4,
-                  decoration: InputDecoration(
-                    labelText: 'نص الإشعار',
-                    hintText: 'أدخل محتوى الإشعار هنا...',
-                    hintStyle: TextStyle(color: Colors.grey.shade400),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(color: Colors.grey.shade300),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide:
-                          const BorderSide(color: Color(0xFF8B5CF6), width: 2),
-                    ),
-                    prefixIcon: const Icon(Icons.message_rounded,
-                        color: Color(0xFF8B5CF6)),
-                    filled: true,
-                    fillColor: Colors.grey.shade50,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                DropdownButtonFormField<String>(
-                  initialValue: selectedTarget,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: 'الفئة المستهدفة',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(color: Colors.grey.shade300),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide:
-                          const BorderSide(color: Color(0xFF8B5CF6), width: 2),
-                    ),
-                    prefixIcon: const Icon(Icons.people_rounded,
-                        color: Color(0xFF8B5CF6)),
-                    filled: true,
-                    fillColor: Colors.grey.shade50,
-                  ),
-                  items: const [
-                    DropdownMenuItem(
-                        value: 'الكل',
-                        child: Row(
-                          children: [
-                            Icon(Icons.public_rounded, size: 16),
-                            SizedBox(width: 6),
-                            Text('الكل')
-                          ],
-                        )),
-                    DropdownMenuItem(
-                        value: 'الطلاب',
-                        child: Row(
-                          children: [
-                            Icon(Icons.school_rounded, size: 16),
-                            SizedBox(width: 6),
-                            Text('الطلاب')
-                          ],
-                        )),
-                    DropdownMenuItem(
-                        value: 'الجامعات',
-                        child: Row(
-                          children: [
-                            Icon(Icons.business_rounded, size: 16),
-                            SizedBox(width: 6),
-                            Text('الجامعات')
-                          ],
-                        )),
-                    DropdownMenuItem(
-                        value: 'الإدارة',
-                        child: Row(
-                          children: [
-                            Icon(Icons.admin_panel_settings_rounded, size: 16),
-                            SizedBox(width: 6),
-                            Text('الإدارة')
-                          ],
-                        )),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) selectedTarget = value;
-                  },
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 1,
-                      child: DropdownButtonFormField<String>(
-                        initialValue: selectedType,
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                          labelText: 'النوع',
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(color: Colors.grey.shade300),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(
-                                color: Color(0xFF8B5CF6), width: 2),
-                          ),
-                          prefixIcon: const Icon(Icons.category_rounded,
-                              color: Color(0xFF8B5CF6)),
-                          filled: true,
-                          fillColor: Colors.grey.shade50,
-                        ),
-                        items: const [
-                          DropdownMenuItem(
-                              value: 'general',
-                              child: Row(
-                                children: [
-                                  Icon(Icons.info_rounded,
-                                      size: 14, color: Colors.blue),
-                                  SizedBox(width: 4),
-                                  Flexible(child: Text('عام'))
-                                ],
-                              )),
-                          DropdownMenuItem(
-                              value: 'system',
-                              child: Row(
-                                children: [
-                                  Icon(Icons.settings_rounded,
-                                      size: 14, color: Colors.orange),
-                                  SizedBox(width: 4),
-                                  Flexible(child: Text('نظام'))
-                                ],
-                              )),
-                          DropdownMenuItem(
-                              value: 'promotional',
-                              child: Row(
-                                children: [
-                                  Icon(Icons.campaign_rounded,
-                                      size: 14, color: Colors.green),
-                                  SizedBox(width: 4),
-                                  Flexible(child: Text('ترويجي'))
-                                ],
-                              )),
-                          DropdownMenuItem(
-                              value: 'feature',
-                              child: Row(
-                                children: [
-                                  Icon(Icons.star_rounded,
-                                      size: 14, color: Colors.purple),
-                                  SizedBox(width: 4),
-                                  Flexible(child: Text('ميزة جديدة'))
-                                ],
-                              )),
-                        ],
-                        onChanged: (value) {
-                          if (value != null) selectedType = value;
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      flex: 1,
-                      child: DropdownButtonFormField<String>(
-                        initialValue: selectedPriority,
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                          labelText: 'الأولوية',
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(color: Colors.grey.shade300),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(
-                                color: Color(0xFF8B5CF6), width: 2),
-                          ),
-                          prefixIcon: const Icon(Icons.flag_rounded,
-                              color: Color(0xFF8B5CF6)),
-                          filled: true,
-                          fillColor: Colors.grey.shade50,
-                        ),
-                        items: const [
-                          DropdownMenuItem(
-                              value: 'normal',
-                              child: Row(
-                                children: [
-                                  Icon(Icons.flag_rounded,
-                                      size: 14, color: Colors.grey),
-                                  SizedBox(width: 4),
-                                  Flexible(child: Text('عادي'))
-                                ],
-                              )),
-                          DropdownMenuItem(
-                              value: 'medium',
-                              child: Row(
-                                children: [
-                                  Icon(Icons.flag_rounded,
-                                      size: 14, color: Colors.blue),
-                                  SizedBox(width: 4),
-                                  Flexible(child: Text('متوسط'))
-                                ],
-                              )),
-                          DropdownMenuItem(
-                              value: 'high',
-                              child: Row(
-                                children: [
-                                  Icon(Icons.flag_rounded,
-                                      size: 14, color: Colors.orange),
-                                  SizedBox(width: 4),
-                                  Flexible(child: Text('مهم'))
-                                ],
-                              )),
-                          DropdownMenuItem(
-                              value: 'urgent',
-                              child: Row(
-                                children: [
-                                  Icon(Icons.flag_rounded,
-                                      size: 14, color: Colors.red),
-                                  SizedBox(width: 4),
-                                  Flexible(child: Text('عاجل'))
-                                ],
-                              )),
-                        ],
-                        onChanged: (value) {
-                          if (value != null) selectedPriority = value;
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.grey.shade600,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              ),
-              child: const Text('إلغاء'),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                if (titleController.text.isEmpty ||
-                    messageController.text.isEmpty) {
-                  _showSnackBar(
-                      'الرجاء ملء جميع الحقول المطلوبة', Colors.orange);
-                  return;
-                }
-
-                final newNotification = {
-                  'id': DateTime.now().millisecondsSinceEpoch.toString(),
-                  'title': titleController.text,
-                  'message': messageController.text,
-                  'type': selectedType,
-                  'target': selectedTarget,
-                  'priority': selectedPriority,
-                  'status': 'مرسلة',
-                  'sentAt': DateTime.now().toString().substring(0, 16),
-                  'readBy': 0,
-                  'totalRecipients': 0,
-                  'author': 'مدير النظام',
-                };
-
-                final cached = await HiveStorage.getData(
-                    'notifications_cache', 'notifications');
-                List<Map<String, dynamic>> notifications = cached != null
-                    ? List<Map<String, dynamic>>.from(cached)
-                    : [];
-                notifications.insert(0, newNotification);
-                await HiveStorage.saveData(
-                    'notifications_cache', 'notifications', notifications);
-
-                if (mounted) {
-                  Navigator.pop(dialogContext);
-                  _showSnackBar('✅ تم إرسال الإشعار بنجاح', Colors.green);
-                  _loadData();
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF8B5CF6),
-                foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: const Text('إرسال الإشعار'),
-            ),
-          ],
-          actionsAlignment: MainAxisAlignment.center,
-          actionsPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        ),
-      ),
-    );
-  }
-
-  void _showSnackBar(String message, Color color) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.all(16),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          backgroundColor: color,
-          content: Text(
-            message,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
-          ),
-          duration: const Duration(seconds: 2),
-        ),
+    try {
+      await HiveStorage.saveData(
+        'notifications_cache',
+        'notifications',
+        updated,
       );
+      if (!mounted) return;
+      setState(() {
+        _notifications = updated;
+        _updateStats();
+      });
+      AppSnack.success(context, 'تم تحديد جميع الإشعارات كمقروءة');
+    } catch (_) {
+      if (mounted) {
+        AppSnack.error(context, 'تعذّر تحديث حالة الإشعارات.');
+      }
+    }
+  }
+
+  Future<void> _markAsRead(Map<String, dynamic> notification) async {
+    if (notification['status'] != 'غير مقروء') return;
+    final List<Map<String, dynamic>> updated =
+        _notifications.map((Map<String, dynamic> n) {
+      if (n['id'] == notification['id']) {
+        return <String, dynamic>{...n, 'status': 'مقروء'};
+      }
+      return n;
+    }).toList();
+
+    try {
+      await HiveStorage.saveData(
+        'notifications_cache',
+        'notifications',
+        updated,
+      );
+      if (!mounted) return;
+      setState(() {
+        _notifications = updated;
+        _updateStats();
+      });
+    } catch (_) {}
+  }
+
+  void _openNotification(Map<String, dynamic> notification) {
+    _markAsRead(notification);
+    final String type = (notification['type'] ?? 'general').toString();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (BuildContext sheetContext) => AdminDetailSheet(
+        title: (notification['title'] ?? 'إشعار').toString(),
+        subtitle: (notification['author'] ?? 'النظام').toString(),
+        icon: _typeIcon(type),
+        headerTrailing: AppBadge(
+          label: _priorityLabel(notification['priority']?.toString()),
+          tone: _priorityTone(notification['priority']?.toString()),
+          dense: true,
+        ),
+        actions: <Widget>[
+          AppSecondaryButton(
+            label: 'إغلاق',
+            fullWidth: false,
+            onPressed: () => Navigator.pop(sheetContext),
+          ),
+        ],
+        children: <Widget>[
+          AppNoticeCard(
+            title: _typeLabel(type),
+            message: (notification['message'] ?? '').toString(),
+            tone: _noticeToneFor(type),
+            icon: _typeIcon(type),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AdminInfoRow(
+            label: 'الفئة المستهدفة',
+            value: (notification['target'] ?? 'الكل').toString(),
+            icon: Icons.people_outline_rounded,
+          ),
+          AdminInfoRow(
+            label: 'الحالة',
+            value: (notification['status'] ?? '-').toString(),
+            icon: Icons.info_outline_rounded,
+          ),
+          AdminInfoRow(
+            label: 'وقت الإرسال',
+            value: (notification['sentAt'] ?? '-').toString(),
+            icon: Icons.schedule_rounded,
+          ),
+          AdminInfoRow(
+            label: 'المؤلف',
+            value: (notification['author'] ?? 'النظام').toString(),
+            icon: Icons.person_outline_rounded,
+          ),
+          AdminInfoRow(
+            label: 'تمت القراءة',
+            value:
+                '${notification['readBy'] ?? 0} / ${notification['totalRecipients'] ?? 0}',
+            icon: Icons.visibility_outlined,
+          ),
+        ],
+      ),
+    );
+  }
+
+  AppNoticeTone _noticeToneFor(String type) {
+    return switch (type) {
+      'system' => AppNoticeTone.warning,
+      'promotional' => AppNoticeTone.success,
+      'feature' => AppNoticeTone.info,
+      _ => AppNoticeTone.neutral,
+    };
+  }
+
+  Future<void> _showComposeSheet() async {
+    final TextEditingController titleController = TextEditingController();
+    final TextEditingController messageController = TextEditingController();
+    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+    String target = 'الكل';
+    String type = 'general';
+    String priority = 'normal';
+    bool isSending = false;
+
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (BuildContext sheetContext) {
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setSheetState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(context).bottom,
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      const AppSheetHeader(
+                        title: 'إشعار جديد',
+                        subtitle: 'سيُحفظ الإشعار محلياً ويظهر للمستخدمين',
+                        icon: Icons.campaign_rounded,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      AppTextField(
+                        controller: titleController,
+                        label: 'عنوان الإشعار',
+                        hint: 'مثال: تحديث جديد في المنصة',
+                        icon: Icons.title_rounded,
+                        textInputAction: TextInputAction.next,
+                        validator: (String? value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'الرجاء إدخال عنوان الإشعار';
+                          }
+                          return null;
+                        },
+                      ),
+                      AppTextField(
+                        controller: messageController,
+                        label: 'نص الإشعار',
+                        hint: 'اكتب محتوى الإشعار...',
+                        icon: Icons.message_outlined,
+                        maxLines: 4,
+                        validator: (String? value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'الرجاء إدخال نص الإشعار';
+                          }
+                          return null;
+                        },
+                      ),
+                      AppDropdownField<String>(
+                        label: 'الفئة المستهدفة',
+                        value: target,
+                        icon: Icons.people_outline_rounded,
+                        items: const <DropdownMenuItem<String>>[
+                          DropdownMenuItem<String>(
+                            value: 'الكل',
+                            child: Text('الكل'),
+                          ),
+                          DropdownMenuItem<String>(
+                            value: 'الطلاب',
+                            child: Text('الطلاب'),
+                          ),
+                          DropdownMenuItem<String>(
+                            value: 'الجامعات',
+                            child: Text('الجامعات'),
+                          ),
+                          DropdownMenuItem<String>(
+                            value: 'الإدارة',
+                            child: Text('الإدارة'),
+                          ),
+                        ],
+                        onChanged: (String? value) {
+                          if (value != null) {
+                            setSheetState(() => target = value);
+                          }
+                        },
+                      ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Expanded(
+                            child: AppDropdownField<String>(
+                              label: 'النوع',
+                              value: type,
+                              icon: Icons.category_outlined,
+                              items: const <DropdownMenuItem<String>>[
+                                DropdownMenuItem<String>(
+                                  value: 'general',
+                                  child: Text('عام'),
+                                ),
+                                DropdownMenuItem<String>(
+                                  value: 'system',
+                                  child: Text('نظام'),
+                                ),
+                                DropdownMenuItem<String>(
+                                  value: 'promotional',
+                                  child: Text('ترويجي'),
+                                ),
+                                DropdownMenuItem<String>(
+                                  value: 'feature',
+                                  child: Text('ميزة جديدة'),
+                                ),
+                              ],
+                              onChanged: (String? value) {
+                                if (value != null) {
+                                  setSheetState(() => type = value);
+                                }
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: AppDropdownField<String>(
+                              label: 'الأولوية',
+                              value: priority,
+                              icon: Icons.flag_outlined,
+                              items: const <DropdownMenuItem<String>>[
+                                DropdownMenuItem<String>(
+                                  value: 'normal',
+                                  child: Text('عادي'),
+                                ),
+                                DropdownMenuItem<String>(
+                                  value: 'medium',
+                                  child: Text('متوسط'),
+                                ),
+                                DropdownMenuItem<String>(
+                                  value: 'high',
+                                  child: Text('مهم'),
+                                ),
+                                DropdownMenuItem<String>(
+                                  value: 'urgent',
+                                  child: Text('عاجل'),
+                                ),
+                              ],
+                              onChanged: (String? value) {
+                                if (value != null) {
+                                  setSheetState(() => priority = value);
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: AppSecondaryButton(
+                              label: 'إلغاء',
+                              fullWidth: false,
+                              onPressed: () => Navigator.pop(sheetContext),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: AppPrimaryButton(
+                              label: 'إرسال',
+                              icon: Icons.send_rounded,
+                              loading: isSending,
+                              onPressed: () async {
+                                if (!(formKey.currentState?.validate() ??
+                                    false)) {
+                                  return;
+                                }
+                                setSheetState(() => isSending = true);
+                                final int count = await _recipientCount(target);
+                                final Map<String, dynamic> newNotification =
+                                    <String, dynamic>{
+                                  'id': DateTime.now()
+                                      .millisecondsSinceEpoch
+                                      .toString(),
+                                  'title': titleController.text.trim(),
+                                  'message': messageController.text.trim(),
+                                  'type': type,
+                                  'target': target,
+                                  'priority': priority,
+                                  'status': 'مرسلة',
+                                  'sentAt': _formatNow(),
+                                  'readBy': 0,
+                                  'totalRecipients': count,
+                                  'author': 'مدير النظام',
+                                };
+
+                                final List<Map<String, dynamic>> updated =
+                                    <Map<String, dynamic>>[
+                                  newNotification,
+                                  ..._notifications,
+                                ];
+                                try {
+                                  await HiveStorage.saveData(
+                                    'notifications_cache',
+                                    'notifications',
+                                    updated,
+                                  );
+                                  if (!mounted || !sheetContext.mounted) {
+                                    return;
+                                  }
+                                  setState(() {
+                                    _notifications = updated;
+                                    _updateStats();
+                                  });
+                                  AppSnack.success(
+                                    sheetContext,
+                                    'تم إرسال الإشعار بنجاح',
+                                  );
+                                  Navigator.pop(sheetContext);
+                                } catch (_) {
+                                  if (mounted && sheetContext.mounted) {
+                                    setSheetState(() => isSending = false);
+                                    AppSnack.error(
+                                      sheetContext,
+                                      'تعذّر حفظ الإشعار. حاول مرة أخرى.',
+                                    );
+                                  }
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    titleController.dispose();
+    messageController.dispose();
+  }
+
+  Future<int> _recipientCount(String target) async {
+    if (target != 'الطلاب' && target != 'الجامعات' && target != 'الإدارة') {
+      try {
+        final dynamic cached =
+            await HiveStorage.getData('users_cache', 'users');
+        if (cached is List) return cached.length;
+      } catch (_) {}
+      return 0;
+    }
+
+    try {
+      final dynamic cached = await HiveStorage.getData('users_cache', 'users');
+      if (cached is List) {
+        final String role = switch (target) {
+          'الطلاب' => 'student',
+          'الجامعات' => 'university',
+          _ => 'admin',
+        };
+        return cached
+            .whereType<Map>()
+            .where((Map u) => u['role'] == role)
+            .length;
+      }
+    } catch (_) {}
+    return 0;
+  }
+
+  String _formatNow() {
+    final DateTime now = DateTime.now();
+    final String date =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final String time =
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+    return '$date $time';
   }
 }

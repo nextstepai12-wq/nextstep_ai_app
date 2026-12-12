@@ -50,8 +50,7 @@ void main() {
     expect(find.text('هندسة الحاسوب'), findsOneWidget);
   });
 
-  testWidgets('admin add user form renders in dark mode',
-      (tester) async {
+  testWidgets('admin add user form renders in dark mode', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.dark,
@@ -159,8 +158,7 @@ void main() {
     );
 
     final selectedItem = find.byWidgetPredicate(
-      (widget) =>
-          widget is Semantics && widget.properties.label == 'الطلاب',
+      (widget) => widget is Semantics && widget.properties.label == 'الطلاب',
     );
     expect(selectedItem, findsOneWidget);
     final semantics = tester.getSemantics(selectedItem);

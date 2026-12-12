@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theming/app_theme.dart';
 
-
 class GradientBackground extends StatelessWidget {
   final Widget child;
 
@@ -31,7 +30,6 @@ class GradientBackground extends StatelessWidget {
     );
   }
 }
-
 
 class AppBackgroundOrb extends StatelessWidget {
   const AppBackgroundOrb({

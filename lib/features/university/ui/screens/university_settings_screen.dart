@@ -6,12 +6,11 @@ import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
 import 'package:nextstep_ai_app/core/widgets/app_card.dart';
 import 'package:nextstep_ai_app/core/widgets/app_dialogs.dart';
+import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
+import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/core/widgets/app_section_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
 import 'package:nextstep_ai_app/features/university/ui/widgets/university_bottom_nav.dart';
-
-
-
 
 class UniversitySettingsScreen extends StatelessWidget {
   const UniversitySettingsScreen({super.key});
@@ -61,119 +60,122 @@ class UniversitySettingsScreen extends StatelessWidget {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: c.background,
-        body: SafeArea(
-          bottom: false,
-          child: Center(
-            child: ConstrainedBox(
-              constraints:
-                  const BoxConstraints(maxWidth: AppLayout.maxContentWidth),
-              child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
-            children: [
-              const AppSectionHeader(
-                title: 'الإعدادات',
-                subtitle: 'خيارات الحساب والمظهر على هذا الجهاز',
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'إعدادات الحساب',
-                      style: context.textStyles.titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    _SettingsTile(
-                      icon: Icons.business,
-                      label: 'الملف التعريفي للجامعة',
-                      value: 'عرض',
-                      onTap: () => context.push('/university/profile'),
-                    ),
-                    _SettingsTile(
-                      icon: Icons.apartment,
-                      label: 'إدارة الكليات',
-                      value: 'فتح',
-                      onTap: () => context.push('/university/faculties'),
-                    ),
-                    _SettingsTile(
-                      icon: Icons.notifications_none_rounded,
-                      label: 'الإشعارات',
-                      value: 'فتح',
-                      onTap: () => context.push('/university/notifications'),
-                    ),
-                  ],
+        body: Column(
+          children: <Widget>[
+            const AppPageHeader(
+              title: 'الإعدادات',
+              subtitle: 'خيارات الحساب والمظهر على هذا الجهاز',
+              showBack: false,
+              gradient: false,
+            ),
+            Expanded(
+              child: AppPageBody(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.xxxl,
                 ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: ListView(
                   children: [
-                    Text(
-                      'المظهر والعرض',
-                      style: context.textStyles.titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    _ThemeTile(
-                      mode: themeMode,
-                      onChanged: (mode) => AppTheme.setThemeMode(mode),
-                    ),
-                    const Divider(height: AppSpacing.xl),
-                    _SettingsTile(
-                      icon: Icons.language,
-                      label: 'لغة التطبيق',
-                      value: 'العربية فقط',
-                      onTap: () => _showUnavailable(
-                        context,
-                        'اللغات الأخرى غير متاحة حالياً',
+                    AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const AppSectionHeader(
+                            title: 'إعدادات الحساب',
+                            icon: Icons.manage_accounts_rounded,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          _SettingsTile(
+                            icon: Icons.business,
+                            label: 'الملف التعريفي للجامعة',
+                            value: 'عرض',
+                            onTap: () => context.push('/university/profile'),
+                          ),
+                          _SettingsTile(
+                            icon: Icons.apartment,
+                            label: 'إدارة الكليات',
+                            value: 'فتح',
+                            onTap: () => context.push('/university/faculties'),
+                          ),
+                          _SettingsTile(
+                            icon: Icons.notifications_none_rounded,
+                            label: 'الإشعارات',
+                            value: 'فتح',
+                            onTap: () =>
+                                context.push('/university/notifications'),
+                          ),
+                        ],
                       ),
                     ),
+                    const SizedBox(height: AppSpacing.lg),
+                    AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const AppSectionHeader(
+                            title: 'المظهر والعرض',
+                            icon: Icons.palette_outlined,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          _ThemeTile(
+                            mode: themeMode,
+                            onChanged: (mode) => AppTheme.setThemeMode(mode),
+                          ),
+                          const Divider(height: AppSpacing.xl),
+                          _SettingsTile(
+                            icon: Icons.language,
+                            label: 'لغة التطبيق',
+                            value: 'العربية فقط',
+                            onTap: () => _showUnavailable(
+                              context,
+                              'اللغات الأخرى غير متاحة حالياً',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const AppSectionHeader(
+                            title: 'الدعم والمساعدة',
+                            icon: Icons.support_agent_rounded,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          _SettingsTile(
+                            icon: Icons.chat_bubble_outline,
+                            label: 'تواصل معنا',
+                            onTap: () => context.push('/contact-us'),
+                          ),
+                          _SettingsTile(
+                            icon: Icons.description_outlined,
+                            label: 'الشروط والأحكام',
+                            onTap: () => context.push('/terms-conditions'),
+                          ),
+                          _SettingsTile(
+                            icon: Icons.lock_outline,
+                            label: 'سياسة الخصوصية',
+                            onTap: () => context.push('/privacy-policy'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    AppSecondaryButton(
+                      label: 'تسجيل الخروج',
+                      icon: Icons.logout_rounded,
+                      danger: true,
+                      onPressed: () => _confirmLogout(context),
+                    ),
                   ],
                 ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'الدعم والمساعدة',
-                      style: context.textStyles.titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    _SettingsTile(
-                      icon: Icons.chat_bubble_outline,
-                      label: 'تواصل معنا',
-                      onTap: () => context.push('/contact-us'),
-                    ),
-                    _SettingsTile(
-                      icon: Icons.description_outlined,
-                      label: 'الشروط والأحكام',
-                      onTap: () => context.push('/terms-conditions'),
-                    ),
-                    _SettingsTile(
-                      icon: Icons.lock_outline,
-                      label: 'سياسة الخصوصية',
-                      onTap: () => context.push('/privacy-policy'),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              AppSecondaryButton(
-                label: 'تسجيل الخروج',
-                icon: Icons.logout_rounded,
-                danger: true,
-                onPressed: () => _confirmLogout(context),
-              ),
-            ],
               ),
             ),
-          ),
+          ],
         ),
         bottomNavigationBar: UniversityBottomNav(
           currentIndex: 4,
@@ -202,7 +204,7 @@ class _SettingsTile extends StatelessWidget {
     final AppColors c = context.appColors;
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Icon(icon, color: c.primary),
+      leading: Icon(icon, color: c.primaryText),
       title: Text(label),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -236,7 +238,7 @@ class _ThemeTile extends StatelessWidget {
     final AppColors c = context.appColors;
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Icon(Icons.dark_mode_outlined, color: c.primary),
+      leading: Icon(Icons.dark_mode_outlined, color: c.primaryText),
       title: const Text('مظهر التطبيق'),
       subtitle: Text(switch (mode) {
         ThemeMode.light => 'الوضع الفاتح',

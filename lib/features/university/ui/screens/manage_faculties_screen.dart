@@ -1,6 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/app_badge.dart';
+import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
+import 'package:nextstep_ai_app/core/widgets/app_card.dart';
+import 'package:nextstep_ai_app/core/widgets/app_dialogs.dart';
+import 'package:nextstep_ai_app/core/widgets/app_form.dart';
+import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
+import 'package:nextstep_ai_app/core/widgets/app_search_field.dart';
+import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
+import 'package:nextstep_ai_app/core/widgets/app_states.dart';
 
 class ManageFacultiesScreen extends StatefulWidget {
   const ManageFacultiesScreen({super.key});
@@ -18,8 +28,8 @@ class _ManageFacultiesScreenState extends State<ManageFacultiesScreen>
   bool _isLoading = true;
   String _searchQuery = '';
 
-  final List<Map<String, dynamic>> _faculties = [
-    {
+  final List<Map<String, dynamic>> _faculties = <Map<String, dynamic>>[
+    <String, dynamic>{
       'id': 1,
       'name': 'كلية الهندسة وتكنولوجيا المعلومات',
       'type': 'كلية',
@@ -29,7 +39,7 @@ class _ManageFacultiesScreenState extends State<ManageFacultiesScreen>
       'email': 'engineering@university.edu',
       'description': 'تقدم برامج متميزة في مجالات الهندسة وتكنولوجيا المعلومات',
     },
-    {
+    <String, dynamic>{
       'id': 2,
       'name': 'كلية العلوم الإدارية والمالية',
       'type': 'كلية',
@@ -39,7 +49,7 @@ class _ManageFacultiesScreenState extends State<ManageFacultiesScreen>
       'email': 'business@university.edu',
       'description': 'تقدم برامج في الإدارة والمالية والمحاسبة',
     },
-    {
+    <String, dynamic>{
       'id': 3,
       'name': 'كلية الآداب والعلوم الإنسانية',
       'type': 'كلية',
@@ -49,7 +59,7 @@ class _ManageFacultiesScreenState extends State<ManageFacultiesScreen>
       'email': 'arts@university.edu',
       'description': 'تقدم برامج في اللغات والتاريخ والفلسفة',
     },
-    {
+    <String, dynamic>{
       'id': 4,
       'name': 'كلية العلوم الصحية',
       'type': 'كلية',
@@ -59,7 +69,7 @@ class _ManageFacultiesScreenState extends State<ManageFacultiesScreen>
       'email': 'health@university.edu',
       'description': 'تقدم برامج في التمريض والصحة العامة',
     },
-    {
+    <String, dynamic>{
       'id': 5,
       'name': 'عمادة البحث العلمي',
       'type': 'عمادة',
@@ -74,10 +84,12 @@ class _ManageFacultiesScreenState extends State<ManageFacultiesScreen>
   List<Map<String, dynamic>> get _filteredFaculties {
     if (_searchQuery.isEmpty) return _faculties;
     return _faculties
-        .where((f) =>
-            f['name'].contains(_searchQuery) ||
-            f['type'].contains(_searchQuery) ||
-            f['dean'].contains(_searchQuery))
+        .where(
+          (f) =>
+              f['name'].contains(_searchQuery) ||
+              f['type'].contains(_searchQuery) ||
+              f['dean'].contains(_searchQuery),
+        )
         .toList();
   }
 
@@ -99,7 +111,7 @@ class _ManageFacultiesScreenState extends State<ManageFacultiesScreen>
       CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
     );
 
-    Future.delayed(const Duration(seconds: 1), () {
+    Future<void>.delayed(const Duration(seconds: 1), () {
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -117,284 +129,278 @@ class _ManageFacultiesScreenState extends State<ManageFacultiesScreen>
 
   @override
   Widget build(BuildContext context) {
+    final AppColors c = context.appColors;
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        appBar: _buildAppBar(),
-        body: _isLoading
-            ? const Center(
-                child: CircularProgressIndicator(
-                  color: AppTheme.primary,
+        backgroundColor: c.background,
+        body: Column(
+          children: <Widget>[
+            AppPageHeader(
+              title: 'الكليات والأقسام',
+              subtitle: '${_faculties.length} كلية ووحدة أكاديمية',
+              onBack: () => Navigator.pop(context),
+              actions: <Widget>[
+                AppIconAction(
+                  icon: Icons.add_rounded,
+                  tooltip: 'إضافة كلية',
+                  onPressed: _showAddFacultyDialog,
+                  background: Colors.white.withValues(alpha: 0.16),
+                  foreground: c.onPrimary,
                 ),
-              )
-            : FadeTransition(
-                opacity: _fadeAnimation,
-                child: SlideTransition(
-                  position: _slideAnimation,
-                  child: Column(
-                    children: [
-                      _buildSearchBar(),
-                      _buildStatsRow(),
-                      Expanded(
-                        child: _filteredFaculties.isEmpty
-                            ? _buildEmptyState()
-                            : ListView.builder(
-                                physics: const BouncingScrollPhysics(),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 8,
+              ],
+            ),
+            Expanded(
+              child: _isLoading
+                  ? const AppLoadingState(message: 'جاري تحميل الكليات...')
+                  : FadeTransition(
+                      opacity: _fadeAnimation,
+                      child: SlideTransition(
+                        position: _slideAnimation,
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: AppLayout.maxContentWidth,
+                            ),
+                            child: Column(
+                              children: <Widget>[
+                                _buildSearchBar(c),
+                                _buildStatsRow(c),
+                                Expanded(
+                                  child: _filteredFaculties.isEmpty
+                                      ? AppEmptyState(
+                                          icon: Icons.business_outlined,
+                                          title: _searchQuery.isEmpty
+                                              ? 'لا توجد كليات'
+                                              : 'لا توجد نتائج مطابقة',
+                                          message: _searchQuery.isEmpty
+                                              ? 'أضف كلية جديدة باستخدام زر الإضافة'
+                                              : 'جرب تغيير كلمات البحث',
+                                          actionLabel: _searchQuery.isEmpty
+                                              ? 'إضافة كلية'
+                                              : null,
+                                          onAction: _searchQuery.isEmpty
+                                              ? _showAddFacultyDialog
+                                              : null,
+                                        )
+                                      : ListView.builder(
+                                          physics:
+                                              const BouncingScrollPhysics(),
+                                          padding: const EdgeInsetsDirectional
+                                              .fromSTEB(
+                                            AppSpacing.md,
+                                            AppSpacing.xs,
+                                            AppSpacing.md,
+                                            AppSpacing.xl,
+                                          ),
+                                          itemCount: _filteredFaculties.length,
+                                          itemBuilder: (context, index) {
+                                            final faculty =
+                                                _filteredFaculties[index];
+                                            return _buildFacultyCard(
+                                              c,
+                                              faculty,
+                                            );
+                                          },
+                                        ),
                                 ),
-                                itemCount: _filteredFaculties.length,
-                                itemBuilder: (context, index) {
-                                  final faculty = _filteredFaculties[index];
-                                  return _buildFacultyCard(faculty);
-                                },
-                              ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-        floatingActionButton: _buildFAB(),
+                    ),
+            ),
+          ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: _showAddFacultyDialog,
+          icon: Icon(Icons.add_rounded, color: c.onPrimary),
+          label: Text(
+            'إضافة كلية',
+            style: context.textStyles.labelLarge?.copyWith(
+              color: c.onPrimary,
+            ),
+          ),
+        ),
       ),
     );
   }
 
-  AppBar _buildAppBar() {
-    return AppBar(
-      backgroundColor: Colors.white,
-      elevation: 0,
-      leading: IconButton(
-        icon: const Icon(
-          Icons.arrow_back_rounded,
-          color: AppTheme.primaryContainer,
-        ),
-        onPressed: () => Navigator.pop(context),
+  Widget _buildSearchBar(AppColors c) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.xs,
       ),
-      title: const Text(
-        'الكليات والأقسام',
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          color: AppTheme.primaryContainer,
-        ),
-      ),
-      centerTitle: true,
-    );
-  }
-
-  Widget _buildSearchBar() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      color: Colors.white,
-      child: TextField(
-        onChanged: (value) {
+      child: AppSearchField(
+        hint: 'بحث عن كلية...',
+        semanticLabel: 'بحث عن كلية',
+        onChanged: (String value) {
           setState(() {
             _searchQuery = value;
           });
         },
-        textDirection: TextDirection.rtl,
-        textAlign: TextAlign.right,
-        decoration: InputDecoration(
-          hintText: 'بحث عن كلية...',
-          hintStyle: TextStyle(
-            color: Colors.grey.shade400,
-            fontSize: 14,
-          ),
-          prefixIcon: const Icon(
-            Icons.search_rounded,
-            color: Colors.grey,
-          ),
-          filled: true,
-          fillColor: Colors.grey.shade50,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide.none,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide.none,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(
-              color: AppTheme.secondary,
-              width: 2,
+      ),
+    );
+  }
+
+  Widget _buildStatsRow(AppColors c) {
+    final int totalStudents = _faculties.fold<int>(
+      0,
+      (sum, f) => sum + (f['students_count'] as int),
+    );
+    final int totalPrograms = _faculties.fold<int>(
+      0,
+      (sum, f) => sum + (f['programs_count'] as int),
+    );
+
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.md,
+        AppSpacing.sm,
+      ),
+      child: AppCard(
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.sm,
+          horizontal: AppSpacing.xs,
+        ),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: _buildStatItem(
+                c,
+                label: 'الكليات',
+                value: _faculties.length.toString(),
+                icon: Icons.business_rounded,
+                color: c.info,
+              ),
             ),
-          ),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 12,
-          ),
+            Container(width: 1, height: 40, color: c.divider),
+            Expanded(
+              child: _buildStatItem(
+                c,
+                label: 'التخصصات',
+                value: totalPrograms.toString(),
+                icon: Icons.school_rounded,
+                color: c.success,
+              ),
+            ),
+            Container(width: 1, height: 40, color: c.divider),
+            Expanded(
+              child: _buildStatItem(
+                c,
+                label: 'الطلاب',
+                value: totalStudents.toString(),
+                icon: Icons.people_rounded,
+                color: c.warning,
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildStatsRow() {
-    final totalStudents =
-        _faculties.fold<int>(0, (sum, f) => sum + (f['students_count'] as int));
-    final totalPrograms =
-        _faculties.fold<int>(0, (sum, f) => sum + (f['programs_count'] as int));
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      color: Colors.white,
-      child: Row(
-        children: [
-          Expanded(
-            child: _buildStatItem(
-              label: 'الكليات',
-              value: _faculties.length.toString(),
-              icon: Icons.business_rounded,
-              color: const Color(0xFF3B82F6),
-            ),
-          ),
-          Container(
-            width: 1,
-            height: 30,
-            color: Colors.grey.shade200,
-          ),
-          Expanded(
-            child: _buildStatItem(
-              label: 'التخصصات',
-              value: totalPrograms.toString(),
-              icon: Icons.school_rounded,
-              color: const Color(0xFF22C55E),
-            ),
-          ),
-          Container(
-            width: 1,
-            height: 30,
-            color: Colors.grey.shade200,
-          ),
-          Expanded(
-            child: _buildStatItem(
-              label: 'الطلاب',
-              value: totalStudents.toString(),
-              icon: Icons.people_rounded,
-              color: const Color(0xFFF97316),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatItem({
+  Widget _buildStatItem(
+    AppColors c, {
     required String label,
     required String value,
     required IconData icon,
     required Color color,
   }) {
     return Column(
-      children: [
+      children: <Widget>[
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 14, color: color),
+          children: <Widget>[
+            Icon(icon, size: 16, color: color),
             const SizedBox(width: 4),
             Text(
               value,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.primaryContainer,
+              style: context.textStyles.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: c.textPrimary,
               ),
             ),
           ],
         ),
+        const SizedBox(height: 2),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 10,
-            color: Colors.grey.shade500,
+          style: context.textStyles.labelSmall?.copyWith(
+            color: c.textSecondary,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildFacultyCard(Map<String, dynamic> faculty) {
-    final isDeanship = faculty['type'] == 'عمادة';
-    final Color accentColor =
-        isDeanship ? const Color(0xFFA855F7) : const Color(0xFF3B82F6);
+  Widget _buildFacultyCard(AppColors c, Map<String, dynamic> faculty) {
+    final bool isDeanship = faculty['type'] == 'عمادة';
+    final Color accentColor = isDeanship ? c.purple : c.info;
+    final Color accentSoft = isDeanship ? c.purpleSoft : c.infoSoft;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    return AppCard(
+      margin: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        children: <Widget>[
           Row(
-            children: [
+            children: <Widget>[
               Container(
-                width: 44,
-                height: 44,
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
+                  color: accentSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Icon(
                   isDeanship
                       ? Icons.emoji_objects_rounded
-                      : Icons.business_rounded,
+                      : Icons.account_balance_rounded,
                   color: accentColor,
                   size: 22,
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  children: <Widget>[
                     Text(
-                      faculty['name'],
-                      style: const TextStyle(
-                        fontSize: 15,
+                      faculty['name'] as String,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textStyles.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.primaryContainer,
                       ),
                     ),
+                    const SizedBox(height: 4),
                     Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: accentColor.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            faculty['type'],
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              color: accentColor,
-                            ),
-                          ),
+                      children: <Widget>[
+                        AppBadge(
+                          label: faculty['type'] as String,
+                          tone: isDeanship
+                              ? AppBadgeTone.purple
+                              : AppBadgeTone.brand,
+                          dense: true,
                         ),
-                        const SizedBox(width: 8),
-                        Text(
-                          faculty['dean'],
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Colors.grey.shade500,
+                        const SizedBox(width: AppSpacing.xs),
+                        Expanded(
+                          child: Text(
+                            faculty['dean'] as String,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.textStyles.labelSmall?.copyWith(
+                              color: c.textSecondary,
+                            ),
                           ),
                         ),
                       ],
@@ -402,132 +408,52 @@ class _ManageFacultiesScreenState extends State<ManageFacultiesScreen>
                   ],
                 ),
               ),
-              IconButton(
-                icon: Icon(
-                  Icons.more_vert_rounded,
-                  color: Colors.grey.shade400,
-                ),
+              AppIconAction(
+                icon: Icons.more_vert_rounded,
+                tooltip: 'خيارات الكلية',
                 onPressed: () => _showFacultyOptions(faculty),
+                background: c.surfaceAlt,
+                size: 44,
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.sm),
           Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              _buildInfoChip(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: <Widget>[
+              AppBadge(
                 icon: Icons.school_rounded,
                 label: '${faculty['programs_count']} تخصص',
-                color: const Color(0xFF3B82F6),
+                tone: AppBadgeTone.info,
+                dense: true,
               ),
-              _buildInfoChip(
+              AppBadge(
                 icon: Icons.people_rounded,
                 label: '${faculty['students_count']} طالب',
-                color: const Color(0xFF22C55E),
+                tone: AppBadgeTone.success,
+                dense: true,
               ),
-              _buildInfoChip(
+              AppBadge(
                 icon: Icons.email_rounded,
-                label: faculty['email'],
-                color: const Color(0xFFF97316),
+                label: faculty['email'] as String,
+                tone: AppBadgeTone.warning,
+                dense: true,
               ),
             ],
           ),
-          if (faculty['description'] != null &&
-              faculty['description'].isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                faculty['description'],
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade600,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoChip({
-    required IconData icon,
-    required String label,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: color),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-                color: color,
-              ),
+          if ((faculty['description'] as String?)?.isNotEmpty ?? false) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              faculty['description'] as String,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.business_outlined,
-              size: 64,
-              color: Colors.grey.shade400,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              _searchQuery.isEmpty ? 'لا توجد كليات' : 'لا توجد نتائج مطابقة',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.primaryContainer,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              _searchQuery.isEmpty
-                  ? 'أضف كلية جديدة باستخدام زر الإضافة'
-                  : 'جرب تغيير كلمات البحث',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.grey.shade600,
+              style: context.textStyles.bodySmall?.copyWith(
+                color: c.textSecondary,
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFAB() {
-    return FloatingActionButton(
-      onPressed: _showAddFacultyDialog,
-      backgroundColor: AppTheme.primary,
-      child: const Icon(
-        Icons.add_rounded,
-        color: Colors.white,
+        ],
       ),
     );
   }
@@ -540,96 +466,81 @@ class _ManageFacultiesScreenState extends State<ManageFacultiesScreen>
     final _descriptionController = TextEditingController();
     String _selectedType = 'كلية';
 
-    showDialog(
+    showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        title: const Text(
-          'إضافة كلية جديدة',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: AppTheme.primaryContainer,
-          ),
-        ),
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: const Text('إضافة كلية جديدة'),
         content: SingleChildScrollView(
           child: Form(
             key: _formKey,
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: [
-                TextFormField(
+              children: <Widget>[
+                AppTextField(
                   controller: _nameController,
-                  textDirection: TextDirection.rtl,
-                  decoration: InputDecoration(
-                    labelText: 'اسم الكلية',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  validator: (value) {
+                  label: 'اسم الكلية',
+                  hint: 'أدخل اسم الكلية',
+                  icon: Icons.account_balance_rounded,
+                  validator: (String? value) {
                     if (value == null || value.isEmpty) {
                       return 'الرجاء إدخال اسم الكلية';
                     }
                     return null;
                   },
                 ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
+                const SizedBox(height: AppSpacing.sm),
+                AppDropdownField<String>(
+                  label: 'النوع',
                   value: _selectedType,
-                  decoration: InputDecoration(
-                    labelText: 'النوع',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                  icon: Icons.category_rounded,
+                  items: const <DropdownMenuItem<String>>[
+                    DropdownMenuItem<String>(
+                      value: 'كلية',
+                      child: Text('كلية'),
                     ),
-                  ),
-                  items: const [
-                    DropdownMenuItem(value: 'كلية', child: Text('كلية')),
-                    DropdownMenuItem(value: 'عمادة', child: Text('عمادة')),
-                    DropdownMenuItem(value: 'معهد', child: Text('معهد')),
+                    DropdownMenuItem<String>(
+                      value: 'عمادة',
+                      child: Text('عمادة'),
+                    ),
+                    DropdownMenuItem<String>(
+                      value: 'معهد',
+                      child: Text('معهد'),
+                    ),
                   ],
-                  onChanged: (value) {
+                  onChanged: (String? value) {
                     if (value != null) {
                       _selectedType = value;
                     }
                   },
-                  validator: (value) {
+                  validator: (String? value) {
                     if (value == null || value.isEmpty) {
                       return 'الرجاء اختيار النوع';
                     }
                     return null;
                   },
                 ),
-                const SizedBox(height: 12),
-                TextFormField(
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
                   controller: _deanController,
-                  textDirection: TextDirection.rtl,
-                  decoration: InputDecoration(
-                    labelText: 'اسم العميد',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  validator: (value) {
+                  label: 'اسم العميد',
+                  hint: 'أدخل اسم العميد',
+                  icon: Icons.person_rounded,
+                  validator: (String? value) {
                     if (value == null || value.isEmpty) {
                       return 'الرجاء إدخال اسم العميد';
                     }
                     return null;
                   },
                 ),
-                const SizedBox(height: 12),
-                TextFormField(
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
                   controller: _emailController,
+                  label: 'البريد الإلكتروني',
+                  hint: 'faculty@university.edu',
+                  icon: Icons.email_rounded,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    labelText: 'البريد الإلكتروني',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  validator: (value) {
+                  ltr: true,
+                  validator: (String? value) {
                     if (value == null || value.isEmpty) {
                       return 'الرجاء إدخال البريد الإلكتروني';
                     }
@@ -639,29 +550,29 @@ class _ManageFacultiesScreenState extends State<ManageFacultiesScreen>
                     return null;
                   },
                 ),
-                const SizedBox(height: 12),
-                TextFormField(
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
                   controller: _descriptionController,
+                  label: 'الوصف',
+                  hint: 'وصف الكلية...',
+                  icon: Icons.description_rounded,
                   maxLines: 3,
-                  textDirection: TextDirection.rtl,
-                  decoration: InputDecoration(
-                    labelText: 'الوصف',
-                    hintText: 'وصف الكلية...',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
                 ),
               ],
             ),
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('إلغاء'),
+        actions: <Widget>[
+          AppSecondaryButton(
+            label: 'إلغاء',
+            compact: true,
+            fullWidth: false,
+            onPressed: () => Navigator.pop(dialogContext),
           ),
-          ElevatedButton(
+          AppPrimaryButton(
+            label: 'إضافة',
+            compact: true,
+            fullWidth: false,
             onPressed: () {
               if (_formKey.currentState!.validate()) {
                 final nextId = _faculties.isEmpty
@@ -671,7 +582,7 @@ class _ManageFacultiesScreenState extends State<ManageFacultiesScreen>
                             .reduce((a, b) => a > b ? a : b) +
                         1;
                 setState(() {
-                  _faculties.add({
+                  _faculties.add(<String, dynamic>{
                     'id': nextId,
                     'name': _nameController.text.trim(),
                     'type': _selectedType,
@@ -682,188 +593,183 @@ class _ManageFacultiesScreenState extends State<ManageFacultiesScreen>
                     'description': _descriptionController.text.trim(),
                   });
                 });
-                Navigator.pop(context);
+                Navigator.pop(dialogContext);
                 _showSnackBar('تمت إضافة الكلية محلياً');
               }
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primary,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: const Text('إضافة'),
           ),
         ],
-        actionsAlignment: MainAxisAlignment.center,
       ),
     );
   }
 
   void _showFacultyOptions(Map<String, dynamic> faculty) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (sheetContext) => Container(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _buildOptionTile(
-              icon: Icons.edit_rounded,
-              title: 'تعديل',
-              color: AppTheme.primary,
-              onTap: () {
-                Navigator.pop(sheetContext);
-                _showEditFacultyDialog(faculty);
-              },
+      backgroundColor: Colors.transparent,
+      builder: (BuildContext sheetContext) {
+        final AppColors c = sheetContext.appColors;
+        return Container(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+            AppSpacing.lg,
+          ),
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(AppRadius.xl),
             ),
-            _buildOptionTile(
-              icon: Icons.school_rounded,
-              title: 'عرض التخصصات',
-              color: const Color(0xFF3B82F6),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                context.push('/university/programs');
-              },
+            border: Border(top: BorderSide(color: c.divider)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                AppSheetOption(
+                  icon: Icons.edit_rounded,
+                  title: 'تعديل',
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _showEditFacultyDialog(faculty);
+                  },
+                ),
+                AppSheetOption(
+                  icon: Icons.school_rounded,
+                  title: 'عرض التخصصات',
+                  color: c.info,
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    context.push('/university/programs');
+                  },
+                ),
+                AppSheetOption(
+                  icon: Icons.people_rounded,
+                  title: 'عرض الطلاب',
+                  color: c.success,
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    context.push('/university/students');
+                  },
+                ),
+                AppSheetOption(
+                  icon: Icons.delete_rounded,
+                  title: 'حذف',
+                  destructive: true,
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _showDeleteDialog(faculty);
+                  },
+                ),
+              ],
             ),
-            _buildOptionTile(
-              icon: Icons.people_rounded,
-              title: 'عرض الطلاب',
-              color: const Color(0xFF22C55E),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                context.push('/university/students');
-              },
-            ),
-            _buildOptionTile(
-              icon: Icons.delete_rounded,
-              title: 'حذف',
-              color: Colors.red,
-              onTap: () {
-                Navigator.pop(sheetContext);
-                _showDeleteDialog(faculty);
-              },
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
   void _showEditFacultyDialog(Map<String, dynamic> faculty) {
     final _formKey = GlobalKey<FormState>();
-    final _nameController = TextEditingController(text: faculty['name']);
-    final _deanController = TextEditingController(text: faculty['dean']);
-    final _emailController = TextEditingController(text: faculty['email']);
-    final _descriptionController =
-        TextEditingController(text: faculty['description'] ?? '');
-    String _selectedType = faculty['type'];
+    final _nameController = TextEditingController(
+      text: faculty['name'] as String?,
+    );
+    final _deanController = TextEditingController(
+      text: faculty['dean'] as String?,
+    );
+    final _emailController = TextEditingController(
+      text: faculty['email'] as String?,
+    );
+    final _descriptionController = TextEditingController(
+      text: faculty['description'] as String? ?? '',
+    );
+    String _selectedType = faculty['type'] as String;
 
-    showDialog(
+    showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        title: const Text(
-          'تعديل الكلية',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: AppTheme.primaryContainer,
-          ),
-        ),
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: const Text('تعديل الكلية'),
         content: SingleChildScrollView(
           child: Form(
             key: _formKey,
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: [
-                TextFormField(
+              children: <Widget>[
+                AppTextField(
                   controller: _nameController,
-                  textDirection: TextDirection.rtl,
-                  decoration: InputDecoration(
-                    labelText: 'اسم الكلية',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  validator: (value) {
+                  label: 'اسم الكلية',
+                  icon: Icons.account_balance_rounded,
+                  validator: (String? value) {
                     if (value == null || value.isEmpty) {
                       return 'الرجاء إدخال اسم الكلية';
                     }
                     return null;
                   },
                 ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
+                const SizedBox(height: AppSpacing.sm),
+                AppDropdownField<String>(
+                  label: 'النوع',
                   value: _selectedType,
-                  decoration: InputDecoration(
-                    labelText: 'النوع',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                  icon: Icons.category_rounded,
+                  items: const <DropdownMenuItem<String>>[
+                    DropdownMenuItem<String>(
+                      value: 'كلية',
+                      child: Text('كلية'),
                     ),
-                  ),
-                  items: const [
-                    DropdownMenuItem(value: 'كلية', child: Text('كلية')),
-                    DropdownMenuItem(value: 'عمادة', child: Text('عمادة')),
-                    DropdownMenuItem(value: 'معهد', child: Text('معهد')),
+                    DropdownMenuItem<String>(
+                      value: 'عمادة',
+                      child: Text('عمادة'),
+                    ),
+                    DropdownMenuItem<String>(
+                      value: 'معهد',
+                      child: Text('معهد'),
+                    ),
                   ],
-                  onChanged: (value) {
+                  onChanged: (String? value) {
                     if (value != null) {
                       _selectedType = value;
                     }
                   },
                 ),
-                const SizedBox(height: 12),
-                TextFormField(
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
                   controller: _deanController,
-                  textDirection: TextDirection.rtl,
-                  decoration: InputDecoration(
-                    labelText: 'اسم العميد',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
+                  label: 'اسم العميد',
+                  icon: Icons.person_rounded,
                 ),
-                const SizedBox(height: 12),
-                TextFormField(
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
                   controller: _emailController,
+                  label: 'البريد الإلكتروني',
+                  icon: Icons.email_rounded,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    labelText: 'البريد الإلكتروني',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
+                  ltr: true,
                 ),
-                const SizedBox(height: 12),
-                TextFormField(
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
                   controller: _descriptionController,
+                  label: 'الوصف',
+                  hint: 'وصف الكلية...',
+                  icon: Icons.description_rounded,
                   maxLines: 3,
-                  textDirection: TextDirection.rtl,
-                  decoration: InputDecoration(
-                    labelText: 'الوصف',
-                    hintText: 'وصف الكلية...',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
                 ),
               ],
             ),
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('إلغاء'),
+        actions: <Widget>[
+          AppSecondaryButton(
+            label: 'إلغاء',
+            compact: true,
+            fullWidth: false,
+            onPressed: () => Navigator.pop(dialogContext),
           ),
-          ElevatedButton(
+          AppPrimaryButton(
+            label: 'حفظ التغييرات',
+            compact: true,
+            fullWidth: false,
             onPressed: () {
               if (_formKey.currentState!.validate()) {
                 setState(() {
@@ -871,7 +777,7 @@ class _ManageFacultiesScreenState extends State<ManageFacultiesScreen>
                     (item) => item['id'] == faculty['id'],
                   );
                   if (index != -1) {
-                    _faculties[index] = {
+                    _faculties[index] = <String, dynamic>{
                       ..._faculties[index],
                       'name': _nameController.text.trim(),
                       'type': _selectedType,
@@ -881,114 +787,33 @@ class _ManageFacultiesScreenState extends State<ManageFacultiesScreen>
                     };
                   }
                 });
-                Navigator.pop(context);
+                Navigator.pop(dialogContext);
                 _showSnackBar('تم تعديل الكلية محلياً');
               }
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primary,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: const Text('حفظ التغييرات'),
           ),
         ],
-        actionsAlignment: MainAxisAlignment.center,
       ),
     );
   }
 
-  void _showDeleteDialog(Map<String, dynamic> faculty) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        title: Text('حذف ${faculty['name']}'),
-        content: Text('هل أنت متأكد من رغبتك في حذف ${faculty['name']}؟'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('إلغاء'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              setState(() {
-                _faculties.removeWhere(
-                  (item) => item['id'] == faculty['id'],
-                );
-              });
-              Navigator.pop(context);
-              _showSnackBar('تم حذف الكلية محلياً');
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: const Text('حذف'),
-          ),
-        ],
-        actionsAlignment: MainAxisAlignment.center,
-      ),
+  Future<void> _showDeleteDialog(Map<String, dynamic> faculty) async {
+    final bool confirmed = await showAppConfirmDialog(
+      context,
+      title: 'حذف ${faculty['name']}',
+      message: 'هل أنت متأكد من رغبتك في حذف ${faculty['name']}؟',
+      confirmLabel: 'حذف',
+      destructive: true,
+      icon: Icons.delete_outline_rounded,
     );
-  }
-
-  Widget _buildOptionTile({
-    required IconData icon,
-    required String title,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: ListTile(
-        leading: Icon(icon, color: color),
-        title: Text(
-          title,
-          style: TextStyle(
-            color: color,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        onTap: onTap,
-      ),
-    );
+    if (!confirmed || !mounted) return;
+    setState(() {
+      _faculties.removeWhere((item) => item['id'] == faculty['id']);
+    });
+    _showSnackBar('تم حذف الكلية محلياً');
   }
 
   void _showSnackBar(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.all(16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          backgroundColor: const Color(0xFF22C55E),
-          content: Row(
-            children: [
-              const Icon(
-                Icons.check_circle_outline_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  message,
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
+    AppSnack.success(context, message);
   }
 }

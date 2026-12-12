@@ -63,9 +63,7 @@ class _MajorDetailScreenState extends State<MajorDetailScreen>
       if (mounted && saved == true) {
         setState(() => _isFavorite = true);
       }
-    } catch (_) {
-      
-    }
+    } catch (_) {}
   }
 
   Future<void> _toggleFavorite() async {
@@ -96,11 +94,10 @@ class _MajorDetailScreenState extends State<MajorDetailScreen>
 
   Future<void> _shareMajor() async {
     final title = (widget.majorData['name'] ?? 'تخصص أكاديمي').toString();
-    final university =
-        (widget.majorData['university'] ??
-                widget.majorData['university_name'] ??
-                '')
-            .toString();
+    final university = (widget.majorData['university'] ??
+            widget.majorData['university_name'] ??
+            '')
+        .toString();
     final summary = university.isEmpty ? title : '$title — $university';
     try {
       await Clipboard.setData(ClipboardData(text: summary));
@@ -209,9 +206,9 @@ class _MajorDetailScreenState extends State<MajorDetailScreen>
       actions: [
         Container(
           margin: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: context.appColors.surface,
-              shape: BoxShape.circle,
+          decoration: BoxDecoration(
+            color: context.appColors.surface,
+            shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
                 color: context.appColors.shadow,
@@ -227,8 +224,8 @@ class _MajorDetailScreenState extends State<MajorDetailScreen>
                   ? Icons.favorite_rounded
                   : Icons.favorite_border_rounded,
               color: _isFavorite
-                ? context.appColors.danger
-                : context.appColors.textPrimary,
+                  ? context.appColors.danger
+                  : context.appColors.textPrimary,
             ),
             onPressed: _toggleFavorite,
             splashRadius: 24,
@@ -236,9 +233,9 @@ class _MajorDetailScreenState extends State<MajorDetailScreen>
         ),
         Container(
           margin: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: context.appColors.surface,
-              shape: BoxShape.circle,
+          decoration: BoxDecoration(
+            color: context.appColors.surface,
+            shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
                 color: context.appColors.shadow,

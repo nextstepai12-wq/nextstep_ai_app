@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 
-
 enum NotificationType { assessment, recommendation, favorite, system }
 
 class AppNotification {
@@ -49,7 +48,6 @@ class AppNotification {
     }
   }
 }
-
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -131,8 +129,6 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     super.dispose();
   }
 
-  
-
   Future<void> _loadNotifications() async {
     setState(() {
       _isLoading = true;
@@ -186,8 +182,6 @@ class _NotificationsScreenState extends State<NotificationsScreen>
         ? _unreadCount
         : _notifications.where((n) => !n.isRead && n.type == t).length;
   }
-
-  
 
   void _markAsRead(int id) {
     setState(() {
@@ -327,8 +321,6 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     );
   }
 
-  
-
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
@@ -364,8 +356,6 @@ class _NotificationsScreenState extends State<NotificationsScreen>
       ),
     );
   }
-
-  
 
   Widget _buildHeader(AppColors c) {
     return Container(
@@ -499,8 +489,6 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     );
   }
 
-  
-
   Widget _buildFilterChips(AppColors c) {
     return SizedBox(
       height: 56,
@@ -598,8 +586,6 @@ class _NotificationsScreenState extends State<NotificationsScreen>
       ),
     );
   }
-
-  
 
   Widget _buildNotificationsList(AppColors c) {
     final grouped = _groupByTime(_filteredNotifications);
@@ -731,8 +717,6 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     ];
     return '${days[d.weekday]}، ${d.day} ${months[d.month]}';
   }
-
-  
 
   Widget _notificationCard(AppNotification n, AppColors c) {
     final isSel = _selectedIds.contains(n.id);
@@ -970,8 +954,6 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     );
   }
 
-  
-
   Widget _buildEmptyState(AppColors c) {
     final isFiltered = _selectedFilter != 'الكل';
     return Center(
@@ -1051,8 +1033,6 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     );
   }
 
-  
-
   Widget _buildErrorState(AppColors c) {
     return Center(
       child: Padding(
@@ -1097,8 +1077,6 @@ class _NotificationsScreenState extends State<NotificationsScreen>
       ),
     );
   }
-
-  
 
   Widget _buildSkeleton(AppColors c) {
     return ListView.builder(
@@ -1162,8 +1140,6 @@ class _NotificationsScreenState extends State<NotificationsScreen>
       },
     );
   }
-
-  
 
   Widget _buildMultiSelectBar(AppColors c) {
     return Positioned(
@@ -1274,8 +1250,6 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     );
   }
 
-  
-
   String _formatTime(DateTime time) {
     final now = DateTime.now();
     final diff = now.difference(time);
@@ -1353,8 +1327,6 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     ];
   }
 }
-
-
 
 class ShimmerWidget extends StatefulWidget {
   final Widget child;

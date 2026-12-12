@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theming/app_theme.dart';
 
-
 class AppBadge extends StatelessWidget {
   const AppBadge({
     super.key,
@@ -23,7 +22,7 @@ class AppBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppColors c = context.appColors;
     final (Color fg, Color bg) = switch (tone) {
-      AppBadgeTone.brand => (c.primary, c.primarySoft),
+      AppBadgeTone.brand => (c.primaryText, c.primarySoft),
       AppBadgeTone.success => (c.success, c.successSoft),
       AppBadgeTone.info => (c.info, c.infoSoft),
       AppBadgeTone.warning => (c.warning, c.warningSoft),
@@ -64,7 +63,7 @@ class AppBadge extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: AppTheme.fontFamily,
-                fontSize: dense ? 10.5 : 11.5,
+                fontSize: dense ? 11 : 12,
                 fontWeight: FontWeight.w700,
                 height: 1.2,
                 color: fg,
@@ -78,7 +77,6 @@ class AppBadge extends StatelessWidget {
 }
 
 enum AppBadgeTone { neutral, brand, success, info, warning, danger, purple }
-
 
 class AppCountBadge extends StatelessWidget {
   const AppCountBadge({

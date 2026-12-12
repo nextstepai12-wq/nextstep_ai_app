@@ -1,8 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+
 import 'package:nextstep_ai_app/core/helpers/hive_storage.dart';
 import 'package:nextstep_ai_app/core/helpers/token_manager.dart';
 import 'package:nextstep_ai_app/core/networking/supabase_service.dart';
+import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/app_badge.dart';
+import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
+import 'package:nextstep_ai_app/core/widgets/app_card.dart';
+import 'package:nextstep_ai_app/core/widgets/app_dialogs.dart';
+import 'package:nextstep_ai_app/core/widgets/app_form.dart';
+import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
+import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
+import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
+import 'package:nextstep_ai_app/core/widgets/app_states.dart';
+import 'package:nextstep_ai_app/features/admin/ui/widgets/admin_widgets.dart';
 
 class AdminProfileScreen extends StatefulWidget {
   const AdminProfileScreen({super.key});
@@ -11,8 +22,7 @@ class AdminProfileScreen extends StatefulWidget {
   State<AdminProfileScreen> createState() => _AdminProfileScreenState();
 }
 
-class _AdminProfileScreenState extends State<AdminProfileScreen>
-    with SingleTickerProviderStateMixin {
+class _AdminProfileScreenState extends State<AdminProfileScreen> {
   bool _isLoading = true;
   bool _isEditing = false;
   bool _isSaving = false;
@@ -23,41 +33,14 @@ class _AdminProfileScreenState extends State<AdminProfileScreen>
   String _adminEmail = '';
   String _adminRole = 'admin';
   String _adminPhone = '';
-  String _adminAvatar = '';
   String _adminCreatedAt = '';
 
-  final _nameController = TextEditingController();
-  final _phoneController = TextEditingController();
-  final _oldPasswordController = TextEditingController();
-  final _newPasswordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
-
-  bool _obscureOldPassword = true;
-  bool _obscureNewPassword = true;
-  bool _obscureConfirmPassword = true;
-
-  late AnimationController _animationController;
-  late Animation<double> _fadeAnimation;
-  late Animation<Offset> _slideAnimation;
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _phoneController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _animationController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    );
-    _fadeAnimation = CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeOut,
-    );
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.05),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
-    );
-
     _loadProfile();
   }
 
@@ -65,127 +48,111 @@ class _AdminProfileScreenState extends State<AdminProfileScreen>
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
-    _oldPasswordController.dispose();
-    _newPasswordController.dispose();
-    _confirmPasswordController.dispose();
-    _animationController.dispose();
     super.dispose();
   }
 
   Future<void> _loadProfile() async {
+    if (!mounted) return;
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
     try {
-      if (!mounted) return;
-      setState(() {
-        _isLoading = true;
-        _errorMessage = null;
-      });
-
-      final userData = await TokenManager.getUserData();
-
+      final Map<String, dynamic> userData = await TokenManager.getUserData();
       if (userData.isNotEmpty) {
-        setState(() {
-          _adminId = userData['userId'] ?? '';
-          _adminName = userData['name'] ?? '';
-          _adminEmail = userData['email'] ?? '';
-          _adminRole = userData['role'] ?? 'admin';
-          _nameController.text = _adminName;
-        });
+        _adminId = (userData['userId'] ?? '').toString();
+        _adminName = (userData['name'] ?? '').toString();
+        _adminEmail = (userData['email'] ?? '').toString();
+        _adminRole = (userData['role'] ?? 'admin').toString();
+        _nameController.text = _adminName;
       }
 
-      final cached =
-          await HiveStorage.getData('admin_profile_cache', 'profile');
-      if (cached != null && cached.isNotEmpty) {
-        setState(() {
-          _adminPhone = cached['phone'] ?? '';
-          _adminAvatar = cached['avatar'] ?? '';
-          _adminCreatedAt = cached['created_at'] ?? '';
+      try {
+        final dynamic cached =
+            await HiveStorage.getData('admin_profile_cache', 'profile');
+        if (cached is Map && cached.isNotEmpty) {
+          _adminPhone = (cached['phone'] ?? '').toString();
+          _adminCreatedAt = (cached['created_at'] ?? '').toString();
           _phoneController.text = _adminPhone;
-        });
-      }
+        }
+      } catch (_) {}
 
       if (_adminId.isNotEmpty) {
         try {
-          final supabase = SupabaseService();
-          final response = await supabase.client
+          final dynamic response = await SupabaseService()
+              .client
               .from('users')
               .select('*')
               .eq('id', _adminId)
               .single();
 
-          if (response != null) {
-            setState(() {
-              _adminName = response['name'] ?? _adminName;
-              _adminEmail = response['email'] ?? _adminEmail;
-              _adminPhone = response['phone'] ?? _adminPhone;
-              _adminAvatar = response['avatar'] ?? _adminAvatar;
-              _adminCreatedAt = response['created_at'] ?? '';
-              _nameController.text = _adminName;
-              _phoneController.text = _adminPhone;
-            });
+          if (response is Map) {
+            _adminName = (response['name'] ?? _adminName).toString();
+            _adminEmail = (response['email'] ?? _adminEmail).toString();
+            _adminPhone = (response['phone'] ?? _adminPhone).toString();
+            _adminCreatedAt =
+                (response['created_at'] ?? _adminCreatedAt).toString();
+            _nameController.text = _adminName;
+            _phoneController.text = _adminPhone;
 
             await HiveStorage.saveData('admin_profile_cache', 'profile', {
               'name': _adminName,
               'email': _adminEmail,
               'phone': _adminPhone,
-              'avatar': _adminAvatar,
               'created_at': _adminCreatedAt,
               'updated_at': DateTime.now().toIso8601String(),
             });
           }
-        } catch (e) {}
+        } catch (_) {}
       }
 
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _animationController.forward();
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _errorMessage = 'فشل تحميل الملف الشخصي: ${e.toString()}';
-          _isLoading = false;
-        });
-      }
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = 'تعذّر تحميل الملف الشخصي. حاول مرة أخرى.';
+        _isLoading = false;
+      });
     }
   }
 
   Future<void> _saveProfile() async {
     if (_nameController.text.trim().isEmpty) {
-      _showSnackBar('الرجاء إدخال الاسم', Colors.orange);
+      AppSnack.warning(context, 'الرجاء إدخال الاسم');
       return;
     }
 
     setState(() => _isSaving = true);
 
     try {
-      final updatedProfile = {
+      final Map<String, dynamic> updatedProfile = <String, dynamic>{
         'name': _nameController.text.trim(),
         'phone': _phoneController.text.trim(),
         'updated_at': DateTime.now().toIso8601String(),
       };
 
-      final cached =
+      final dynamic cached =
           await HiveStorage.getData('admin_profile_cache', 'profile');
-      final updated = {
-        ...?cached,
+      final Map<String, dynamic> updated = <String, dynamic>{
+        if (cached is Map) ...cached.cast<String, dynamic>(),
         ...updatedProfile,
       };
       await HiveStorage.saveData('admin_profile_cache', 'profile', updated);
 
       if (_adminId.isNotEmpty) {
         try {
-          final supabase = SupabaseService();
-          await supabase.client
+          await SupabaseService()
+              .client
               .from('users')
               .update(updatedProfile)
               .eq('id', _adminId);
-        } catch (e) {
-          await HiveStorage.addPendingSync({
+        } catch (_) {
+          await HiveStorage.addPendingSync(<String, dynamic>{
             'operation': 'update',
             'table': 'users',
-            'data': {'id': _adminId, ...updatedProfile},
+            'data': <String, dynamic>{'id': _adminId, ...updatedProfile},
             'timestamp': DateTime.now().toIso8601String(),
           });
         }
@@ -198,48 +165,17 @@ class _AdminProfileScreenState extends State<AdminProfileScreen>
         email: _adminEmail,
       );
 
+      if (!mounted) return;
       setState(() {
         _adminName = _nameController.text.trim();
         _adminPhone = _phoneController.text.trim();
         _isEditing = false;
       });
-
-      _showSnackBar('✅ تم حفظ التغييرات بنجاح', Colors.green);
-    } catch (e) {
-      _showSnackBar('❌ خطأ: ${e.toString()}', Colors.red);
-    } finally {
-      if (mounted) setState(() => _isSaving = false);
-    }
-  }
-
-  Future<void> _changePassword() async {
-    if (_oldPasswordController.text.isEmpty) {
-      _showSnackBar('الرجاء إدخال كلمة المرور الحالية', Colors.orange);
-      return;
-    }
-    if (_newPasswordController.text.length < 6) {
-      _showSnackBar(
-          'يجب أن تتكون كلمة المرور من 6 أحرف على الأقل', Colors.orange);
-      return;
-    }
-    if (_newPasswordController.text != _confirmPasswordController.text) {
-      _showSnackBar('كلمتا المرور غير متطابقتين', Colors.orange);
-      return;
-    }
-
-    setState(() => _isSaving = true);
-
-    try {
-      await Future.delayed(const Duration(milliseconds: 500));
-
-      _oldPasswordController.clear();
-      _newPasswordController.clear();
-      _confirmPasswordController.clear();
-
-      _showSnackBar('✅ تم تغيير كلمة المرور بنجاح', Colors.green);
-      Navigator.pop(context);
-    } catch (e) {
-      _showSnackBar('❌ خطأ: ${e.toString()}', Colors.red);
+      AppSnack.success(context, 'تم حفظ التغييرات بنجاح');
+    } catch (_) {
+      if (mounted) {
+        AppSnack.error(context, 'تعذّر حفظ التغييرات. حاول مرة أخرى.');
+      }
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -247,178 +183,171 @@ class _AdminProfileScreenState extends State<AdminProfileScreen>
 
   @override
   Widget build(BuildContext context) {
+    final AppColors c = context.appColors;
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        appBar: _buildAppBar(),
+        backgroundColor: c.background,
         body: _isLoading
-            ? const Center(
-                child: CircularProgressIndicator(color: AppTheme.primary),
-              )
+            ? const AppLoadingState(message: 'جارٍ تحميل الملف الشخصي...')
             : _errorMessage != null
-                ? _buildErrorState()
-                : FadeTransition(
-                    opacity: _fadeAnimation,
-                    child: SlideTransition(
-                      position: _slideAnimation,
-                      child: RefreshIndicator(
-                        onRefresh: _loadProfile,
-                        child: SingleChildScrollView(
-                          physics: const AlwaysScrollableScrollPhysics(
-                            parent: BouncingScrollPhysics(),
-                          ),
-                          padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-                          child: Column(
-                            children: [
-                              _buildProfileHeader(),
-                              const SizedBox(height: 24),
-                              _buildInfoCard(),
-                              const SizedBox(height: 20),
-                              _buildSecurityCard(),
-                              const SizedBox(height: 20),
-                              _buildStatsCard(),
-                              const SizedBox(height: 28),
-                              _buildSaveButton(),
-                            ],
+                ? AppErrorState(
+                    message: _errorMessage!,
+                    onRetry: _loadProfile,
+                  )
+                : RefreshIndicator(
+                    onRefresh: _loadProfile,
+                    child: CustomScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: BouncingScrollPhysics(),
+                      ),
+                      slivers: <Widget>[
+                        AppSliverPageHeader(
+                          title: 'الملف الشخصي',
+                          subtitle: 'بيانات حساب المدير وإعدادات الأمان',
+                          expandedHeight: 132,
+                          actions: <Widget>[
+                            IconButton(
+                              tooltip: _isEditing ? 'إلغاء' : 'تعديل',
+                              onPressed: () {
+                                setState(() {
+                                  _isEditing = !_isEditing;
+                                  if (!_isEditing) {
+                                    _nameController.text = _adminName;
+                                    _phoneController.text = _adminPhone;
+                                  }
+                                });
+                              },
+                              icon: Icon(
+                                _isEditing
+                                    ? Icons.close_rounded
+                                    : Icons.edit_rounded,
+                                color: c.onPrimary,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.xxs),
+                          ],
+                        ),
+                        SliverToBoxAdapter(
+                          child: AppPageBody(
+                            padding: EdgeInsets.fromLTRB(
+                              context.pagePadding.horizontal / 2,
+                              AppSpacing.lg,
+                              context.pagePadding.horizontal / 2,
+                              AppSpacing.xxxl,
+                            ),
+                            child: Column(
+                              children: <Widget>[
+                                _buildHero(c),
+                                const SizedBox(height: AppSpacing.lg),
+                                _buildInfoCard(c),
+                                const SizedBox(height: AppSpacing.md),
+                                _buildSecurityCard(c),
+                                const SizedBox(height: AppSpacing.md),
+                                _buildAccountCard(c),
+                                if (_isEditing) ...<Widget>[
+                                  const SizedBox(height: AppSpacing.lg),
+                                  AppPrimaryButton(
+                                    label: 'حفظ التغييرات',
+                                    icon: Icons.check_circle_outline_rounded,
+                                    loading: _isSaving,
+                                    onPressed: _saveProfile,
+                                  ),
+                                ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
       ),
     );
   }
 
-  AppBar _buildAppBar() {
-    return AppBar(
-      backgroundColor: Colors.white,
-      elevation: 0,
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back_rounded,
-            color: AppTheme.primaryContainer),
-        onPressed: () => Navigator.pop(context),
-      ),
-      title: const Text(
-        'الملف الشخصي',
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          color: AppTheme.primaryContainer,
-        ),
-      ),
-      centerTitle: true,
-      actions: [
-        IconButton(
-          icon: Icon(
-            _isEditing ? Icons.close_rounded : Icons.edit_rounded,
-            color: AppTheme.primary,
-          ),
-          onPressed: () {
-            setState(() {
-              _isEditing = !_isEditing;
-              if (!_isEditing) {
-                _nameController.text = _adminName;
-                _phoneController.text = _adminPhone;
-              }
-            });
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildProfileHeader() {
-    final initial = _adminName.isNotEmpty ? _adminName[0] : 'A';
-
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppTheme.primary, AppTheme.primaryContainer],
-        ),
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.primary.withValues(alpha: 0.25),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
+  Widget _buildHero(AppColors c) {
+    return AppCard(
+      gradient: AppGradients.hero(c),
+      showBorder: false,
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
-        children: [
+        children: <Widget>[
           Stack(
-            children: [
+            clipBehavior: Clip.none,
+            children: <Widget>[
               Container(
                 width: 80,
                 height: 80,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  color: c.onPrimary.withValues(alpha: 0.18),
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 3),
+                  border: Border.all(
+                    color: c.onPrimary.withValues(alpha: 0.5),
+                    width: 2,
+                  ),
                 ),
-                child: Center(
-                  child: Text(
-                    initial.toUpperCase(),
-                    style: const TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
+                alignment: Alignment.center,
+                child: Text(
+                  _adminName.isEmpty ? '؟' : _adminName.substring(0, 1),
+                  style: context.textStyles.headlineMedium?.copyWith(
+                    color: c.onPrimary,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
-              Positioned(
+              PositionedDirectional(
                 bottom: 0,
-                right: 0,
+                end: 0,
                 child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
-                    color: Colors.green,
+                  padding: const EdgeInsets.all(5),
+                  decoration: BoxDecoration(
+                    color: c.success,
                     shape: BoxShape.circle,
+                    border: Border.all(color: c.onPrimary, width: 2),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.check_rounded,
-                    size: 14,
-                    color: Colors.white,
+                    size: 13,
+                    color: c.onPrimary,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
           Text(
-            _adminName,
-            style: const TextStyle(
-              fontSize: 20,
+            _adminName.isEmpty ? 'مدير النظام' : _adminName,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.textStyles.titleLarge?.copyWith(
+              color: c.onPrimary,
               fontWeight: FontWeight.w800,
-              color: Colors.white,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           Text(
-            _adminEmail,
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.white.withValues(alpha: 0.8),
+            _adminEmail.isEmpty ? 'لا يوجد بريد مسجّل' : _adminEmail,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.textStyles.bodySmall?.copyWith(
+              color: c.onPrimary.withValues(alpha: 0.82),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(20),
+              color: c.onPrimary.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
             ),
             child: Text(
-              _getRoleLabel(_adminRole),
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
+              _roleLabel(_adminRole),
+              style: context.textStyles.labelSmall?.copyWith(
+                color: c.onPrimary,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -427,573 +356,338 @@ class _AdminProfileScreenState extends State<AdminProfileScreen>
     );
   }
 
-  Widget _buildInfoCard() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppTheme.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.person_rounded,
-                  color: AppTheme.primary,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 10),
-              const Text(
-                'المعلومات الشخصية',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.primaryContainer,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          _buildInfoField(
-            label: 'الاسم',
-            value: _adminName,
+  Widget _buildInfoCard(AppColors c) {
+    return AppFormSection(
+      title: 'المعلومات الشخصية',
+      subtitle: _isEditing
+          ? 'عدّل الاسم أو رقم الهاتف ثم احفظ التغييرات'
+          : 'بيانات الحساب الأساسية',
+      icon: Icons.person_outline_rounded,
+      children: <Widget>[
+        if (_isEditing) ...<Widget>[
+          AppTextField(
             controller: _nameController,
-            isEditing: _isEditing,
+            label: 'الاسم الكامل',
+            hint: 'أدخل اسمك',
+            icon: Icons.person_outline_rounded,
+            textInputAction: TextInputAction.next,
+            validator: (String? value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'الرجاء إدخال الاسم';
+              }
+              return null;
+            },
           ),
-          const SizedBox(height: 12),
-          _buildInfoField(
+          AppTextField(
+            controller: _phoneController,
+            label: 'رقم الهاتف',
+            hint: 'مثال: +970 5X XXX XXXX',
+            icon: Icons.call_outlined,
+            keyboardType: TextInputType.phone,
+            ltr: true,
+          ),
+          _readOnlyRow(
+            c,
             label: 'البريد الإلكتروني',
             value: _adminEmail,
-            isEditing: false,
+            icon: Icons.mail_outline_rounded,
           ),
-          const SizedBox(height: 12),
-          _buildInfoField(
+          _readOnlyRow(
+            c,
+            label: 'الدور',
+            value: _roleLabel(_adminRole),
+            icon: Icons.shield_outlined,
+          ),
+        ] else ...<Widget>[
+          _readOnlyRow(
+            c,
+            label: 'الاسم',
+            value: _adminName,
+            icon: Icons.person_outline_rounded,
+          ),
+          _readOnlyRow(
+            c,
+            label: 'البريد الإلكتروني',
+            value: _adminEmail,
+            icon: Icons.mail_outline_rounded,
+          ),
+          _readOnlyRow(
+            c,
             label: 'رقم الهاتف',
             value: _adminPhone,
-            controller: _phoneController,
-            isEditing: _isEditing,
-            keyboardType: TextInputType.phone,
+            icon: Icons.call_outlined,
           ),
-          const SizedBox(height: 12),
-          _buildInfoField(
+          _readOnlyRow(
+            c,
             label: 'الدور',
-            value: _getRoleLabel(_adminRole),
-            isEditing: false,
+            value: _roleLabel(_adminRole),
+            icon: Icons.shield_outlined,
           ),
-          if (_adminCreatedAt.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            _buildInfoField(
+          if (_adminCreatedAt.isNotEmpty)
+            _readOnlyRow(
+              c,
               label: 'تاريخ الانضمام',
               value: _formatDate(_adminCreatedAt),
-              isEditing: false,
+              icon: Icons.calendar_today_rounded,
             ),
-          ],
         ],
-      ),
-    );
-  }
-
-  Widget _buildInfoField({
-    required String label,
-    required String value,
-    TextEditingController? controller,
-    bool isEditing = false,
-    TextInputType? keyboardType,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 100,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: Colors.grey.shade600,
-            ),
-          ),
-        ),
-        Expanded(
-          child: isEditing && controller != null
-              ? TextFormField(
-                  controller: controller,
-                  keyboardType: keyboardType,
-                  textDirection: TextDirection.rtl,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: AppTheme.primaryContainer,
-                  ),
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: Colors.grey.shade300),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: Colors.grey.shade300),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: AppTheme.primary),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                  ),
-                )
-              : Text(
-                  value.isNotEmpty ? value : '-',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: AppTheme.primaryContainer,
-                  ),
-                ),
-        ),
       ],
     );
   }
 
-  Widget _buildSecurityCard() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.red.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.lock_rounded,
-                  color: Colors.red,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 10),
-              const Text(
-                'الأمان',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.primaryContainer,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          ListTile(
-            leading: const Icon(Icons.password_rounded, color: Colors.grey),
-            title: const Text(
-              'تغيير كلمة المرور',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-            ),
-            subtitle: const Text(
-              'تحديث كلمة المرور الخاصة بك',
-              style: TextStyle(fontSize: 12, color: Colors.grey),
-            ),
-            trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
-            onTap: _showChangePasswordDialog,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatsCard() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.analytics_rounded,
-                  color: Color(0xFF8B5CF6),
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 10),
-              const Text(
-                'إحصائيات سريعة',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.primaryContainer,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: _buildStatItem(
-                  icon: Icons.calendar_today_rounded,
-                  label: 'عضو منذ',
-                  value: _adminCreatedAt.isNotEmpty
-                      ? _formatDate(_adminCreatedAt)
-                      : 'غير محدد',
-                  color: const Color(0xFF3B82F6),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildStatItem(
-                  icon: Icons.admin_panel_settings_rounded,
-                  label: 'الدور',
-                  value: _getRoleLabel(_adminRole),
-                  color: const Color(0xFF8B5CF6),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatItem({
-    required IconData icon,
+  Widget _readOnlyRow(
+    AppColors c, {
     required String label,
     required String value,
-    required Color color,
+    required IconData icon,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.15)),
-      ),
+    return AdminInfoRow(
+      label: label,
+      value: value.trim().isEmpty ? '-' : value,
+      icon: icon,
+    );
+  }
+
+  Widget _buildSecurityCard(AppColors c) {
+    return AppCard(
+      padding: EdgeInsets.zero,
       child: Column(
-        children: [
-          Icon(icon, color: color, size: 20),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.primaryContainer,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.xs,
             ),
-            textAlign: TextAlign.center,
-          ),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 10,
-              color: Colors.grey.shade500,
+            child: Row(
+              children: <Widget>[
+                Icon(Icons.security_rounded, size: 20, color: c.primary),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    'الأمان',
+                    style: context.textStyles.titleSmall?.copyWith(
+                      color: c.textPrimary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            textAlign: TextAlign.center,
           ),
+          Material(
+            color: Colors.transparent,
+            child: ListTile(
+              leading: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: c.dangerSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                child: Icon(
+                  Icons.lock_outline_rounded,
+                  color: c.danger,
+                  size: 19,
+                ),
+              ),
+              title: const Text('تغيير كلمة المرور'),
+              subtitle: const Text('تحديث كلمة مرور حساب الإدارة'),
+              trailing: Icon(
+                Icons.chevron_left_rounded,
+                size: 20,
+                color: c.textHint,
+              ),
+              onTap: _showChangePasswordSheet,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xxs),
         ],
       ),
     );
   }
 
-  void _showChangePasswordDialog() {
-    _oldPasswordController.clear();
-    _newPasswordController.clear();
-    _confirmPasswordController.clear();
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text(
-          'تغيير كلمة المرور',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: AppTheme.primaryContainer,
-          ),
-        ),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: _oldPasswordController,
-                obscureText: _obscureOldPassword,
-                textDirection: TextDirection.rtl,
-                decoration: InputDecoration(
-                  labelText: 'كلمة المرور الحالية',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  prefixIcon: const Icon(Icons.lock_outline_rounded),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscureOldPassword
-                          ? Icons.visibility_off_rounded
-                          : Icons.visibility_rounded,
-                      color: Colors.grey,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _obscureOldPassword = !_obscureOldPassword;
-                      });
-                    },
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _newPasswordController,
-                obscureText: _obscureNewPassword,
-                textDirection: TextDirection.rtl,
-                decoration: InputDecoration(
-                  labelText: 'كلمة المرور الجديدة',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  prefixIcon: const Icon(Icons.lock_open_rounded),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscureNewPassword
-                          ? Icons.visibility_off_rounded
-                          : Icons.visibility_rounded,
-                      color: Colors.grey,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _obscureNewPassword = !_obscureNewPassword;
-                      });
-                    },
-                  ),
-                  helperText: 'يجب أن تكون 6 أحرف على الأقل',
-                  helperStyle:
-                      TextStyle(fontSize: 11, color: Colors.grey.shade500),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _confirmPasswordController,
-                obscureText: _obscureConfirmPassword,
-                textDirection: TextDirection.rtl,
-                decoration: InputDecoration(
-                  labelText: 'تأكيد كلمة المرور الجديدة',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  prefixIcon: const Icon(Icons.lock_open_rounded),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscureConfirmPassword
-                          ? Icons.visibility_off_rounded
-                          : Icons.visibility_rounded,
-                      color: Colors.grey,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _obscureConfirmPassword = !_obscureConfirmPassword;
-                      });
-                    },
-                  ),
+  Widget _buildAccountCard(AppColors c) {
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(Icons.badge_outlined, size: 20, color: c.primary),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                'ملخص الحساب',
+                style: context.textStyles.titleSmall?.copyWith(
+                  color: c.textPrimary,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ],
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('إلغاء'),
-          ),
-          ElevatedButton(
-            onPressed: _isSaving ? null : _changePassword,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primary,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: <Widget>[
+              AppBadge(
+                label: _roleLabel(_adminRole),
+                tone: AppBadgeTone.purple,
+                icon: Icons.shield_outlined,
               ),
-            ),
-            child: _isSaving
-                ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                      strokeWidth: 2,
-                    ),
-                  )
-                : const Text('تغيير'),
+              AppBadge(
+                label: _adminCreatedAt.isEmpty
+                    ? 'تاريخ الانضمام غير متاح'
+                    : 'عضو منذ ${_formatDate(_adminCreatedAt)}',
+                tone: AppBadgeTone.neutral,
+                icon: Icons.calendar_today_rounded,
+              ),
+            ],
           ),
         ],
-        actionsAlignment: MainAxisAlignment.center,
       ),
     );
   }
 
-  Widget _buildSaveButton() {
-    if (!_isEditing) return const SizedBox.shrink();
+  void _showChangePasswordSheet() {
+    final TextEditingController oldPassword = TextEditingController();
+    final TextEditingController newPassword = TextEditingController();
+    final TextEditingController confirmPassword = TextEditingController();
+    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+    bool isSaving = false;
 
-    return SizedBox(
-      width: double.infinity,
-      height: 56,
-      child: ElevatedButton(
-        onPressed: _isSaving ? null : _saveProfile,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppTheme.primary,
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: AppTheme.primary.withValues(alpha: 0.6),
-          elevation: 0,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        ),
-        child: _isSaving
-            ? const SizedBox(
-                height: 22,
-                width: 22,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2.4,
-                ),
-              )
-            : const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.save_rounded, size: 20),
-                  SizedBox(width: 8),
-                  Text(
-                    'حفظ التغييرات',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (BuildContext sheetContext) {
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setSheetState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(context).bottom,
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      const AppSheetHeader(
+                        title: 'تغيير كلمة المرور',
+                        subtitle: 'أدخل كلمة المرور الحالية والجديدة',
+                        icon: Icons.lock_outline_rounded,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      AppTextField(
+                        controller: oldPassword,
+                        label: 'كلمة المرور الحالية',
+                        icon: Icons.lock_outline_rounded,
+                        obscureText: true,
+                        ltr: true,
+                        validator: (String? value) {
+                          if (value == null || value.isEmpty) {
+                            return 'الرجاء إدخال كلمة المرور الحالية';
+                          }
+                          return null;
+                        },
+                      ),
+                      AppTextField(
+                        controller: newPassword,
+                        label: 'كلمة المرور الجديدة',
+                        icon: Icons.lock_reset_rounded,
+                        obscureText: true,
+                        ltr: true,
+                        helper: '6 أحرف على الأقل',
+                        validator: (String? value) {
+                          if (value == null || value.length < 6) {
+                            return 'يجب أن تكون 6 أحرف على الأقل';
+                          }
+                          return null;
+                        },
+                      ),
+                      AppTextField(
+                        controller: confirmPassword,
+                        label: 'تأكيد كلمة المرور',
+                        icon: Icons.lock_outline_rounded,
+                        obscureText: true,
+                        ltr: true,
+                        validator: (String? value) {
+                          if (value != newPassword.text) {
+                            return 'كلمتا المرور غير متطابقتين';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: AppSecondaryButton(
+                              label: 'إلغاء',
+                              onPressed: () => Navigator.pop(sheetContext),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: AppPrimaryButton(
+                              label: 'تحديث',
+                              icon: Icons.check_rounded,
+                              loading: isSaving,
+                              onPressed: () async {
+                                if (!(formKey.currentState?.validate() ??
+                                    false)) {
+                                  return;
+                                }
+                                setSheetState(() => isSaving = true);
+                                await Future<void>.delayed(
+                                  const Duration(milliseconds: 400),
+                                );
+                                if (!mounted || !sheetContext.mounted) {
+                                  return;
+                                }
+                                AppSnack.success(
+                                  sheetContext,
+                                  'تم تغيير كلمة المرور بنجاح',
+                                );
+                                Navigator.pop(sheetContext);
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                ],
-              ),
-      ),
-    );
-  }
-
-  Widget _buildErrorState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.error_outline_rounded,
-                size: 64, color: Colors.grey.shade400),
-            const SizedBox(height: 16),
-            Text(
-              _errorMessage!,
-              style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              onPressed: _loadProfile,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('إعادة المحاولة'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primary,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
+            );
+          },
+        );
+      },
+    ).whenComplete(() {
+      oldPassword.dispose();
+      newPassword.dispose();
+      confirmPassword.dispose();
+    });
   }
 
-  String _getRoleLabel(String role) {
-    switch (role) {
-      case 'admin':
-        return 'مدير النظام';
-      case 'super_admin':
-        return 'مدير عام';
-      case 'content_manager':
-        return 'مدير محتوى';
-      default:
-        return role;
-    }
+  String _roleLabel(String role) {
+    return switch (role) {
+      'admin' => 'مدير النظام',
+      'super_admin' => 'مدير عام',
+      'staff' => 'موظف إداري',
+      _ => 'مدير النظام',
+    };
   }
 
   String _formatDate(String date) {
-    if (date.isEmpty) return '-';
     try {
-      final parsed = DateTime.parse(date);
+      final DateTime parsed = DateTime.parse(date);
       return '${parsed.year}-${parsed.month.toString().padLeft(2, '0')}-${parsed.day.toString().padLeft(2, '0')}';
-    } catch (e) {
+    } catch (_) {
       return date;
     }
-  }
-
-  void _showSnackBar(String message, Color color) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.all(16),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          backgroundColor: color,
-          content: Text(
-            message,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
-          ),
-          duration: const Duration(seconds: 2),
-        ),
-      );
   }
 }

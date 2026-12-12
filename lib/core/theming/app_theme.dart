@@ -2,18 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../helpers/hive_storage.dart';
 
-
-
-
-
-
-
 class AppTheme {
   AppTheme._();
 
   static const String fontFamily = 'Cairo';
 
-  
   static const Color primary = Color(0xFF1E3A8A);
   static const Color primaryContainer = Color(0xFF2E4EA8);
   static const Color onPrimary = Color(0xFFFFFFFF);
@@ -43,7 +36,6 @@ class AppTheme {
     _persistThemeMode(mode);
   }
 
-  
   static Future<void> loadPersistedThemeMode() async {
     try {
       final settings = await HiveStorage.getSettings();
@@ -54,9 +46,7 @@ class AppTheme {
         'system' => ThemeMode.system,
         _ => ThemeMode.light,
       };
-    } catch (_) {
-      
-    }
+    } catch (_) {}
   }
 
   static Future<void> _persistThemeMode(ThemeMode mode) async {
@@ -64,15 +54,12 @@ class AppTheme {
       final settings = await HiveStorage.getSettings();
       settings['themeMode'] = mode.name;
       await HiveStorage.saveSettings(settings);
-    } catch (_) {
-      
-    }
+    } catch (_) {}
   }
 
   static final ThemeData light = _buildTheme(Brightness.light, AppColors.light);
   static final ThemeData dark = _buildTheme(Brightness.dark, AppColors.dark);
 
-  
   static final ThemeData lightTheme = light;
 
   static ThemeData _buildTheme(Brightness brightness, AppColors c) {
@@ -636,7 +623,7 @@ class AppTheme {
       ),
       titleSmall: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 14.5,
+        fontSize: 15,
         fontWeight: FontWeight.w600,
         height: 1.4,
         color: body,
@@ -657,7 +644,7 @@ class AppTheme {
       ),
       bodySmall: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 12.5,
+        fontSize: 13,
         fontWeight: FontWeight.w400,
         height: 1.55,
         color: muted,
@@ -671,14 +658,14 @@ class AppTheme {
       ),
       labelMedium: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 12,
+        fontSize: 12.5,
         fontWeight: FontWeight.w600,
         height: 1.3,
         color: muted,
       ),
       labelSmall: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: FontWeight.w600,
         height: 1.3,
         color: muted,
@@ -687,7 +674,6 @@ class AppTheme {
   }
 }
 
-
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
@@ -695,6 +681,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.primaryDark,
     required this.primaryContainer,
     required this.primarySoft,
+    required this.primaryText,
     required this.onPrimary,
     required this.gradientStart,
     required this.gradientEnd,
@@ -726,6 +713,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color primaryDark;
   final Color primaryContainer;
   final Color primarySoft;
+  final Color primaryText;
   final Color onPrimary;
   final Color gradientStart;
   final Color gradientEnd;
@@ -757,6 +745,7 @@ class AppColors extends ThemeExtension<AppColors> {
     primaryDark: Color(0xFF172554),
     primaryContainer: Color(0xFF2E4EA8),
     primarySoft: Color(0xFFE8EEFB),
+    primaryText: Color(0xFF172554),
     onPrimary: Color(0xFFFFFFFF),
     gradientStart: Color(0xFF1E3A8A),
     gradientEnd: Color(0xFF2E5AAC),
@@ -789,6 +778,7 @@ class AppColors extends ThemeExtension<AppColors> {
     primaryDark: Color(0xFF1E3A8A),
     primaryContainer: Color(0xFF2E4EA8),
     primarySoft: Color(0xFF1B2A4A),
+    primaryText: Color(0xFF9DB9FF),
     onPrimary: Color(0xFFFFFFFF),
     gradientStart: Color(0xFF2B4BA8),
     gradientEnd: Color(0xFF3B6FE0),
@@ -822,6 +812,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? primaryDark,
     Color? primaryContainer,
     Color? primarySoft,
+    Color? primaryText,
     Color? onPrimary,
     Color? gradientStart,
     Color? gradientEnd,
@@ -853,6 +844,7 @@ class AppColors extends ThemeExtension<AppColors> {
       primaryDark: primaryDark ?? this.primaryDark,
       primaryContainer: primaryContainer ?? this.primaryContainer,
       primarySoft: primarySoft ?? this.primarySoft,
+      primaryText: primaryText ?? this.primaryText,
       onPrimary: onPrimary ?? this.onPrimary,
       gradientStart: gradientStart ?? this.gradientStart,
       gradientEnd: gradientEnd ?? this.gradientEnd,
@@ -890,6 +882,7 @@ class AppColors extends ThemeExtension<AppColors> {
       primaryContainer:
           Color.lerp(primaryContainer, other.primaryContainer, t)!,
       primarySoft: Color.lerp(primarySoft, other.primarySoft, t)!,
+      primaryText: Color.lerp(primaryText, other.primaryText, t)!,
       onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
       gradientStart: Color.lerp(gradientStart, other.gradientStart, t)!,
       gradientEnd: Color.lerp(gradientEnd, other.gradientEnd, t)!,
@@ -920,7 +913,6 @@ class AppColors extends ThemeExtension<AppColors> {
 }
 
 extension AppColorsX on BuildContext {
-  
   AppColors get appColors =>
       Theme.of(this).extension<AppColors>() ?? AppColors.light;
 
@@ -938,7 +930,6 @@ extension AppColorsX on BuildContext {
   bool get isDesktopWidth =>
       MediaQuery.sizeOf(this).width >= AppBreakpoints.desktop;
 
-  
   EdgeInsets get pagePadding {
     final double width = MediaQuery.sizeOf(this).width;
     if (width >= AppBreakpoints.desktop) {
@@ -950,7 +941,6 @@ extension AppColorsX on BuildContext {
     return const EdgeInsets.symmetric(horizontal: 16, vertical: 12);
   }
 }
-
 
 abstract final class AppSpacing {
   static const double xxs = 4;
@@ -964,7 +954,6 @@ abstract final class AppSpacing {
   static const double huge = 56;
 }
 
-
 abstract final class AppRadius {
   static const double xs = 8;
   static const double sm = 10;
@@ -975,7 +964,6 @@ abstract final class AppRadius {
   static const double pill = 999;
 }
 
-
 abstract final class AppBreakpoints {
   static const double mobile = 0;
   static const double tablet = 720;
@@ -983,6 +971,19 @@ abstract final class AppBreakpoints {
   static const double wide = 1280;
 }
 
+abstract final class AppGradients {
+  static LinearGradient hero(AppColors c) => LinearGradient(
+        begin: AlignmentDirectional.topStart,
+        end: AlignmentDirectional.bottomEnd,
+        colors: <Color>[c.gradientStart, c.gradientEnd],
+      );
+
+  static LinearGradient soft(AppColors c) => LinearGradient(
+        begin: AlignmentDirectional.topStart,
+        end: AlignmentDirectional.bottomEnd,
+        colors: <Color>[c.primarySoft, c.background],
+      );
+}
 
 abstract final class AppShadows {
   static List<BoxShadow> soft(AppColors c) => <BoxShadow>[
@@ -1001,7 +1002,6 @@ abstract final class AppShadows {
         ),
       ];
 }
-
 
 abstract final class AppLayout {
   static const double maxContentWidth = 1080;

@@ -524,8 +524,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen>
       decoration: BoxDecoration(
         color: c.primarySoft,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-            color: c.primary.withValues(alpha: 0.2), width: 1.2),
+        border: Border.all(color: c.primary.withValues(alpha: 0.2), width: 1.2),
       ),
       child: Row(
         children: [

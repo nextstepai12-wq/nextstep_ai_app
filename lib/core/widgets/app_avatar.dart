@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theming/app_theme.dart';
 
-
 class AppAvatar extends StatelessWidget {
   const AppAvatar({
     super.key,

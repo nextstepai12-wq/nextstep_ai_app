@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../theming/app_theme.dart';
 import 'app_buttons.dart';
 
-
 Future<bool> showAppConfirmDialog(
   BuildContext context, {
   required String title,
@@ -64,7 +63,6 @@ Future<bool> showAppConfirmDialog(
   return result ?? false;
 }
 
-
 Future<void> showAppInfoDialog(
   BuildContext context, {
   required String title,
@@ -99,7 +97,6 @@ Future<void> showAppInfoDialog(
     ),
   );
 }
-
 
 class AppSheetOption extends StatelessWidget {
   const AppSheetOption({
@@ -151,7 +148,6 @@ class AppSheetOption extends StatelessWidget {
     );
   }
 }
-
 
 class AppSheetHeader extends StatelessWidget {
   const AppSheetHeader({
@@ -210,7 +206,6 @@ class AppSheetHeader extends StatelessWidget {
   }
 }
 
-
 class AppInlineAction extends StatelessWidget {
   const AppInlineAction({
     super.key,
@@ -238,7 +233,6 @@ class AppInlineAction extends StatelessWidget {
     );
   }
 }
-
 
 class AppCloseButton extends StatelessWidget {
   const AppCloseButton({

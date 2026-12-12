@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theming/app_theme.dart';
 
-
 class AppSectionHeader extends StatelessWidget {
   const AppSectionHeader({
     super.key,
@@ -36,7 +35,7 @@ class AppSectionHeader extends StatelessWidget {
               color: c.primarySoft,
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
-            child: Icon(icon, size: 20, color: c.primary),
+            child: Icon(icon, size: 20, color: c.primaryText),
           ),
           const SizedBox(width: AppSpacing.sm),
         ],

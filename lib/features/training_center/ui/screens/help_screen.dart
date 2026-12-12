@@ -145,10 +145,6 @@ class _HelpScreenState extends State<HelpScreen> {
     );
   }
 
-  
-  
-  
-
   Widget _buildHeader(BuildContext context) {
     final double topInset = MediaQuery.of(context).padding.top;
 
@@ -401,10 +397,6 @@ class _HelpScreenState extends State<HelpScreen> {
     );
   }
 
-  
-  
-  
-
   Widget _buildQuickContact(BuildContext context) {
     final items = [
       {
@@ -487,10 +479,6 @@ class _HelpScreenState extends State<HelpScreen> {
     );
   }
 
-  
-  
-  
-
   Widget _buildSupportStats() {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 16.w),
@@ -562,10 +550,6 @@ class _HelpScreenState extends State<HelpScreen> {
       color: TrainingColors.divider,
     );
   }
-
-  
-  
-  
 
   Widget _buildHelpCategories(BuildContext context) {
     return Column(
@@ -688,10 +672,6 @@ class _HelpScreenState extends State<HelpScreen> {
       ),
     );
   }
-
-  
-  
-  
 
   Widget _buildFAQs() {
     final filteredFaqs = _searchQuery.isEmpty
@@ -852,10 +832,6 @@ class _HelpScreenState extends State<HelpScreen> {
       ),
     );
   }
-
-  
-  
-  
 
   Widget _buildActiveTicketsSection(BuildContext context) {
     return Column(
@@ -1027,10 +1003,6 @@ class _HelpScreenState extends State<HelpScreen> {
       ),
     );
   }
-
-  
-  
-  
 
   Widget _buildContactBanner(BuildContext context) {
     return Container(
@@ -1357,10 +1329,6 @@ class _HelpScreenState extends State<HelpScreen> {
       ),
     );
   }
-
-  
-  
-  
 
   Widget _buildSectionHeader({
     required String title,

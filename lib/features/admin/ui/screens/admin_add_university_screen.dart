@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'package:nextstep_ai_app/core/helpers/hive_storage.dart';
+import 'package:nextstep_ai_app/core/networking/supabase_service.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
-import 'package:nextstep_ai_app/core/widgets/app_card.dart';
+import 'package:nextstep_ai_app/core/widgets/app_form.dart';
 import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
 
@@ -53,8 +55,14 @@ class _AdminAddUniversityScreenState extends State<AdminAddUniversityScreen>
       _locationController.text = (d['location'] ?? '').toString();
       _emailController.text = (d['email'] ?? '').toString();
       _phoneController.text = (d['phone'] ?? '').toString();
-      _websiteController.text = (d['website'] ?? '').toString();
-      _selectedStatus = (d['status'] ?? 'نشط').toString();
+      _websiteController.text =
+          (d['website'] ?? d['website_url'] ?? '').toString();
+      _selectedStatus = switch ((d['status'] ?? '').toString()) {
+        'active' => 'نشط',
+        'pending' => 'قيد الانتظار',
+        'inactive' || 'blocked' => 'محظور',
+        _ => (d['status'] ?? 'نشط').toString(),
+      };
     }
 
     _animController = AnimationController(
@@ -82,25 +90,82 @@ class _AdminAddUniversityScreenState extends State<AdminAddUniversityScreen>
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
     setState(() => _isSubmitting = true);
 
-    await Future.delayed(const Duration(milliseconds: 900));
+    final String status = switch (_selectedStatus) {
+      'قيد الانتظار' => 'pending',
+      'محظور' => 'inactive',
+      _ => 'active',
+    };
 
-    if (!mounted) return;
-    setState(() => _isSubmitting = false);
+    final Map<String, dynamic> base =
+        widget.isEditing && widget.universityData != null
+            ? Map<String, dynamic>.from(widget.universityData!)
+            : <String, dynamic>{};
 
-    _showResultSnackBar(
-      widget.isEditing
-          ? 'تم حفظ تعديلات الجامعة بنجاح'
-          : 'تم إضافة الجامعة بنجاح',
-    );
-    Navigator.pop(context, true);
-  }
+    final Map<String, dynamic> university = <String, dynamic>{
+      ...base,
+      'id': base['id'] ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      'name': _nameController.text.trim(),
+      'location': _locationController.text.trim(),
+      'email': _emailController.text.trim(),
+      'phone': _phoneController.text.trim(),
+      'website_url': _websiteController.text.trim(),
+      'status': status,
+      'students_count': base['students_count'] ?? 0,
+      'programs_count': base['programs_count'] ?? 0,
+      'created_at': base['created_at'] ?? DateTime.now().toIso8601String(),
+      'updated_at': DateTime.now().toIso8601String(),
+    };
 
-  void _showResultSnackBar(String message) {
-    AppSnack.success(context, message);
+    try {
+      final SupabaseService service = SupabaseService();
+      if (widget.isEditing) {
+        await service.updateUniversity(
+          university['id'].toString(),
+          university,
+        );
+      } else {
+        await service.createUniversity(university);
+      }
+
+      List<Map<String, dynamic>> cached = <Map<String, dynamic>>[];
+      try {
+        final dynamic stored =
+            await HiveStorage.getData('universities_cache', 'universities');
+        if (stored is List) {
+          cached = List<Map<String, dynamic>>.from(stored);
+        }
+      } catch (_) {}
+
+      cached.removeWhere(
+        (Map<String, dynamic> item) =>
+            item['id'].toString() == university['id'].toString(),
+      );
+      cached.add(university);
+      await HiveStorage.saveData(
+        'universities_cache',
+        'universities',
+        cached,
+      );
+
+      if (!mounted) return;
+      AppSnack.success(
+        context,
+        widget.isEditing
+            ? 'تم حفظ تعديلات الجامعة بنجاح'
+            : 'تم إضافة الجامعة بنجاح',
+      );
+      Navigator.pop(context, true);
+    } catch (_) {
+      if (mounted) {
+        AppSnack.error(context, 'تعذّر حفظ بيانات الجامعة. حاول مرة أخرى.');
+      }
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   @override
@@ -191,8 +256,7 @@ class _AdminAddUniversityScreenState extends State<AdminAddUniversityScreen>
                   curve: Curves.easeOut,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: BoxDecoration(
-                    color:
-                        isSelected ? tone.withValues(alpha: 0.1) : c.surface,
+                    color: isSelected ? tone.withValues(alpha: 0.1) : c.surface,
                     borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(
                       color: isSelected ? tone : c.divider,
@@ -222,9 +286,8 @@ class _AdminAddUniversityScreenState extends State<AdminAddUniversityScreen>
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: context.textStyles.labelSmall?.copyWith(
-                          fontWeight: isSelected
-                              ? FontWeight.w700
-                              : FontWeight.w500,
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w500,
                           color: isSelected ? tone : c.textSecondary,
                         ),
                       ),
@@ -240,108 +303,71 @@ class _AdminAddUniversityScreenState extends State<AdminAddUniversityScreen>
   }
 
   Widget _buildFormCard() {
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _fieldLabel('اسم الجامعة'),
-          const SizedBox(height: 8),
-          _buildTextField(
-            controller: _nameController,
-            hint: 'مثال: الجامعة الإسلامية',
-            icon: Icons.business_rounded,
-            validator: (v) => (v == null || v.trim().isEmpty)
-                ? 'الرجاء إدخال اسم الجامعة'
-                : null,
-          ),
-          const SizedBox(height: 18),
-          _fieldLabel('الموقع (المدينة/الدولة)'),
-          const SizedBox(height: 8),
-          _buildTextField(
-            controller: _locationController,
-            hint: 'مثال: غزة، فلسطين',
-            icon: Icons.location_on_outlined,
-            validator: (v) =>
-                (v == null || v.trim().isEmpty) ? 'الرجاء إدخال الموقع' : null,
-          ),
-          const SizedBox(height: 18),
-          _fieldLabel('البريد الإلكتروني'),
-          const SizedBox(height: 8),
-          _buildTextField(
-            controller: _emailController,
-            hint: 'info@university.edu',
-            icon: Icons.mail_outline_rounded,
-            keyboardType: TextInputType.emailAddress,
-            ltr: true,
-            validator: (v) {
-              if (v == null || v.isEmpty)
-                return 'الرجاء إدخال البريد الإلكتروني';
-              if (!v.contains('@') || !v.contains('.'))
-                return 'بريد إلكتروني غير صحيح';
-              return null;
-            },
-          ),
-          const SizedBox(height: 18),
-          _fieldLabel('رقم الهاتف'),
-          const SizedBox(height: 8),
-          _buildTextField(
-            controller: _phoneController,
-            hint: '+970 8 1234567',
-            icon: Icons.phone_outlined,
-            keyboardType: TextInputType.phone,
-            ltr: true,
-            validator: (v) => (v == null || v.trim().isEmpty)
-                ? 'الرجاء إدخال رقم الهاتف'
-                : null,
-          ),
-          const SizedBox(height: 18),
-          _fieldLabel('الموقع الإلكتروني (اختياري)'),
-          const SizedBox(height: 8),
-          _buildTextField(
-            controller: _websiteController,
-            hint: 'https://university.edu',
-            icon: Icons.language_rounded,
-            keyboardType: TextInputType.url,
-            ltr: true,
-            validator: (_) => null,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _fieldLabel(String text) {
-    return Text(
-      text,
-      style: context.textStyles.labelMedium?.copyWith(
-        fontWeight: FontWeight.w600,
-        color: context.appColors.textPrimary,
-      ),
-    );
-  }
-
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String hint,
-    required IconData icon,
-    required String? Function(String?) validator,
-    TextInputType? keyboardType,
-    bool ltr = false,
-  }) {
-    return TextFormField(
-      controller: controller,
-      keyboardType: keyboardType,
-      textDirection: ltr ? TextDirection.ltr : TextDirection.rtl,
-      textAlign: ltr ? TextAlign.left : TextAlign.right,
-      style: context.textStyles.bodyMedium,
-      validator: validator,
-      decoration: InputDecoration(
-        hintText: hint,
-        prefixIcon: Icon(icon, size: 20),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      ),
+    return AppFormSection(
+      title: 'بيانات الجامعة',
+      subtitle: 'المعلومات الأساسية وبيانات التواصل',
+      icon: Icons.business_rounded,
+      children: <Widget>[
+        AppTextField(
+          controller: _nameController,
+          label: 'اسم الجامعة',
+          hint: 'مثال: الجامعة الإسلامية',
+          icon: Icons.business_rounded,
+          textInputAction: TextInputAction.next,
+          validator: (v) => (v == null || v.trim().isEmpty)
+              ? 'الرجاء إدخال اسم الجامعة'
+              : null,
+        ),
+        AppTextField(
+          controller: _locationController,
+          label: 'الموقع (المدينة/الدولة)',
+          hint: 'مثال: غزة، فلسطين',
+          icon: Icons.location_on_outlined,
+          textInputAction: TextInputAction.next,
+          validator: (v) =>
+              (v == null || v.trim().isEmpty) ? 'الرجاء إدخال الموقع' : null,
+        ),
+        AppTextField(
+          controller: _emailController,
+          label: 'البريد الإلكتروني',
+          hint: 'info@university.edu',
+          icon: Icons.mail_outline_rounded,
+          keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.next,
+          ltr: true,
+          validator: (v) {
+            if (v == null || v.isEmpty) {
+              return 'الرجاء إدخال البريد الإلكتروني';
+            }
+            if (!v.contains('@') || !v.contains('.')) {
+              return 'بريد إلكتروني غير صحيح';
+            }
+            return null;
+          },
+        ),
+        AppTextField(
+          controller: _phoneController,
+          label: 'رقم الهاتف',
+          hint: '+970 8 1234567',
+          icon: Icons.phone_outlined,
+          keyboardType: TextInputType.phone,
+          textInputAction: TextInputAction.next,
+          ltr: true,
+          validator: (v) => (v == null || v.trim().isEmpty)
+              ? 'الرجاء إدخال رقم الهاتف'
+              : null,
+        ),
+        AppTextField(
+          controller: _websiteController,
+          label: 'الموقع الإلكتروني (اختياري)',
+          hint: 'https://university.edu',
+          icon: Icons.language_rounded,
+          keyboardType: TextInputType.url,
+          textInputAction: TextInputAction.done,
+          ltr: true,
+          validator: (_) => null,
+        ),
+      ],
     );
   }
 

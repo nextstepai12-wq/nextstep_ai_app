@@ -17,11 +17,10 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
   final TextEditingController _searchController = TextEditingController();
 
   String _searchQuery = '';
-  String _selectedStatusFilter = 'all'; 
+  String _selectedStatusFilter = 'all';
   bool _onlyTopRated = false;
   bool _onlyVerified = false;
 
-  
   final List<InstructorModel> _instructors = [
     const InstructorModel(
       id: '1',
@@ -171,7 +170,6 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              
               Container(
                 width: 48.w,
                 height: 5.h,
@@ -224,8 +222,6 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
                 ],
               ),
               SizedBox(height: 20.h),
-
-              
               _buildModalOption(
                 icon: Icons.edit_rounded,
                 iconColor: TrainingColors.primary,
@@ -236,8 +232,6 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
                 },
               ),
               SizedBox(height: 8.h),
-
-              
               _buildModalOption(
                 icon: Icons.pause_circle_rounded,
                 iconColor: TrainingColors.accent,
@@ -268,8 +262,6 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
                 },
               ),
               SizedBox(height: 8.h),
-
-              
               _buildModalOption(
                 icon: Icons.calendar_month_rounded,
                 iconColor: Colors.blue.shade700,
@@ -280,8 +272,6 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
                 },
               ),
               SizedBox(height: 8.h),
-
-              
               _buildModalOption(
                 icon: Icons.delete_rounded,
                 iconColor: Colors.red,
@@ -294,8 +284,6 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
                 },
               ),
               SizedBox(height: 16.h),
-
-              
               SizedBox(
                 width: double.infinity,
                 height: 46.h,
@@ -599,16 +587,13 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
                             return _buildTrainerCard(trainer);
                           },
                         ),
-                      SizedBox(
-                          height: 80.h), 
+                      SizedBox(height: 80.h),
                     ],
                   ),
                 ),
               ),
             ],
           ),
-
-          
           Positioned(
             left: 16.w,
             right: 16.w,
@@ -951,7 +936,6 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              
               Stack(
                 children: [
                   Container(
@@ -1046,8 +1030,6 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
             ],
           ),
           SizedBox(height: 12.h),
-
-          
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

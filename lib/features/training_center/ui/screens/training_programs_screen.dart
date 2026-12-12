@@ -269,10 +269,6 @@ class _TrainingProgramsScreenState extends State<TrainingProgramsScreen> {
     );
   }
 
-  
-  
-  
-
   Widget _buildSearchBar() {
     return Container(
       height: 50.h,
@@ -427,10 +423,6 @@ class _TrainingProgramsScreenState extends State<TrainingProgramsScreen> {
       ),
     );
   }
-
-  
-  
-  
 
   Widget _buildProgramCard(BuildContext context, _ProgramMock program) {
     final bool isField = program.type == _ProgramType.field;
@@ -755,10 +747,6 @@ class _TrainingProgramsScreenState extends State<TrainingProgramsScreen> {
     );
   }
 
-  
-  
-  
-
   Widget _buildEmptyState() {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 48.h),
@@ -817,10 +805,6 @@ class _TrainingProgramsScreenState extends State<TrainingProgramsScreen> {
       ),
     );
   }
-
-  
-  
-  
 
   Future<void> _showFilterSheet() async {
     _ProgramSort selected = _sort;
@@ -975,10 +959,6 @@ class _TrainingProgramsScreenState extends State<TrainingProgramsScreen> {
     );
   }
 
-  
-  
-  
-
   Widget _remoteImage(String seed) {
     return Image.network(
       'https://picsum.photos/seed/$seed/400/600',
@@ -1012,10 +992,6 @@ class _TrainingProgramsScreenState extends State<TrainingProgramsScreen> {
     return buffer.toString();
   }
 }
-
-
-
-
 
 enum _ProgramType { all, course, field }
 

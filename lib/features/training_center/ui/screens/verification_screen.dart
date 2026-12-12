@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/app_badge.dart';
+import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
+import 'package:nextstep_ai_app/core/widgets/app_card.dart';
+import 'package:nextstep_ai_app/core/widgets/app_dialogs.dart';
+import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
+import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
 
 import '../widgets/training_center_drawer.dart';
@@ -41,176 +47,160 @@ class _VerificationScreenState extends State<VerificationScreen>
 
   @override
   Widget build(BuildContext context) {
+    final AppColors c = context.appColors;
     return Scaffold(
-      appBar: _buildAppBar(),
+      backgroundColor: c.background,
       drawer: const TrainingCenterDrawer(),
-      body: _buildBody(),
-    );
-  }
-
-  PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      leading: IconButton(
-        tooltip: 'القائمة',
-        icon: const Icon(Icons.menu_rounded),
-        onPressed: () {
-          Scaffold.of(context).openDrawer();
-        },
-      ),
-      title: Row(
-        children: [
-          Icon(
-            Icons.verified_rounded,
-            color: Colors.blue.shade700,
-            size: 22.sp,
-          ),
-          SizedBox(width: 6.w),
-          Flexible(
-            child: Text(
-              'التحقق من المركز',
-              style: TextStyle(
-                fontSize: 16.sp,
-                fontWeight: FontWeight.bold,
-                color: Colors.blue.shade900,
+      body: Column(
+        children: <Widget>[
+          AppPageHeader(
+            title: 'التحقق من المركز',
+            subtitle: 'متابعة حالة اعتماد المركز',
+            showBack: false,
+            actions: <Widget>[
+              AppIconAction(
+                icon: Icons.notifications_outlined,
+                tooltip: 'الإشعارات',
+                onPressed: () => context.push('/training-center/notifications'),
+                background: c.onPrimary.withValues(alpha: 0.16),
+                foreground: c.onPrimary,
               ),
-              overflow: TextOverflow.ellipsis,
+              const SizedBox(width: AppSpacing.xs),
+              AppIconAction(
+                icon: Icons.menu_rounded,
+                tooltip: 'القائمة',
+                onPressed: () => Scaffold.of(context).openDrawer(),
+                background: c.onPrimary.withValues(alpha: 0.16),
+                foreground: c.onPrimary,
+              ),
+            ],
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: context.pagePadding,
+              physics: const BouncingScrollPhysics(),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 620),
+                  child: AppCard(
+                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        _buildStatusIcon(context),
+                        const SizedBox(height: AppSpacing.xl),
+                        Text(
+                          'في انتظار التحقق',
+                          textAlign: TextAlign.center,
+                          style: context.textStyles.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          'طلبك قيد المراجعة حالياً',
+                          textAlign: TextAlign.center,
+                          style: context.textStyles.bodyMedium?.copyWith(
+                            color: c.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        const AppNoticeCard(
+                          message:
+                              'نقوم بالتحقق من بيانات المركز لضمان أعلى معايير الجودة.',
+                          icon: Icons.verified_user_outlined,
+                          tone: AppNoticeTone.info,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            Icon(
+                              Icons.access_time_rounded,
+                              color: c.info,
+                              size: 17,
+                            ),
+                            const SizedBox(width: AppSpacing.xxs),
+                            Flexible(
+                              child: Text(
+                                'يستغرق هذا عادةً ٢-٣ أيام عمل',
+                                style: context.textStyles.labelLarge?.copyWith(
+                                  color: c.info,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        const AppBadge(
+                          label: 'الحالة: قيد المراجعة',
+                          tone: AppBadgeTone.info,
+                          icon: Icons.hourglass_empty_rounded,
+                        ),
+                        const SizedBox(height: AppSpacing.xl),
+                        _buildProgressTracker(context),
+                        const SizedBox(height: AppSpacing.xl),
+                        AppSecondaryButton(
+                          label: 'تواصل مع الدعم',
+                          icon: Icons.support_agent_rounded,
+                          onPressed: _showContactSupportDialog,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text('العودة إلى لوحة التحكم'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ],
       ),
-      actions: [
-        IconButton(
-          tooltip: 'الإشعارات',
-          icon: Icon(
-            Icons.notifications_outlined,
-            size: 22.sp,
-          ),
-          onPressed: () {
-            context.push('/training-center/notifications');
-          },
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(),
-        ),
-        SizedBox(width: 4.w),
-        CircleAvatar(
-          radius: 16.r,
-          backgroundColor: Colors.grey.shade300,
-          child: Icon(
-            Icons.person,
-            size: 18.sp,
-            color: Colors.grey.shade700,
-          ),
-        ),
-        SizedBox(width: 4.w),
-      ],
-      centerTitle: false,
-      elevation: 0,
-      backgroundColor: Colors.white.withValues(alpha: 0.92),
     );
   }
 
-  Widget _buildBody() {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: RadialGradient(
-          center: const Alignment(0.1, 0.1),
-          radius: 0.8,
-          colors: [
-            Colors.cyan.shade50.withValues(alpha: 0.3),
-            Colors.transparent,
-          ],
-        ),
-      ),
-      child: Center(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(20.r),
-          physics: const BouncingScrollPhysics(),
-          child: Container(
-            constraints: BoxConstraints(maxWidth: 600.w),
-            padding: EdgeInsets.all(24.r),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.7),
-              borderRadius: BorderRadius.circular(24.r),
-              border: Border.all(color: Colors.grey.shade200),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.grey.shade100,
-                  blurRadius: 24.r,
-                  offset: Offset(0, 4.h),
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildStatusIcon(),
-                SizedBox(height: 24.h),
-                _buildTitle(),
-                SizedBox(height: 12.h),
-                _buildDescription(),
-                SizedBox(height: 24.h),
-                _buildStatusBadge(),
-                SizedBox(height: 32.h),
-                _buildProgressTracker(),
-                SizedBox(height: 32.h),
-                _buildActions(),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStatusIcon() {
+  Widget _buildStatusIcon(BuildContext context) {
+    final AppColors c = context.appColors;
     return Stack(
       alignment: Alignment.center,
-      children: [
+      children: <Widget>[
         Container(
-          width: 96.w,
-          height: 96.h,
+          width: 96,
+          height: 96,
           decoration: BoxDecoration(
-            color: Colors.grey.shade50,
+            color: c.infoSoft,
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.grey.shade200),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.shade100,
-                blurRadius: 12.r,
-                offset: Offset(0, 4.h),
-              ),
-            ],
+            border: Border.all(color: c.info.withValues(alpha: 0.25)),
           ),
           child: Icon(
             Icons.pending_actions_rounded,
-            color: Colors.blue.shade700,
-            size: 40.sp,
+            color: c.info,
+            size: 40,
           ),
         ),
-        Positioned(
+        PositionedDirectional(
           top: 0,
-          right: 0,
+          end: 0,
           child: Container(
-            width: 24.w,
-            height: 24.h,
-            decoration: const BoxDecoration(
-              color: Colors.white,
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              color: c.surface,
               shape: BoxShape.circle,
             ),
-            child: ScaleTransition(
-              scale: _pulseAnimation,
-              child: Container(
-                width: 12.w,
-                height: 12.h,
-                decoration: BoxDecoration(
-                  color: Colors.cyan.shade400,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.cyan.shade400.withValues(alpha: 0.4),
-                      blurRadius: 8.r,
-                    ),
-                  ],
+            child: Center(
+              child: ScaleTransition(
+                scale: _pulseAnimation,
+                child: Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: c.warning,
+                    shape: BoxShape.circle,
+                  ),
                 ),
               ),
             ),
@@ -220,439 +210,177 @@ class _VerificationScreenState extends State<VerificationScreen>
     );
   }
 
-  Widget _buildTitle() {
-    return Column(
-      children: [
-        Text(
-          'في انتظار التحقق',
-          style: TextStyle(
-            fontSize: 24.sp,
-            fontWeight: FontWeight.bold,
-            color: Colors.grey.shade800,
-          ),
-        ),
-        SizedBox(height: 8.h),
-        Text(
-          'طلبك قيد المراجعة حالياً',
-          style: TextStyle(
-            fontSize: 14.sp,
-            color: Colors.grey.shade600,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDescription() {
-    return Container(
-      padding: EdgeInsets.all(16.r),
-      decoration: BoxDecoration(
-        color: Colors.blue.shade50,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: Colors.blue.shade200),
-      ),
-      child: Column(
-        children: [
-          Text(
-            'نقوم بالتحقق من بيانات المركز لضمان أعلى معايير الجودة.',
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: Colors.grey.shade700,
-              height: 1.6,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: 8.h),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.access_time_rounded,
-                color: Colors.blue.shade700,
-                size: 16.sp,
-              ),
-              SizedBox(width: 6.w),
-              Text(
-                'يستغرق هذا عادةً ٢-٣ أيام عمل',
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.blue.shade700,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatusBadge() {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(24.r),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.shade100,
-            blurRadius: 4.r,
-            offset: Offset(0, 2.h),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.hourglass_empty_rounded,
-            color: Colors.blue.shade700,
-            size: 20.sp,
-          ),
-          SizedBox(width: 8.w),
-          Text(
-            'الحالة: قيد المراجعة',
-            style: TextStyle(
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w600,
-              color: Colors.blue.shade700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProgressTracker() {
-    final steps = [
-      {'label': 'بيانات الحساب', 'completed': true},
-      {'label': 'بيانات المركز', 'completed': true},
-      {'label': 'التحقق', 'completed': false, 'current': true},
-      {'label': 'اكتمال', 'completed': false},
+  Widget _buildProgressTracker(BuildContext context) {
+    final AppColors c = context.appColors;
+    final steps = <Map<String, dynamic>>[
+      <String, dynamic>{'label': 'بيانات الحساب', 'completed': true},
+      <String, dynamic>{'label': 'بيانات المركز', 'completed': true},
+      <String, dynamic>{
+        'label': 'التحقق',
+        'completed': false,
+        'current': true,
+      },
+      <String, dynamic>{'label': 'اكتمال', 'completed': false},
     ];
 
-    return Column(
-      children: [
-        Stack(
-          children: [
-            Container(
-              height: 2.h,
-              width: double.infinity,
-              color: Colors.grey.shade200,
-            ),
-            Container(
-              height: 2.h,
-              width: 75.w,
-              color: Colors.blue.shade700,
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: steps.asMap().entries.map((entry) {
-                final step = entry.value;
-                final isCompleted = step['completed'] as bool;
-                final isCurrent = step['current'] as bool? ?? false;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Column(
+          children: <Widget>[
+            Stack(
+              alignment: AlignmentDirectional.centerStart,
+              children: <Widget>[
+                Container(
+                  height: 2,
+                  width: double.infinity,
+                  color: c.divider,
+                ),
+                FractionallySizedBox(
+                  widthFactor: 0.66,
+                  child: Container(height: 2, color: c.primary),
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: steps.map((step) {
+                    final isCompleted = step['completed'] as bool;
+                    final isCurrent = step['current'] as bool? ?? false;
 
-                return Column(
-                  children: [
-                    Container(
-                      width: 40.w,
-                      height: 40.h,
-                      decoration: BoxDecoration(
-                        color: isCompleted
-                            ? Colors.blue.shade700
-                            : isCurrent
-                                ? Colors.white
-                                : Colors.grey.shade200,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: isCompleted
-                              ? Colors.blue.shade700
-                              : isCurrent
-                                  ? Colors.blue.shade700
-                                  : Colors.grey.shade300,
-                          width: isCurrent ? 2 : 1,
-                        ),
-                        boxShadow: isCurrent
-                            ? [
-                                BoxShadow(
-                                  color: Colors.blue.shade200,
-                                  blurRadius: 8.r,
-                                ),
-                              ]
-                            : null,
-                      ),
-                      child: isCompleted
-                          ? Icon(
-                              Icons.check_rounded,
-                              color: Colors.white,
-                              size: 18.sp,
-                            )
-                          : isCurrent
-                              ? ScaleTransition(
-                                  scale: _pulseAnimation,
-                                  child: Icon(
-                                    Icons.more_horiz_rounded,
-                                    color: Colors.blue.shade700,
-                                    size: 20.sp,
-                                  ),
+                    return Column(
+                      children: <Widget>[
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: isCompleted
+                                ? c.primary
+                                : isCurrent
+                                    ? c.surface
+                                    : c.surfaceAlt,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: isCompleted
+                                  ? c.primary
+                                  : isCurrent
+                                      ? c.primary
+                                      : c.divider,
+                              width: isCurrent ? 2 : 1,
+                            ),
+                          ),
+                          child: isCompleted
+                              ? Icon(
+                                  Icons.check_rounded,
+                                  color: c.onPrimary,
+                                  size: 18,
                                 )
-                              : Icon(
-                                  Icons.flag_rounded,
-                                  color: Colors.grey.shade400,
-                                  size: 18.sp,
-                                ),
-                    ),
-                    SizedBox(height: 6.h),
-                    Text(
-                      step['label'] as String,
-                      style: TextStyle(
-                        fontSize: 10.sp,
-                        fontWeight:
-                            isCurrent ? FontWeight.bold : FontWeight.w400,
-                        color: isCurrent
-                            ? Colors.blue.shade700
-                            : isCompleted
-                                ? Colors.grey.shade700
-                                : Colors.grey.shade400,
-                      ),
-                    ),
-                  ],
-                );
-              }).toList(),
+                              : isCurrent
+                                  ? ScaleTransition(
+                                      scale: _pulseAnimation,
+                                      child: Icon(
+                                        Icons.more_horiz_rounded,
+                                        color: c.primary,
+                                        size: 20,
+                                      ),
+                                    )
+                                  : Icon(
+                                      Icons.flag_rounded,
+                                      color: c.textHint,
+                                      size: 18,
+                                    ),
+                        ),
+                        const SizedBox(height: AppSpacing.xxs),
+                        SizedBox(
+                          width: 74,
+                          child: Text(
+                            step['label'] as String,
+                            textAlign: TextAlign.center,
+                            style: context.textStyles.labelSmall?.copyWith(
+                              fontWeight:
+                                  isCurrent ? FontWeight.w700 : FontWeight.w400,
+                              color: isCurrent
+                                  ? c.primary
+                                  : isCompleted
+                                      ? c.textSecondary
+                                      : c.textHint,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }).toList(),
+                ),
+              ],
             ),
           ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildActions() {
-    return Column(
-      children: [
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            onPressed: () {
-              _showContactSupportDialog();
-            },
-            icon: Icon(
-              Icons.support_agent_rounded,
-              size: 18.sp,
-              color: Colors.blue.shade700,
-            ),
-            label: Text(
-              'تواصل مع الدعم',
-              style: TextStyle(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w600,
-                color: Colors.blue.shade700,
-              ),
-            ),
-            style: OutlinedButton.styleFrom(
-              padding: EdgeInsets.symmetric(vertical: 14.h),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-              side: BorderSide(color: Colors.blue.shade700),
-            ),
-          ),
-        ),
-        SizedBox(height: 12.h),
-        SizedBox(
-          width: double.infinity,
-          child: TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-            },
-            child: Text(
-              'العودة إلى لوحة التحكم',
-              style: TextStyle(
-                fontSize: 14.sp,
-                color: Colors.grey.shade600,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  void _showContactSupportDialog() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return Container(
-          padding: EdgeInsets.all(20.r),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40.w,
-                  height: 4.h,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(2.r),
-                  ),
-                ),
-              ),
-              SizedBox(height: 16.h),
-              Text(
-                'تواصل مع الدعم',
-                style: TextStyle(
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey.shade800,
-                ),
-              ),
-              SizedBox(height: 4.h),
-              Text(
-                'فريق الدعم متاح لمساعدتك في أي استفسار',
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  color: Colors.grey.shade600,
-                ),
-              ),
-              SizedBox(height: 16.h),
-              _buildContactOption(
-                icon: Icons.chat_rounded,
-                title: 'الدردشة المباشرة',
-                subtitle: 'تواصل فوري مع فريق الدعم',
-                color: Colors.blue.shade700,
-                onTap: () {
-                  Navigator.pop(context);
-                  AppSnack.info(
-                    context,
-                    'الدردشة المباشرة غير متاحة في هذه النسخة',
-                  );
-                },
-              ),
-              SizedBox(height: 8.h),
-              _buildContactOption(
-                icon: Icons.email_rounded,
-                title: 'البريد الإلكتروني',
-                subtitle: 'support@nextstep.ai',
-                color: Colors.green.shade700,
-                onTap: () {
-                  Navigator.pop(context);
-                  AppSnack.info(
-                    context,
-                    'البريد الإلكتروني غير متاح في هذه النسخة',
-                  );
-                },
-              ),
-              SizedBox(height: 8.h),
-              _buildContactOption(
-                icon: Icons.phone_rounded,
-                title: 'اتصال هاتفي',
-                subtitle: '+966 50 123 4567',
-                color: Colors.orange.shade700,
-                onTap: () {
-                  Navigator.pop(context);
-                  AppSnack.info(
-                    context,
-                    'الاتصال الهاتفي غير متاح في هذه النسخة',
-                  );
-                },
-              ),
-              SizedBox(height: 16.h),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: OutlinedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(vertical: 12.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10.r),
-                    ),
-                  ),
-                  child: Text(
-                    'إلغاء',
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      color: Colors.grey.shade600,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
         );
       },
     );
   }
 
-  Widget _buildContactOption({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.all(12.r),
-        decoration: BoxDecoration(
-          color: Colors.grey.shade50,
-          borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: Colors.grey.shade200),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40.w,
-              height: 40.h,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10.r),
-              ),
-              child: Icon(
-                icon,
-                color: color,
-                size: 22.sp,
-              ),
+  void _showContactSupportDialog() {
+    final AppColors c = context.appColors;
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                const AppSheetHeader(
+                  title: 'تواصل مع الدعم',
+                  subtitle: 'فريق الدعم متاح لمساعدتك في أي استفسار',
+                  icon: Icons.support_agent_rounded,
+                ),
+                AppSheetOption(
+                  icon: Icons.chat_rounded,
+                  title: 'الدردشة المباشرة',
+                  subtitle: 'تواصل فوري مع فريق الدعم',
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    AppSnack.info(
+                      context,
+                      'الدردشة المباشرة غير متاحة في هذه النسخة',
+                    );
+                  },
+                ),
+                AppSheetOption(
+                  icon: Icons.email_rounded,
+                  title: 'البريد الإلكتروني',
+                  subtitle: 'support@nextstep.ai',
+                  color: c.success,
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    AppSnack.info(
+                      context,
+                      'البريد الإلكتروني غير متاح في هذه النسخة',
+                    );
+                  },
+                ),
+                AppSheetOption(
+                  icon: Icons.phone_rounded,
+                  title: 'اتصال هاتفي',
+                  subtitle: '+966 50 123 4567',
+                  color: c.warning,
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    AppSnack.info(
+                      context,
+                      'الاتصال الهاتفي غير متاح في هذه النسخة',
+                    );
+                  },
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppSecondaryButton(
+                  label: 'إلغاء',
+                  onPressed: () => Navigator.pop(sheetContext),
+                ),
+              ],
             ),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.grey.shade800,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: Colors.grey.shade600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              Directionality.of(context) == TextDirection.rtl
-                  ? Icons.chevron_left_rounded
-                  : Icons.chevron_right_rounded,
-              color: Colors.grey.shade400,
-              size: 14.sp,
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

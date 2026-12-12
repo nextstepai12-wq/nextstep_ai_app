@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../theming/app_theme.dart';
 import 'app_badge.dart';
 
-
 class AppPrimaryButton extends StatelessWidget {
   const AppPrimaryButton({
     super.key,
@@ -80,7 +79,6 @@ class AppPrimaryButton extends StatelessWidget {
   }
 }
 
-
 class AppSecondaryButton extends StatelessWidget {
   const AppSecondaryButton({
     super.key,
@@ -135,7 +133,6 @@ class AppSecondaryButton extends StatelessWidget {
     );
   }
 }
-
 
 class AppIconAction extends StatelessWidget {
   const AppIconAction({

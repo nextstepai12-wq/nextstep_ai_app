@@ -211,10 +211,11 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final AppColors c = context.appColors;
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: c.background,
       body: GradientBackground(
         child: Stack(
           children: [
@@ -225,7 +226,7 @@ class _SplashScreenState extends State<SplashScreen>
                   size: Size(size.width, size.height),
                   painter: _ParticlesPainter(
                     progress: _ambient.value,
-                    color: AppTheme.primary,
+                    color: c.primary,
                   ),
                 ),
               ),
@@ -233,257 +234,275 @@ class _SplashScreenState extends State<SplashScreen>
             SafeArea(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Column(
-                  children: [
-                    const Spacer(flex: 3),
-                    AnimatedBuilder(
-                      animation: Listenable.merge([_entrance, _ambient]),
-                      builder: (context, child) {
-                        return Opacity(
-                          opacity: _logoOpacity.value,
-                          child: Transform.translate(
-                            offset: Offset(0, _logoFloat.value),
-                            child: Transform.rotate(
-                              angle: _logoRotation.value,
-                              child: Transform.scale(
-                                scale: _logoScale.value,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppLayout.maxFormWidth,
+                    ),
+                    child: Column(
+                      children: [
+                        const Spacer(flex: 3),
+                        AnimatedBuilder(
+                          animation: Listenable.merge([_entrance, _ambient]),
+                          builder: (context, child) {
+                            return Opacity(
+                              opacity: _logoOpacity.value,
+                              child: Transform.translate(
+                                offset: Offset(0, _logoFloat.value),
+                                child: Transform.rotate(
+                                  angle: _logoRotation.value,
+                                  child: Transform.scale(
+                                    scale: _logoScale.value,
+                                    child: child,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                          child: AnimatedBuilder(
+                            animation: _glowPulse,
+                            builder: (context, child) {
+                              return Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: c.primary.withValues(
+                                        alpha: 0.35 * _glowPulse.value,
+                                      ),
+                                      blurRadius: 60 * _glowPulse.value,
+                                      spreadRadius: 6 * _glowPulse.value,
+                                    ),
+                                    BoxShadow(
+                                      color: c.accent.withValues(
+                                        alpha: 0.25 * _glowPulse.value,
+                                      ),
+                                      blurRadius: 90 * _glowPulse.value,
+                                      spreadRadius: 2,
+                                    ),
+                                  ],
+                                ),
                                 child: child,
+                              );
+                            },
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(36),
+                              child: Image.asset(
+                                'assets/images/logo.png',
+                                width: 168,
+                                height: 168,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => Container(
+                                  width: 168,
+                                  height: 168,
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: AlignmentDirectional.topStart,
+                                      end: AlignmentDirectional.bottomEnd,
+                                      colors: [c.gradientStart, c.gradientEnd],
+                                    ),
+                                    borderRadius: BorderRadius.circular(36),
+                                  ),
+                                  child: Icon(
+                                    Icons.auto_awesome_rounded,
+                                    size: 72,
+                                    color: c.onPrimary,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        );
-                      },
-                      child: AnimatedBuilder(
-                        animation: _glowPulse,
-                        builder: (context, child) {
-                          return Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppTheme.primary.withValues(
-                                      alpha: 0.35 * _glowPulse.value),
-                                  blurRadius: 60 * _glowPulse.value,
-                                  spreadRadius: 6 * _glowPulse.value,
+                        ),
+                        const SizedBox(height: 36),
+                        AnimatedBuilder(
+                          animation: _entrance,
+                          builder: (context, child) {
+                            return Opacity(
+                              opacity: _titleOpacity.value,
+                              child: Transform.translate(
+                                offset: Offset(
+                                  0,
+                                  _titleSlide.value.dy *
+                                      MediaQuery.of(context).size.height *
+                                      0.06,
                                 ),
-                                BoxShadow(
-                                  color: AppTheme.tertiaryFixedDim.withValues(
-                                      alpha: 0.25 * _glowPulse.value),
-                                  blurRadius: 90 * _glowPulse.value,
-                                  spreadRadius: 2,
+                                child: child,
+                              ),
+                            );
+                          },
+                          child: RichText(
+                            textAlign: TextAlign.center,
+                            text: TextSpan(
+                              style: context.textStyles.displayLarge?.copyWith(
+                                fontSize: 44,
+                                fontWeight: FontWeight.w800,
+                                height: 1.15,
+                                letterSpacing: -0.5,
+                              ),
+                              children: <InlineSpan>[
+                                TextSpan(
+                                  text: 'NextStep ',
+                                  style: TextStyle(color: c.primaryText),
+                                ),
+                                TextSpan(
+                                  text: 'AI',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    foreground: Paint()
+                                      ..shader = LinearGradient(
+                                        begin: AlignmentDirectional.topStart,
+                                        end: AlignmentDirectional.bottomEnd,
+                                        colors: [c.primaryText, c.accent],
+                                      ).createShader(
+                                        const Rect.fromLTWH(0, 0, 180, 60),
+                                      ),
+                                  ),
                                 ),
                               ],
                             ),
-                            child: child,
-                          );
-                        },
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(36),
-                          child: Image.asset(
-                            'assets/images/logo.png',
-                            width: 168,
-                            height: 168,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => Container(
-                              width: 168,
-                              height: 168,
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    AppTheme.tertiaryFixedDim,
-                                    AppTheme.primaryContainer,
-                                  ],
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        FadeTransition(
+                          opacity: _subtitleOpacity,
+                          child: SlideTransition(
+                            position: _subtitleSlide,
+                            child: ShaderMask(
+                              shaderCallback: (bounds) => LinearGradient(
+                                begin: AlignmentDirectional.topStart,
+                                end: AlignmentDirectional.bottomEnd,
+                                colors: [c.primaryText, c.accent],
+                              ).createShader(bounds),
+                              child: Text(
+                                'مرحباً بك في رحلتك نحو مستقبل أفضل',
+                                style: context.textStyles.titleLarge?.copyWith(
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.3,
+                                  color: c.onPrimary,
                                 ),
-                                borderRadius: BorderRadius.circular(36),
-                              ),
-                              child: const Icon(
-                                Icons.auto_awesome_rounded,
-                                size: 72,
-                                color: Colors.white,
+                                textAlign: TextAlign.center,
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 36),
-                    AnimatedBuilder(
-                      animation: _entrance,
-                      builder: (context, child) {
-                        return Opacity(
-                          opacity: _titleOpacity.value,
-                          child: Transform.translate(
-                            offset: Offset(
-                              0,
-                              _titleSlide.value.dy *
-                                  MediaQuery.of(context).size.height *
-                                  0.06,
-                            ),
-                            child: child,
-                          ),
-                        );
-                      },
-                      child: RichText(
-                        textAlign: TextAlign.center,
-                        text: TextSpan(
-                          style: const TextStyle(
-                            fontSize: 44,
-                            fontWeight: FontWeight.w800,
-                            height: 1.15,
-                            letterSpacing: -0.5,
-                          ),
-                          children: [
-                            const TextSpan(
-                              text: 'NextStep ',
-                              style: TextStyle(color: AppTheme.primary),
-                            ),
-                            TextSpan(
-                              text: 'AI',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                foreground: Paint()
-                                  ..shader = const LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      AppTheme.tertiaryFixedDim,
-                                      AppTheme.primaryContainer,
-                                    ],
-                                  ).createShader(
-                                    const Rect.fromLTWH(0, 0, 180, 60),
-                                  ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    FadeTransition(
-                      opacity: _subtitleOpacity,
-                      child: SlideTransition(
-                        position: _subtitleSlide,
-                        child: ShaderMask(
-                          shaderCallback: (bounds) => const LinearGradient(
-                            colors: [
-                              AppTheme.primary,
-                              AppTheme.primaryContainer,
-                            ],
-                          ).createShader(bounds),
-                          child: const Text(
-                            'مرحباً بك في رحلتك نحو مستقبل أفضل',
-                            style: TextStyle(
-                              fontSize: 19,
-                              fontWeight: FontWeight.w700,
-                              height: 1.3,
-                              color: Colors.white,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    FadeTransition(
-                      opacity: _descOpacity,
-                      child: SlideTransition(
-                        position: _descSlide,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text(
-                            'نساعد كل طالب على اختيار طريقه الصح... بالبيانات، لا بالصدفة',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(
-                                  color: AppTheme.onSurfaceVariant,
+                        const SizedBox(height: 10),
+                        FadeTransition(
+                          opacity: _descOpacity,
+                          child: SlideTransition(
+                            position: _descSlide,
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
+                              child: Text(
+                                'نساعد كل طالب على اختيار طريقه الصح... بالبيانات، لا بالصدفة',
+                                style: context.textStyles.bodyMedium?.copyWith(
+                                  color: c.textSecondary,
                                   height: 1.8,
                                   fontSize: 15,
                                 ),
-                            textAlign: TextAlign.center,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                    const Spacer(flex: 4),
-                    FadeTransition(
-                      opacity: _progressOpacity,
-                      child: const _DotsLoader(),
-                    ),
-                    const SizedBox(height: 20),
-                    FadeTransition(
-                      opacity: _buttonOpacity,
-                      child: SlideTransition(
-                        position: _buttonSlide,
-                        child: ScaleTransition(
-                          scale: _buttonScale,
-                          child: Padding(
-                            padding: const EdgeInsets.only(bottom: 28),
-                            child: GestureDetector(
-                              onTapDown: (_) => setState(() => _pressed = true),
-                              onTapCancel: () =>
-                                  setState(() => _pressed = false),
-                              onTapUp: (_) {
-                                setState(() => _pressed = false);
-                                _goToLogin();
-                              },
-                              child: AnimatedScale(
-                                scale: _pressed ? 0.97 : 1.0,
-                                duration: const Duration(milliseconds: 120),
-                                curve: Curves.easeOut,
-                                child: Container(
-                                  width: double.infinity,
-                                  height: 58,
-                                  decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
-                                      begin: Alignment.centerLeft,
-                                      end: Alignment.centerRight,
-                                      colors: [
-                                        AppTheme.primaryContainer,
-                                        AppTheme.tertiaryFixedDim,
-                                      ],
-                                    ),
-                                    borderRadius: BorderRadius.circular(18),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: AppTheme.primary
-                                            .withValues(alpha: 0.4),
-                                        blurRadius: 24,
-                                        offset: const Offset(0, 10),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: const [
-                                      Text(
-                                        'ابدأ الآن',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700,
-                                          color: Colors.white,
-                                          height: 1.14,
+                        const Spacer(flex: 4),
+                        FadeTransition(
+                          opacity: _progressOpacity,
+                          child: const _DotsLoader(),
+                        ),
+                        const SizedBox(height: 20),
+                        FadeTransition(
+                          opacity: _buttonOpacity,
+                          child: SlideTransition(
+                            position: _buttonSlide,
+                            child: ScaleTransition(
+                              scale: _buttonScale,
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  bottom: 28,
+                                ),
+                                child: Semantics(
+                                  button: true,
+                                  label: 'ابدأ الآن',
+                                  child: GestureDetector(
+                                    onTapDown: (_) =>
+                                        setState(() => _pressed = true),
+                                    onTapCancel: () =>
+                                        setState(() => _pressed = false),
+                                    onTapUp: (_) {
+                                      setState(() => _pressed = false);
+                                      _goToLogin();
+                                    },
+                                    child: AnimatedScale(
+                                      scale: _pressed ? 0.97 : 1.0,
+                                      duration:
+                                          const Duration(milliseconds: 120),
+                                      curve: Curves.easeOut,
+                                      child: Container(
+                                        width: double.infinity,
+                                        height: 58,
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            begin: AlignmentDirectional
+                                                .centerStart,
+                                            end: AlignmentDirectional.centerEnd,
+                                            colors: [
+                                              c.gradientStart,
+                                              c.gradientEnd
+                                            ],
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            AppRadius.lg,
+                                          ),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: c.primary.withValues(
+                                                alpha: 0.4,
+                                              ),
+                                              blurRadius: 24,
+                                              offset: const Offset(0, 10),
+                                            ),
+                                          ],
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: <Widget>[
+                                            Text(
+                                              'ابدأ الآن',
+                                              style: context
+                                                  .textStyles.titleMedium
+                                                  ?.copyWith(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w700,
+                                                color: c.onPrimary,
+                                                height: 1.14,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Icon(
+                                              Directionality.of(context) ==
+                                                      TextDirection.rtl
+                                                  ? Icons.arrow_back_rounded
+                                                  : Icons.arrow_forward_rounded,
+                                              color: c.onPrimary,
+                                              size: 20,
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                      SizedBox(width: 8),
-                                      Icon(
-                                        Icons.arrow_back_rounded,
-                                        color: Colors.white,
-                                        size: 20,
-                                      ),
-                                    ],
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -522,6 +541,7 @@ class _DotsLoaderState extends State<_DotsLoader>
 
   @override
   Widget build(BuildContext context) {
+    final AppColors c = context.appColors;
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
@@ -540,7 +560,7 @@ class _DotsLoaderState extends State<_DotsLoader>
                   height: 9,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppTheme.primary.withValues(alpha: opacity),
+                    color: c.primary.withValues(alpha: opacity),
                   ),
                 ),
               ),

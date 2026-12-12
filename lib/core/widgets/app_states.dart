@@ -4,7 +4,6 @@ import 'package:shimmer/shimmer.dart';
 import '../theming/app_theme.dart';
 import 'app_buttons.dart';
 
-
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
     super.key,
@@ -78,7 +77,6 @@ class AppEmptyState extends StatelessWidget {
     );
   }
 }
-
 
 class AppErrorState extends StatelessWidget {
   const AppErrorState({
@@ -157,7 +155,6 @@ class AppErrorState extends StatelessWidget {
   }
 }
 
-
 class AppLoadingState extends StatelessWidget {
   const AppLoadingState({super.key, this.message});
 
@@ -191,7 +188,6 @@ class AppLoadingState extends StatelessWidget {
   }
 }
 
-
 class AppSkeleton extends StatelessWidget {
   const AppSkeleton({
     super.key,
@@ -221,7 +217,6 @@ class AppSkeleton extends StatelessWidget {
     );
   }
 }
-
 
 class AppListSkeleton extends StatelessWidget {
   const AppListSkeleton({super.key, this.itemCount = 5, this.itemHeight = 92});

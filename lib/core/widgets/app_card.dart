@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theming/app_theme.dart';
 
-
-
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -71,7 +69,6 @@ class AppCard extends StatelessWidget {
     );
   }
 }
-
 
 class AppNoticeCard extends StatelessWidget {
   const AppNoticeCard({

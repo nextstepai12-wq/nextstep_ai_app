@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
 import 'package:nextstep_ai_app/core/widgets/app_card.dart';
+import 'package:nextstep_ai_app/core/widgets/app_form.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
 
@@ -19,8 +20,7 @@ class TrainingApplicationScreen extends StatefulWidget {
       _TrainingApplicationScreenState();
 }
 
-class _TrainingApplicationScreenState
-    extends State<TrainingApplicationScreen> {
+class _TrainingApplicationScreenState extends State<TrainingApplicationScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -79,63 +79,60 @@ class _TrainingApplicationScreenState
                       tone: AppNoticeTone.warning,
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    TextFormField(
-                      controller: _nameController,
-                      textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'الاسم الكامل',
-                        prefixIcon: Icon(Icons.person),
-                      ),
-                      validator: (value) {
-                        if (value?.isEmpty ?? true) {
-                          return 'الرجاء إدخال الاسم';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    TextFormField(
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'البريد الإلكتروني',
-                        prefixIcon: Icon(Icons.email),
-                      ),
-                      validator: (value) {
-                        if (value?.isEmpty ?? true) {
-                          return 'الرجاء إدخال البريد الإلكتروني';
-                        }
-                        if (!value!.contains('@')) {
-                          return 'الرجاء إدخال بريد إلكتروني صحيح';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    TextFormField(
-                      controller: _phoneController,
-                      keyboardType: TextInputType.phone,
-                      textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'رقم الهاتف',
-                        prefixIcon: Icon(Icons.phone),
-                      ),
-                      validator: (value) {
-                        if (value?.isEmpty ?? true) {
-                          return 'الرجاء إدخال رقم الهاتف';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    TextFormField(
-                      controller: _notesController,
-                      decoration: const InputDecoration(
-                        labelText: 'ملاحظات إضافية (اختياري)',
-                        prefixIcon: Icon(Icons.note),
-                      ),
-                      maxLines: 3,
+                    AppFormSection(
+                      title: 'بيانات المتقدم',
+                      icon: Icons.person_outline_rounded,
+                      children: <Widget>[
+                        AppTextField(
+                          controller: _nameController,
+                          label: 'الاسم الكامل',
+                          icon: Icons.person_outline_rounded,
+                          textInputAction: TextInputAction.next,
+                          validator: (value) {
+                            if (value?.isEmpty ?? true) {
+                              return 'الرجاء إدخال الاسم';
+                            }
+                            return null;
+                          },
+                        ),
+                        AppTextField(
+                          controller: _emailController,
+                          label: 'البريد الإلكتروني',
+                          icon: Icons.mail_outline_rounded,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          ltr: true,
+                          validator: (value) {
+                            if (value?.isEmpty ?? true) {
+                              return 'الرجاء إدخال البريد الإلكتروني';
+                            }
+                            if (!value!.contains('@')) {
+                              return 'الرجاء إدخال بريد إلكتروني صحيح';
+                            }
+                            return null;
+                          },
+                        ),
+                        AppTextField(
+                          controller: _phoneController,
+                          label: 'رقم الهاتف',
+                          icon: Icons.phone_outlined,
+                          keyboardType: TextInputType.phone,
+                          textInputAction: TextInputAction.next,
+                          ltr: true,
+                          validator: (value) {
+                            if (value?.isEmpty ?? true) {
+                              return 'الرجاء إدخال رقم الهاتف';
+                            }
+                            return null;
+                          },
+                        ),
+                        AppTextField(
+                          controller: _notesController,
+                          label: 'ملاحظات إضافية (اختياري)',
+                          icon: Icons.notes_rounded,
+                          maxLines: 3,
+                        ),
+                      ],
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     AppPrimaryButton(

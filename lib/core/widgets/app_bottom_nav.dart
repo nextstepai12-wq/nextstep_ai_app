@@ -14,7 +14,6 @@ class AppNavItem {
   final String? semanticLabel;
 }
 
-
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
@@ -54,71 +53,75 @@ class AppBottomNav extends StatelessWidget {
               child: SizedBox(
                 height: 68,
                 child: Row(
-                children: List<Widget>.generate(items.length, (int index) {
-                  final bool selected = index == currentIndex;
-                  final AppNavItem item = items[index];
-                  return Expanded(
-                    child: Semantics(
-                      button: true,
-                      selected: selected,
-                      label: item.semanticLabel ?? item.label,
-                      child: InkWell(
-                        onTap: () => onChanged(index),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          curve: Curves.easeOut,
-                          margin: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 4,
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: selected ? c.primarySoft : null,
-                            borderRadius: BorderRadius.circular(AppRadius.pill),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              Icon(
-                                item.icon,
-                                size: 22,
-                                color: selected ? c.primary : c.textSecondary,
-                              ),
-                              const SizedBox(height: 2),
-                              Flexible(
-                                child: Text(
-                                  item.label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: AppTheme.fontFamily,
-                                    fontSize: 10.5,
-                                    height: 1.1,
-                                    fontWeight: selected
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                    color:
-                                        selected ? c.primary : c.textSecondary,
+                  children: List<Widget>.generate(items.length, (int index) {
+                    final bool selected = index == currentIndex;
+                    final AppNavItem item = items[index];
+                    return Expanded(
+                      child: Semantics(
+                        button: true,
+                        selected: selected,
+                        label: item.semanticLabel ?? item.label,
+                        child: InkWell(
+                          onTap: () => onChanged(index),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            curve: Curves.easeOut,
+                            margin: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 4,
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: selected ? c.primarySoft : null,
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.pill),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: <Widget>[
+                                Icon(
+                                  item.icon,
+                                  size: 22,
+                                  color: selected
+                                      ? c.primaryText
+                                      : c.textSecondary,
+                                ),
+                                const SizedBox(height: 2),
+                                Flexible(
+                                  child: Text(
+                                    item.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontFamily: AppTheme.fontFamily,
+                                      fontSize: 11.5,
+                                      height: 1.1,
+                                      fontWeight: selected
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: selected
+                                          ? c.primaryText
+                                          : c.textSecondary,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  );
-                }),
+                    );
+                  }),
+                ),
               ),
             ),
           ),
         ),
-      ),
       ),
     );
   }

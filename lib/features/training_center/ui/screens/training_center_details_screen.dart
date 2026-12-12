@@ -1,7 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/app_badge.dart';
+import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
+import 'package:nextstep_ai_app/core/widgets/app_card.dart';
+import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
+import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
+import 'package:nextstep_ai_app/core/widgets/app_section_header.dart';
+import 'package:nextstep_ai_app/core/widgets/app_states.dart';
 
 import '../../logic/training_center_bloc/training_center_bloc.dart';
 
@@ -12,318 +20,264 @@ class TrainingCenterDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppColors c = context.appColors;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('تفاصيل المركز'),
-        centerTitle: true,
-        backgroundColor: Colors.blue.shade700,
-        foregroundColor: Colors.white,
-      ),
-      body: BlocBuilder<TrainingCenterBloc, TrainingCenterState>(
-        builder: (context, state) {
-          if (state is TrainingCenterLoading) {
-            return const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text('جاري تحميل البيانات...'),
-                ],
-              ),
-            );
-          }
+      backgroundColor: c.background,
+      body: Column(
+        children: <Widget>[
+          const AppPageHeader(title: 'تفاصيل المركز'),
+          Expanded(
+            child: BlocBuilder<TrainingCenterBloc, TrainingCenterState>(
+              builder: (context, state) {
+                if (state is TrainingCenterLoading) {
+                  return const AppLoadingState(
+                    message: 'جاري تحميل البيانات...',
+                  );
+                }
 
-          if (state is TrainingCenterDetailsLoaded) {
-            final center = state.center;
-            return _buildCenterDetails(context, center);
-          }
+                if (state is TrainingCenterDetailsLoaded) {
+                  return _buildCenterDetails(context, state.center);
+                }
 
-          if (state is TrainingCenterLoaded) {
-            final center = state.centers.firstWhere(
-              (c) => c.id == centerId,
-              orElse: () => state.centers.first,
-            );
-            return _buildCenterDetails(context, center);
-          }
+                if (state is TrainingCenterLoaded) {
+                  final center = state.centers.firstWhere(
+                    (c) => c.id == centerId,
+                    orElse: () => state.centers.first,
+                  );
+                  return _buildCenterDetails(context, center);
+                }
 
-          if (state is TrainingCenterError) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.error_outline,
-                    size: 60.sp,
-                    color: Colors.red.shade400,
-                  ),
-                  SizedBox(height: 16.h),
-                  Text(
-                    'حدث خطأ: ${state.message}',
-                    style: TextStyle(fontSize: 16.sp),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: 16.h),
-                  ElevatedButton(
-                    onPressed: () {
-                      context
-                          .read<TrainingCenterBloc>()
-                          .add(LoadTrainingCenterDetails(centerId));
-                    },
-                    child: const Text('إعادة المحاولة'),
-                  ),
-                ],
-              ),
-            );
-          }
+                if (state is TrainingCenterError) {
+                  return AppErrorState(
+                    message: state.message,
+                    onRetry: () => context
+                        .read<TrainingCenterBloc>()
+                        .add(LoadTrainingCenterDetails(centerId)),
+                  );
+                }
 
-          return const Center(child: Text('لا توجد بيانات'));
-        },
+                return const AppEmptyState(
+                  title: 'لا توجد بيانات',
+                  message: 'لم يتم العثور على تفاصيل لهذا المركز.',
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildCenterDetails(BuildContext context, dynamic center) {
+    final AppColors c = context.appColors;
     return SingleChildScrollView(
-      padding: EdgeInsets.all(16.r),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: CircleAvatar(
-              radius: 50.r,
-              backgroundImage:
-                  center.logoUrl != null ? NetworkImage(center.logoUrl!) : null,
-              child: center.logoUrl == null
-                  ? Icon(
-                      Icons.business,
-                      size: 50.sp,
-                      color: Colors.grey.shade400,
-                    )
-                  : null,
-            ),
-          ),
-          SizedBox(height: 16.h),
-          Center(
-            child: Text(
-              center.name,
-              style: TextStyle(
-                fontSize: 22.sp,
-                fontWeight: FontWeight.bold,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          SizedBox(height: 8.h),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (center.rating != null) ...[
-                Icon(
-                  Icons.star,
-                  color: Colors.amber.shade600,
-                  size: 18.sp,
-                ),
-                SizedBox(width: 4.w),
-                Text(
-                  center.rating.toStringAsFixed(1),
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w500,
+      physics: const BouncingScrollPhysics(),
+      child: AppPageBody(
+        maxWidth: AppLayout.maxReadingWidth,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            AppCard(
+              child: Column(
+                children: <Widget>[
+                  CircleAvatar(
+                    radius: 50,
+                    backgroundColor: c.primarySoft,
+                    backgroundImage: center.logoUrl != null
+                        ? NetworkImage(center.logoUrl!)
+                        : null,
+                    child: center.logoUrl == null
+                        ? Icon(
+                            Icons.business,
+                            size: 50,
+                            color: c.textHint,
+                          )
+                        : null,
                   ),
-                ),
-                SizedBox(width: 16.w),
-              ],
-              if (center.studentCount != null) ...[
-                Icon(
-                  Icons.people,
-                  color: Colors.blue.shade600,
-                  size: 18.sp,
-                ),
-                SizedBox(width: 4.w),
-                Text(
-                  '${center.studentCount} طالب',
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ],
-          ),
-          if (center.isVerified) ...[
-            SizedBox(height: 8.h),
-            Center(
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
-                decoration: BoxDecoration(
-                  color: Colors.green.shade100,
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.verified,
-                      color: Colors.green.shade700,
-                      size: 16.sp,
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    center.name,
+                    textAlign: TextAlign.center,
+                    style: context.textStyles.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
                     ),
-                    SizedBox(width: 4.w),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpacing.md,
+                    runSpacing: AppSpacing.xs,
+                    children: <Widget>[
+                      if (center.rating != null)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Icon(
+                              Icons.star_rounded,
+                              color: c.warning,
+                              size: 18,
+                            ),
+                            const SizedBox(width: AppSpacing.xxs),
+                            Text(
+                              center.rating.toStringAsFixed(1),
+                              style: context.textStyles.labelLarge,
+                            ),
+                          ],
+                        ),
+                      if (center.studentCount != null)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Icon(
+                              Icons.people_rounded,
+                              color: c.primary,
+                              size: 18,
+                            ),
+                            const SizedBox(width: AppSpacing.xxs),
+                            Text(
+                              '${center.studentCount} طالب',
+                              style: context.textStyles.labelLarge,
+                            ),
+                          ],
+                        ),
+                      if (center.isVerified)
+                        const AppBadge(
+                          label: 'مركز معتمد',
+                          tone: AppBadgeTone.success,
+                          icon: Icons.verified_rounded,
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            if (center.description != null) ...<Widget>[
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    const AppSectionHeader(
+                      title: 'الوصف',
+                      icon: Icons.description_outlined,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'مركز معتمد',
-                      style: TextStyle(
-                        color: Colors.green.shade700,
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      center.description!,
+                      style: context.textStyles.bodyMedium,
                     ),
                   ],
                 ),
               ),
-            ),
-          ],
-          SizedBox(height: 16.h),
-          if (center.description != null) ...[
-            Text(
-              'الوصف',
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: 8.h),
-            Text(
-              center.description!,
-              style: TextStyle(fontSize: 14.sp, height: 1.5),
-            ),
-            SizedBox(height: 16.h),
-          ],
-          if (center.address != null) ...[
-            Text(
-              'العنوان',
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: 8.h),
-            Row(
-              children: [
-                Icon(
-                  Icons.location_on,
-                  color: Colors.grey.shade600,
-                  size: 20.sp,
+            ],
+            if (center.address != null) ...<Widget>[
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    const AppSectionHeader(
+                      title: 'العنوان',
+                      icon: Icons.location_on_outlined,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    _infoRow(
+                      context,
+                      icon: Icons.location_on_rounded,
+                      text: center.address!,
+                    ),
+                  ],
                 ),
-                SizedBox(width: 8.w),
-                Expanded(
-                  child: Text(
-                    center.address!,
-                    style: TextStyle(fontSize: 14.sp),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 16.h),
-          ],
-          if (center.phone != null || center.email != null) ...[
-            Text(
-              'معلومات الاتصال',
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: 8.h),
-            if (center.phone != null)
-              Row(
-                children: [
-                  Icon(
-                    Icons.phone,
-                    color: Colors.grey.shade600,
-                    size: 20.sp,
-                  ),
-                  SizedBox(width: 8.w),
-                  Text(
-                    center.phone!,
-                    style: TextStyle(fontSize: 14.sp),
-                  ),
-                ],
-              ),
-            if (center.email != null) ...[
-              SizedBox(height: 8.h),
-              Row(
-                children: [
-                  Icon(
-                    Icons.email,
-                    color: Colors.grey.shade600,
-                    size: 20.sp,
-                  ),
-                  SizedBox(width: 8.w),
-                  Text(
-                    center.email!,
-                    style: TextStyle(fontSize: 14.sp),
-                  ),
-                ],
               ),
             ],
-            SizedBox(height: 16.h),
-          ],
-          if (center.specialties != null && center.specialties!.isNotEmpty) ...[
-            Text(
-              'التخصصات',
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: 8.h),
-            Wrap(
-              spacing: 8.w,
-              runSpacing: 8.h,
-              children: center.specialties!.map((specialty) {
-                return Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.shade50,
-                    borderRadius: BorderRadius.circular(20.r),
-                    border: Border.all(color: Colors.blue.shade200),
-                  ),
-                  child: Text(
-                    specialty,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: Colors.blue.shade700,
+            if (center.phone != null || center.email != null) ...<Widget>[
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    const AppSectionHeader(
+                      title: 'معلومات الاتصال',
+                      icon: Icons.contact_phone_outlined,
                     ),
-                  ),
-                );
-              }).toList(),
-            ),
-            SizedBox(height: 16.h),
-          ],
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
+                    if (center.phone != null) ...<Widget>[
+                      const SizedBox(height: AppSpacing.xs),
+                      _infoRow(
+                        context,
+                        icon: Icons.phone_rounded,
+                        text: center.phone!,
+                      ),
+                    ],
+                    if (center.email != null) ...<Widget>[
+                      const SizedBox(height: AppSpacing.xs),
+                      _infoRow(
+                        context,
+                        icon: Icons.email_rounded,
+                        text: center.email!,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+            if (center.specialties != null &&
+                center.specialties!.isNotEmpty) ...<Widget>[
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    const AppSectionHeader(
+                      title: 'التخصصات',
+                      icon: Icons.category_outlined,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: center.specialties!.map<Widget>((specialty) {
+                        return AppBadge(
+                          label: specialty,
+                          tone: AppBadgeTone.brand,
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.lg),
+            AppPrimaryButton(
+              label: 'عرض برامج المركز',
+              icon: Icons.menu_book_rounded,
               onPressed: () {
                 context.push(
                   '/training-center/programs',
-                  extra: {'centerId': center.id},
+                  extra: <String, dynamic>{'centerId': center.id},
                 );
               },
-              icon: const Icon(Icons.menu_book_rounded),
-              label: const Text('عرض برامج المركز'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue.shade700,
-                foregroundColor: Colors.white,
-                padding: EdgeInsets.symmetric(vertical: 14.h),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget _infoRow(
+    BuildContext context, {
+    required IconData icon,
+    required String text,
+  }) {
+    final AppColors c = context.appColors;
+    return Row(
+      children: <Widget>[
+        Icon(icon, color: c.textSecondary, size: 20),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
+          child: Text(text, style: context.textStyles.bodyMedium),
+        ),
+      ],
     );
   }
 }

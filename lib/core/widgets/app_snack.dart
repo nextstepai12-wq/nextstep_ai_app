@@ -4,7 +4,6 @@ import '../theming/app_theme.dart';
 
 enum AppSnackTone { success, error, info, warning }
 
-
 abstract final class AppSnack {
   static void show(
     BuildContext context,

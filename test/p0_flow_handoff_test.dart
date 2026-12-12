@@ -30,8 +30,8 @@ void main() {
               body: Center(
                 child: ElevatedButton(
                   onPressed: () async {
-                    result = await Navigator.of(context).push<
-                        Map<String, dynamic>>(
+                    result =
+                        await Navigator.of(context).push<Map<String, dynamic>>(
                       MaterialPageRoute<Map<String, dynamic>>(
                         builder: (_) => const AddEditProgramScreen(
                           isEditing: true,

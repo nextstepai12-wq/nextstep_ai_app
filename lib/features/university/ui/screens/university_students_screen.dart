@@ -4,10 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/features/university/ui/widgets/university_bottom_nav.dart';
 
-
-
-
-
 enum StudentStatus {
   interested('مهتم'),
   applying('قيد التقديم'),
@@ -35,7 +31,6 @@ class Student {
   final String time;
   final String location;
 
-  
   String get initials {
     final List<String> parts =
         name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
@@ -114,10 +109,6 @@ const List<String> _majorFilters = <String>[
   'إدارة الأعمال',
   'الذكاء الاصطناعي',
 ];
-
-
-
-
 
 class UniversityStudentsScreen extends StatefulWidget {
   const UniversityStudentsScreen({super.key});
@@ -344,10 +335,6 @@ class _UniversityStudentsScreenState extends State<UniversityStudentsScreen> {
   }
 }
 
-
-
-
-
 class _StudentsHeader extends StatelessWidget {
   const _StudentsHeader({
     required this.studentCount,
@@ -445,10 +432,6 @@ class _HeaderIconButton extends StatelessWidget {
   }
 }
 
-
-
-
-
 class _SearchBar extends StatelessWidget {
   const _SearchBar({
     required this.controller,
@@ -525,10 +508,6 @@ class _SearchBar extends StatelessWidget {
     );
   }
 }
-
-
-
-
 
 class _FilterChips extends StatelessWidget {
   const _FilterChips({
@@ -639,10 +618,6 @@ class _FilterChip extends StatelessWidget {
     );
   }
 }
-
-
-
-
 
 class _StudentCard extends StatelessWidget {
   const _StudentCard({
@@ -900,10 +875,6 @@ class _ActionButton extends StatelessWidget {
   }
 }
 
-
-
-
-
 class _StudentOptionsSheet extends StatelessWidget {
   const _StudentOptionsSheet({
     required this.student,
@@ -1081,10 +1052,6 @@ class _SheetOptionTile extends StatelessWidget {
     );
   }
 }
-
-
-
-
 
 class _FilterSelection {
   const _FilterSelection({required this.status, required this.major});
@@ -1265,10 +1232,6 @@ class _FilterSheetState extends State<_FilterSheet> {
   }
 }
 
-
-
-
-
 class _EmptyState extends StatelessWidget {
   const _EmptyState({required this.onReset});
 
@@ -1339,10 +1302,6 @@ class _EmptyState extends StatelessWidget {
   }
 }
 
-
-
-
-
 class _FloatingCountPill extends StatelessWidget {
   const _FloatingCountPill({required this.count, required this.visible});
 
@@ -1386,10 +1345,6 @@ class _FloatingCountPill extends StatelessWidget {
   }
 }
 
-
-
-
-
 BoxDecoration _surfaceDecoration(AppColors c, {required double radius}) {
   return BoxDecoration(
     color: c.surface,
@@ -1406,7 +1361,6 @@ BoxDecoration _surfaceDecoration(AppColors c, {required double radius}) {
           ],
   );
 }
-
 
 String _arabicNumber(int value) {
   const String western = '0123456789';

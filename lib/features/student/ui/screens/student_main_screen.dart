@@ -87,8 +87,6 @@ class _StudentMainScreenState extends State<StudentMainScreen> {
     );
   }
 
-  
-
   Widget _buildDrawer() {
     return AppDrawer(
       children: <Widget>[
@@ -161,8 +159,6 @@ class _StudentMainScreenState extends State<StudentMainScreen> {
       ],
     );
   }
-
-  
 
   Widget _buildFloatingNav() {
     const List<AppNavItem> items = <AppNavItem>[

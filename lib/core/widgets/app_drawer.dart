@@ -4,7 +4,6 @@ import '../theming/app_theme.dart';
 import 'app_avatar.dart';
 import 'app_badge.dart';
 
-
 class AppDrawerHeader extends StatelessWidget {
   const AppDrawerHeader({
     super.key,
@@ -128,7 +127,6 @@ class AppDrawerHeader extends StatelessWidget {
   }
 }
 
-
 class AppDrawerItem extends StatelessWidget {
   const AppDrawerItem({
     super.key,
@@ -157,7 +155,7 @@ class AppDrawerItem extends StatelessWidget {
     final Color tone = destructive
         ? c.danger
         : selected
-            ? c.primary
+            ? c.primaryText
             : c.textSecondary;
     final Color background = destructive
         ? c.dangerSoft
@@ -200,7 +198,7 @@ class AppDrawerItem extends StatelessWidget {
                             color: destructive
                                 ? c.danger
                                 : selected
-                                    ? c.primary
+                                    ? c.primaryText
                                     : c.textPrimary,
                             fontWeight:
                                 selected ? FontWeight.w800 : FontWeight.w600,
@@ -233,7 +231,6 @@ class AppDrawerItem extends StatelessWidget {
     );
   }
 }
-
 
 class AppDrawerSectionLabel extends StatelessWidget {
   const AppDrawerSectionLabel({super.key, required this.label});
@@ -273,7 +270,6 @@ class AppDrawerSectionLabel extends StatelessWidget {
     );
   }
 }
-
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({

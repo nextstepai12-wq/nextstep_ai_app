@@ -8,10 +8,6 @@ import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/features/university/ui/widgets/university_bottom_nav.dart';
 
-
-
-
-
 enum MetricTone { primary, success, purple, accent, danger }
 
 enum AnalyticsRange { week, month, sixMonths, year }
@@ -248,10 +244,6 @@ Color _toneSoft(AppColors c, MetricTone tone) {
       return c.dangerSoft;
   }
 }
-
-
-
-
 
 class UniversityAnalyticsScreen extends StatefulWidget {
   const UniversityAnalyticsScreen({super.key});
@@ -641,10 +633,6 @@ class _UniversityAnalyticsScreenState extends State<UniversityAnalyticsScreen> {
   }
 }
 
-
-
-
-
 class _IconCircleButton extends StatelessWidget {
   const _IconCircleButton({required this.icon, required this.onTap});
 
@@ -684,10 +672,6 @@ class _IconCircleButton extends StatelessWidget {
     );
   }
 }
-
-
-
-
 
 class _RangeSelector extends StatelessWidget {
   const _RangeSelector({required this.selected, required this.onChanged});
@@ -776,10 +760,6 @@ class _RangeSegment extends StatelessWidget {
     );
   }
 }
-
-
-
-
 
 class _KpiCard extends StatelessWidget {
   const _KpiCard({required this.metric});
@@ -890,10 +870,6 @@ class _TrendPill extends StatelessWidget {
     );
   }
 }
-
-
-
-
 
 class _InterestChartCard extends StatelessWidget {
   const _InterestChartCard({required this.data});
@@ -1153,10 +1129,6 @@ class _LegendDot extends StatelessWidget {
   }
 }
 
-
-
-
-
 class _ProgressBar extends StatelessWidget {
   const _ProgressBar({
     required this.value,
@@ -1208,10 +1180,6 @@ class _ProgressBar extends StatelessWidget {
     );
   }
 }
-
-
-
-
 
 class _RankRow extends StatelessWidget {
   const _RankRow({required this.program});
@@ -1300,10 +1268,6 @@ class _RankRow extends StatelessWidget {
   }
 }
 
-
-
-
-
 class _FunnelStep extends StatelessWidget {
   const _FunnelStep({required this.stage});
 
@@ -1385,10 +1349,6 @@ class _FunnelStep extends StatelessWidget {
     );
   }
 }
-
-
-
-
 
 class _InsightCard extends StatelessWidget {
   const _InsightCard({required this.onContact});
@@ -1566,10 +1526,6 @@ class _WhitePillButton extends StatelessWidget {
     );
   }
 }
-
-
-
-
 
 class _ExportSheet extends StatelessWidget {
   const _ExportSheet();

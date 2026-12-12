@@ -163,8 +163,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Center(child: CircularProgressIndicator(color: c.primary));
   }
 
-  
-
   Widget _buildHero(AppColors c, String initials, String roleLabel) {
     return Container(
       width: double.infinity,
@@ -221,7 +219,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          
           Stack(
             children: [
               Container(
@@ -323,8 +320,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  
-
   Widget _buildStats(AppColors c) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
@@ -382,8 +377,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
-
-  
 
   Widget _buildPersonalInfo(AppColors c) {
     return Padding(
@@ -570,8 +563,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
-
-  
 
   Widget _buildAcademicInfo(AppColors c) {
     return Padding(
@@ -765,8 +756,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  
-
   Widget _buildCampusCard(AppColors c) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
@@ -864,8 +853,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
-
-  
 
   Widget _buildFloatingActionBar(AppColors c) {
     return Container(

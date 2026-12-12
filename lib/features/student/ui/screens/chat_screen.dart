@@ -299,10 +299,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     );
   }
 
-  
-  
-  
-
   Widget _buildAmbientBackground(AppColors c) {
     return IgnorePointer(
       child: CustomPaint(
@@ -325,10 +321,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     );
   }
 
-  
-  
-  
-
   Widget _buildHeader(AppColors c) {
     return SafeArea(
       bottom: false,
@@ -345,7 +337,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
         ),
         child: Row(
           children: [
-            
             Container(
               width: 44,
               height: 44,
@@ -373,7 +364,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
               ),
             ),
             const SizedBox(width: 12),
-            
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -389,7 +379,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      
                       AnimatedBuilder(
                         animation: _onlineDotController,
                         builder: (_, __) {
@@ -431,7 +420,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                 ],
               ),
             ),
-            
             _buildHeaderAction(
               c: c,
               icon: Icons.delete_outline_rounded,
@@ -538,10 +526,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     );
   }
 
-  
-  
-  
-
   Widget _buildMessagesList(AppColors c) {
     return ListView.builder(
       controller: _scrollController,
@@ -571,10 +555,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     return a.year == b.year && a.month == b.month && a.day == b.day;
   }
 
-  
-  
-  
-
   Widget _buildDatePill(DateTime time, AppColors c) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -598,17 +578,12 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     );
   }
 
-  
-  
-  
-
   Widget _buildAIMessage(_ChatMessage message, AppColors c) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          
           Container(
             width: 34,
             height: 34,
@@ -636,12 +611,10 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
             ),
           ),
           const SizedBox(width: 10),
-          
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -682,7 +655,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                     ],
                   ),
                 ),
-                
                 if (message.majorMatch != null) ...[
                   const SizedBox(height: 10),
                   _buildMajorMatchCard(message.majorMatch!, c),
@@ -694,10 +666,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
       ),
     );
   }
-
-  
-  
-  
 
   Widget _buildUserMessage(_ChatMessage message, AppColors c) {
     return Padding(
@@ -758,7 +726,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
             ),
           ),
           const SizedBox(width: 10),
-          
           Container(
             width: 34,
             height: 34,
@@ -781,10 +748,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
       ),
     );
   }
-
-  
-  
-  
 
   Widget _buildMajorMatchCard(_MajorMatch match, AppColors c) {
     return Container(
@@ -810,7 +773,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -821,7 +783,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
             ),
             child: Row(
               children: [
-                
                 Container(
                   width: 48,
                   height: 48,
@@ -872,7 +833,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
               ],
             ),
           ),
-          
           Padding(
             padding: const EdgeInsets.all(14),
             child: Text(
@@ -884,7 +844,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
               ),
             ),
           ),
-          
           Padding(
             padding: const EdgeInsets.only(left: 14, right: 14, bottom: 14),
             child: GestureDetector(
@@ -926,10 +885,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
       ),
     );
   }
-
-  
-  
-  
 
   Widget _buildTypingIndicator(AppColors c) {
     return Padding(
@@ -1001,10 +956,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     );
   }
 
-  
-  
-  
-
   Widget _buildSuggestionChips(AppColors c) {
     return Container(
       height: 52,
@@ -1060,10 +1011,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     );
   }
 
-  
-  
-  
-
   Widget _buildInputBar(AppColors c) {
     return Container(
       padding: EdgeInsets.only(
@@ -1117,7 +1064,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
             ),
           ),
           const SizedBox(width: 10),
-          
           GestureDetector(
             onTap: () => _sendMessage(_messageController.text),
             child: AnimatedContainer(
@@ -1153,10 +1099,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     );
   }
 
-  
-  
-  
-
   Widget _buildScrollToBottomFAB(AppColors c) {
     return Positioned(
       bottom: 100,
@@ -1190,10 +1132,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     );
   }
 
-  
-  
-  
-
   String _formatTime(DateTime time) {
     final now = DateTime.now();
     final diff = now.difference(time);
@@ -1219,10 +1157,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     return '${time.day}/${time.month}/${time.year}';
   }
 }
-
-
-
-
 
 class _ChatMessage {
   final bool isUser;
@@ -1251,10 +1185,6 @@ class _MajorMatch {
     required this.explanation,
   });
 }
-
-
-
-
 
 class _AmbientGlowPainter extends CustomPainter {
   final Color color;

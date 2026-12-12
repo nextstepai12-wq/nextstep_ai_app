@@ -1,14 +1,17 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+
+import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/app_badge.dart';
+import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
+import 'package:nextstep_ai_app/core/widgets/app_card.dart';
+import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
+import 'package:nextstep_ai_app/core/widgets/app_section_header.dart';
 
 import '../../logic/training_center_bloc/training_center_bloc.dart';
 import '../../logic/training_programs_bloc/training_programs_bloc.dart';
-import '../theme/training_colors.dart';
 import '../widgets/training_center_drawer.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -48,157 +51,65 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final AppColors c = context.appColors;
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: TrainingColors.background,
-      appBar: _buildAppBar(),
+      backgroundColor: c.background,
       drawer: const TrainingCenterDrawer(),
-      body: SingleChildScrollView(
+      body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildStatusBanner(),
-            SizedBox(height: 12.h),
-            const Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: SampleDataBadge(),
-            ),
-            SizedBox(height: 8.h),
-            _buildKpiGrid(),
-            SizedBox(height: 12.h),
-            _buildRevenueChartCard(),
-            SizedBox(height: 12.h),
-            _buildEnrollmentChartCard(),
-            SizedBox(height: 12.h),
-            _buildTopCoursesCard(),
-            SizedBox(height: 12.h),
-            _buildUpcomingActivitiesCard(),
-            SizedBox(height: 12.h),
-            _buildRecentReviewsCard(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  
-
-  PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      leading: IconButton(
-        icon: Icon(Icons.menu_rounded, color: _primaryContainer, size: 24.sp),
-        onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-      ),
-      titleSpacing: 0,
-      title: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6.r),
-            child: Image.asset(
-              'assets/images/logo.png',
-              height: 30.h,
-              width: 30.h,
-              fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => Icon(
-                Icons.business_rounded,
-                color: _primaryContainer,
-                size: 22.sp,
+        slivers: <Widget>[
+          AppSliverPageHeader(
+            title: 'لوحة التحكم',
+            subtitle: 'نظرة عامة على أداء المركز',
+            showBack: false,
+            actions: <Widget>[
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: AppSpacing.md),
+                child: AppIconAction(
+                  icon: Icons.menu_rounded,
+                  tooltip: 'القائمة',
+                  onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                  background: c.onPrimary.withValues(alpha: 0.14),
+                  foreground: c.onPrimary,
+                ),
+              ),
+            ],
+          ),
+          SliverToBoxAdapter(
+            child: AppPageBody(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _buildStatusBanner(context),
+                  const SizedBox(height: AppSpacing.sm),
+                  const Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: SampleDataBadge(),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _buildKpiGrid(context),
+                  const SizedBox(height: AppSpacing.md),
+                  _buildRevenueChartCard(context),
+                  const SizedBox(height: AppSpacing.md),
+                  _buildEnrollmentChartCard(context),
+                  const SizedBox(height: AppSpacing.md),
+                  _buildTopCoursesCard(context),
+                  const SizedBox(height: AppSpacing.md),
+                  _buildUpcomingActivitiesCard(context),
+                  const SizedBox(height: AppSpacing.md),
+                  _buildRecentReviewsCard(context),
+                ],
               ),
             ),
-          ),
-          SizedBox(width: 8.w),
-          Flexible(
-            child: Text(
-              'لوحة التحكم',
-              style: TextStyle(
-                fontSize: 17.sp,
-                height: 1.6,
-                fontWeight: FontWeight.w600,
-                color: _primaryContainer,
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        _buildDateFilterChip(),
-        SizedBox(width: 8.w),
-        BlocBuilder<TrainingCenterBloc, TrainingCenterState>(
-          builder: (context, state) {
-            String? logoUrl;
-            if (state is TrainingCenterLoaded && state.centers.isNotEmpty) {
-              logoUrl = state.centers.first.logoUrl;
-            }
-            return Container(
-              width: 34.w,
-              height: 34.h,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: _surfaceContainer,
-                border: Border.all(color: _outlineVariant),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: logoUrl != null
-                  ? Image.network(logoUrl, fit: BoxFit.cover)
-                  : Icon(
-                      Icons.person_rounded,
-                      color: _primaryContainer,
-                      size: 18.sp,
-                    ),
-            );
-          },
-        ),
-        SizedBox(width: 16.w),
-      ],
-      centerTitle: false,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      backgroundColor: TrainingColors.surfaceAlt,
-    );
-  }
-
-  Widget _buildDateFilterChip() {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
-      decoration: BoxDecoration(
-        color: _surfaceContainer,
-        borderRadius: BorderRadius.circular(999.r),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.calendar_today_rounded,
-            size: 14.sp,
-            color: _primaryContainer,
-          ),
-          SizedBox(width: 4.w),
-          Text(
-            'آخر 30 يوم',
-            style: TextStyle(
-              fontSize: 11.sp,
-              height: 1.3,
-              fontWeight: FontWeight.w500,
-              color: _primaryContainer,
-            ),
-          ),
-          SizedBox(width: 2.w),
-          Icon(
-            Icons.keyboard_arrow_down_rounded,
-            size: 14.sp,
-            color: _primaryContainer,
           ),
         ],
       ),
     );
   }
 
-  
-
-  Widget _buildStatusBanner() {
+  Widget _buildStatusBanner(BuildContext context) {
+    final AppColors c = context.appColors;
     return BlocBuilder<TrainingCenterBloc, TrainingCenterState>(
       builder: (context, state) {
         String centerName = 'مركز التدريب';
@@ -206,139 +117,63 @@ class _DashboardScreenState extends State<DashboardScreen> {
           centerName = state.centers.first.name;
         }
 
-        return Container(
-          padding: EdgeInsets.all(14.r),
-          decoration: BoxDecoration(
-            color: _surfaceContainer,
-            borderRadius: BorderRadius.circular(14.r),
-          ),
+        return AppCard(
           child: Column(
-            children: [
+            children: <Widget>[
               Row(
-                children: [
+                children: <Widget>[
                   Container(
-                    width: 10.w,
-                    height: 10.w,
+                    width: 10,
+                    height: 10,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: _secondaryContainer,
-                      boxShadow: [
+                      color: c.success,
+                      boxShadow: <BoxShadow>[
                         BoxShadow(
-                          color: _secondaryContainer.withValues(alpha: 0.5),
-                          blurRadius: 6.r,
-                          spreadRadius: 1.r,
+                          color: c.success.withValues(alpha: 0.35),
+                          blurRadius: 6,
+                          spreadRadius: 1,
                         ),
                       ],
                     ),
                   ),
-                  SizedBox(width: 8.w),
+                  const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Text(
                       'نظرة عامة على أداء $centerName',
-                      style: TextStyle(
-                        fontSize: 15.sp,
-                        height: 1.5,
+                      style: context.textStyles.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: _primaryContainer,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  SizedBox(width: 8.w),
-                  Container(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                    decoration: BoxDecoration(
-                      color: _surfaceContainerLowest.withValues(alpha: 0.8),
-                      borderRadius: BorderRadius.circular(999.r),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 6.w,
-                          height: 6.w,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Color(0xFF10B981),
-                          ),
-                        ),
-                        SizedBox(width: 4.w),
-                        Text(
-                          'بيانات تجريبية',
-                          style: TextStyle(
-                            fontSize: 10.sp,
-                            height: 1.4,
-                            fontWeight: FontWeight.w700,
-                            color: _onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  const AppBadge(label: 'بيانات تجريبية', showDot: true),
                 ],
               ),
-              SizedBox(height: 12.h),
+              const SizedBox(height: AppSpacing.sm),
               Row(
-                children: [
-                  Container(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                    decoration: BoxDecoration(
-                      color: _surfaceContainerLowest,
-                      borderRadius: BorderRadius.circular(999.r),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.date_range_rounded,
-                          size: 13.sp,
-                          color: _primaryContainer,
-                        ),
-                        SizedBox(width: 5.w),
-                        Text(
-                          'آخر 30 يوم',
-                          style: TextStyle(
-                            fontSize: 11.sp,
-                            height: 1.3,
-                            fontWeight: FontWeight.w500,
-                            color: _primaryContainer,
-                          ),
-                        ),
-                        SizedBox(width: 3.w),
-                        Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          size: 13.sp,
-                          color: _primaryContainer,
-                        ),
-                      ],
-                    ),
-                  ),
+                children: <Widget>[
+                  _buildDateFilterChip(context),
                   const Spacer(),
-                  GestureDetector(
-                    onTap: _isRefreshing ? null : _refresh,
-                    child: Container(
-                      width: 32.w,
-                      height: 32.h,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: _surfaceContainerLowest,
-                      ),
-                      child: _isRefreshing
-                          ? Padding(
-                              padding: EdgeInsets.all(8.r),
-                              child: CircularProgressIndicator(
-                                strokeWidth: 1.6.w,
-                                color: _primaryContainer,
-                              ),
-                            )
-                          : Icon(
-                              Icons.refresh_rounded,
-                              size: 16.sp,
-                              color: _primaryContainer,
-                            ),
+                  IconButton(
+                    tooltip: 'تحديث البيانات',
+                    onPressed: _isRefreshing ? null : _refresh,
+                    style: IconButton.styleFrom(
+                      backgroundColor: c.surfaceAlt,
+                      foregroundColor: c.primary,
+                      minimumSize: const Size(44, 44),
                     ),
+                    icon: _isRefreshing
+                        ? SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: c.primary,
+                            ),
+                          )
+                        : const Icon(Icons.refresh_rounded, size: 20),
                   ),
                 ],
               ),
@@ -346,6 +181,35 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildDateFilterChip(BuildContext context) {
+    final AppColors c = context.appColors;
+    return Container(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: c.surfaceAlt,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(Icons.calendar_today_rounded, size: 15, color: c.primary),
+          const SizedBox(width: AppSpacing.xxs),
+          Text(
+            'آخر 30 يوم',
+            style: context.textStyles.labelMedium?.copyWith(
+              color: c.primary,
+            ),
+          ),
+          const SizedBox(width: 2),
+          Icon(Icons.keyboard_arrow_down_rounded, size: 15, color: c.primary),
+        ],
+      ),
     );
   }
 
@@ -357,51 +221,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (mounted) setState(() => _isRefreshing = false);
   }
 
-  
-
-  Widget _buildKpiGrid() {
+  Widget _buildKpiGrid(BuildContext context) {
     final stats = _mockStats;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            children: [
-              _buildKpiCard(
-                icon: Icons.group_rounded,
-                value: _formatNumber(stats['totalStudents'] as int),
-                label: 'إجمالي الطلاب',
-                badge: '+${stats['studentsTrend']}',
-                badgeColor: _emerald,
-              ),
-              SizedBox(height: 12.h),
-              _buildKpiCard(
-                icon: Icons.payments_rounded,
-                value: '${stats['revenue']}',
-                unit: 'ر.س',
-                label: 'الإيرادات المحصلة',
-                badge: '+${stats['revenueTrend']}',
-                badgeColor: _emerald,
-              ),
-            ],
-          ),
+    return AppAdaptiveGrid(
+      minItemWidth: 160,
+      maxColumns: 4,
+      children: <Widget>[
+        _buildKpiCard(
+          context,
+          icon: Icons.group_rounded,
+          value: _formatNumber(stats['totalStudents'] as int),
+          label: 'إجمالي الطلاب',
+          badge: '+${stats['studentsTrend']}',
+          badgeColor: context.appColors.success,
         ),
-        SizedBox(width: 12.w),
-        Expanded(
-          child: Column(
-            children: [
-              _buildKpiCard(
-                icon: Icons.menu_book_rounded,
-                value: '${stats['activeCourses']}',
-                label: 'الدورات النشطة',
-                badge: '+${stats['newCourses']}',
-                badgeColor: _emerald,
-              ),
-              SizedBox(height: 12.h),
-              _buildNewApplicationsCard(),
-            ],
-          ),
+        _buildKpiCard(
+          context,
+          icon: Icons.payments_rounded,
+          value: '${stats['revenue']}',
+          unit: 'ر.س',
+          label: 'الإيرادات المحصلة',
+          badge: '+${stats['revenueTrend']}',
+          badgeColor: context.appColors.success,
         ),
+        _buildKpiCard(
+          context,
+          icon: Icons.menu_book_rounded,
+          value: '${stats['activeCourses']}',
+          label: 'الدورات النشطة',
+          badge: '+${stats['newCourses']}',
+          badgeColor: context.appColors.success,
+        ),
+        _buildNewApplicationsCard(context),
       ],
     );
   }
@@ -417,7 +268,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return buffer.toString();
   }
 
-  Widget _buildKpiCard({
+  Widget _buildKpiCard(
+    BuildContext context, {
     required IconData icon,
     required String value,
     required String label,
@@ -425,47 +277,44 @@ class _DashboardScreenState extends State<DashboardScreen> {
     required String badge,
     required Color badgeColor,
   }) {
-    return Container(
-      padding: EdgeInsets.all(14.r),
-      decoration: BoxDecoration(
-        color: _surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(14.r),
-      ),
+    final AppColors c = context.appColors;
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        children: <Widget>[
           Row(
-            children: [
+            children: <Widget>[
               Container(
-                width: 36.w,
-                height: 36.h,
-                decoration: const BoxDecoration(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: _surfaceContainer,
+                  color: c.primarySoft,
                 ),
-                child: Icon(icon, size: 18.sp, color: _primaryContainer),
+                child: Icon(icon, size: 19, color: c.primary),
               ),
               const Spacer(),
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: AppSpacing.xs,
+                  vertical: 3,
+                ),
                 decoration: BoxDecoration(
                   color: badgeColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(999.r),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: [
+                  children: <Widget>[
                     Icon(
                       Icons.arrow_upward_rounded,
-                      size: 10.sp,
+                      size: 12,
                       color: badgeColor,
                     ),
                     Flexible(
                       child: Text(
                         badge,
-                        style: TextStyle(
-                          fontSize: 10.sp,
-                          height: 1.4,
+                        style: context.textStyles.labelSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: badgeColor,
                         ),
@@ -477,44 +326,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
-          SizedBox(height: 12.h),
+          const SizedBox(height: AppSpacing.sm),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
-            children: [
+            children: <Widget>[
               Flexible(
                 child: Text(
                   value,
-                  style: TextStyle(
-                    fontSize: 21.sp,
-                    height: 1.2,
+                  style: context.textStyles.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: _primaryContainer,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              if (unit != null) ...[
-                SizedBox(width: 4.w),
-                Text(
-                  unit,
-                  style: TextStyle(
-                    fontSize: 10.sp,
-                    height: 1.4,
-                    fontWeight: FontWeight.w500,
-                    color: _onSurfaceVariant,
-                  ),
-                ),
+              if (unit != null) ...<Widget>[
+                const SizedBox(width: AppSpacing.xxs),
+                Text(unit, style: context.textStyles.labelSmall),
               ],
             ],
           ),
-          SizedBox(height: 2.h),
+          const SizedBox(height: 2),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 11.sp,
-              height: 1.4,
-              color: _outline,
+            style: context.textStyles.bodySmall?.copyWith(
+              color: c.textSecondary,
             ),
           ),
         ],
@@ -522,89 +358,69 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildNewApplicationsCard() {
-    return Container(
-      padding: EdgeInsets.all(14.r),
-      decoration: BoxDecoration(
-        color: _surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(14.r),
-      ),
+  Widget _buildNewApplicationsCard(BuildContext context) {
+    final AppColors c = context.appColors;
+    return AppCard(
+      onTap: () => context.push('/training-center/students'),
+      semanticLabel: 'عرض طلبات التسجيل الجديدة',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        children: <Widget>[
           Row(
-            children: [
+            children: <Widget>[
               Container(
-                width: 36.w,
-                height: 36.h,
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: _secondaryContainer.withValues(alpha: 0.2),
+                  color: c.warningSoft,
                 ),
                 child: Icon(
                   Icons.assignment_rounded,
-                  size: 18.sp,
-                  color: _secondaryContainer,
+                  size: 19,
+                  color: c.warning,
                 ),
               ),
               const Spacer(),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
-                decoration: BoxDecoration(
-                  color: _error.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(999.r),
-                ),
-                child: Text(
-                  'مطلوبة الآن',
-                  style: TextStyle(
-                    fontSize: 10.sp,
-                    height: 1.4,
-                    fontWeight: FontWeight.w700,
-                    color: _error,
-                  ),
-                ),
-              ),
+              const AppBadge(label: 'مطلوبة الآن', tone: AppBadgeTone.danger),
             ],
           ),
-          SizedBox(height: 12.h),
+          const SizedBox(height: AppSpacing.sm),
           Row(
-            children: [
+            children: <Widget>[
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  children: <Widget>[
                     Text(
                       '${_mockStats['newApplications']}',
-                      style: TextStyle(
-                        fontSize: 21.sp,
-                        height: 1.2,
+                      style: context.textStyles.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w800,
-                        color: _primaryContainer,
                       ),
                     ),
-                    SizedBox(height: 2.h),
+                    const SizedBox(height: 2),
                     Text(
                       'طلبات جديدة',
-                      style: TextStyle(
-                        fontSize: 11.sp,
-                        height: 1.4,
-                        color: _outline,
+                      style: context.textStyles.bodySmall?.copyWith(
+                        color: c.textSecondary,
                       ),
                     ),
                   ],
                 ),
               ),
               Container(
-                width: 32.w,
-                height: 32.h,
-                decoration: const BoxDecoration(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: _surfaceContainer,
+                  color: c.surfaceAlt,
                 ),
                 child: Icon(
-                  Icons.arrow_back_rounded,
-                  size: 15.sp,
-                  color: _secondaryContainer,
+                  Directionality.of(context) == TextDirection.rtl
+                      ? Icons.arrow_back_rounded
+                      : Icons.arrow_forward_rounded,
+                  size: 17,
+                  color: c.primary,
                 ),
               ),
             ],
@@ -614,10 +430,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  
-
-  Widget _buildRevenueChartCard() {
-    const monthly = [
+  Widget _buildRevenueChartCard(BuildContext context) {
+    const monthly = <(String, String, double)>[
       ('يناير', '28k', 60.0),
       ('فبراير', '32k', 72.0),
       ('مارس', '35k', 82.0),
@@ -625,7 +439,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ('مايو', '39k', 92.0),
       ('يونيو', '45.8k', 114.0),
     ];
-    const yearly = [
+    const yearly = <(String, String, double)>[
       ('2021', '180k', 70.0),
       ('2022', '230k', 84.0),
       ('2023', '290k', 96.0),
@@ -634,87 +448,87 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ('2026', '45.8k', 122.0),
     ];
     final data = _isMonthly ? monthly : yearly;
+    final AppColors c = context.appColors;
 
-    return Container(
-      padding: EdgeInsets.all(14.r),
-      decoration: BoxDecoration(
-        color: _surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(14.r),
-      ),
+    return AppCard(
       child: Column(
-        children: [
+        children: <Widget>[
           Row(
-            children: [
-              Icon(Icons.bar_chart_rounded,
-                  size: 18.sp, color: _primaryContainer),
-              SizedBox(width: 5.w),
+            children: <Widget>[
+              Icon(Icons.bar_chart_rounded, size: 19, color: c.primary),
+              const SizedBox(width: AppSpacing.xxs),
               Expanded(
                 child: Text(
                   'الإيرادات الشهرية',
-                  style: TextStyle(
-                    fontSize: 15.sp,
-                    height: 1.5,
+                  style: context.textStyles.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: _primaryContainer,
                   ),
                 ),
               ),
               Container(
-                padding: EdgeInsets.all(2.r),
+                padding: const EdgeInsets.all(2),
                 decoration: BoxDecoration(
-                  color: _surfaceContainer,
-                  borderRadius: BorderRadius.circular(999.r),
+                  color: c.surfaceAlt,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _buildChartToggle('شهر', _isMonthly,
-                        () => setState(() => _isMonthly = true)),
-                    _buildChartToggle('سنة', !_isMonthly,
-                        () => setState(() => _isMonthly = false)),
+                  children: <Widget>[
+                    _buildChartToggle(
+                      context,
+                      'شهر',
+                      _isMonthly,
+                      () => setState(() => _isMonthly = true),
+                    ),
+                    _buildChartToggle(
+                      context,
+                      'سنة',
+                      !_isMonthly,
+                      () => setState(() => _isMonthly = false),
+                    ),
                   ],
                 ),
               ),
             ],
           ),
-          SizedBox(height: 20.h),
+          const SizedBox(height: AppSpacing.lg),
           SizedBox(
-            height: 150.h,
+            height: 150,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (final (index, item) in data.indexed) ...[
-                  if (index > 0) SizedBox(width: 4.w),
+              children: <Widget>[
+                for (final (index, item) in data.indexed) ...<Widget>[
+                  if (index > 0) const SizedBox(width: AppSpacing.xxs),
                   Expanded(
-                      child: _buildBarColumn(
-                          item.$1, item.$2, item.$3, index == data.length - 1)),
+                    child: _buildBarColumn(
+                      context,
+                      item.$2,
+                      item.$3,
+                      index == data.length - 1,
+                    ),
+                  ),
                 ],
               ],
             ),
           ),
-          SizedBox(height: 4.h),
-          Container(
-            height: 1,
-            color: _surfaceVariant,
-          ),
-          SizedBox(height: 4.h),
+          const SizedBox(height: AppSpacing.xxs),
+          Divider(color: c.divider),
+          const SizedBox(height: AppSpacing.xxs),
           Row(
-            children: [
-              for (final (index, item) in data.indexed) ...[
-                if (index > 0) SizedBox(width: 4.w),
+            children: <Widget>[
+              for (final (index, item) in data.indexed) ...<Widget>[
+                if (index > 0) const SizedBox(width: AppSpacing.xxs),
                 Expanded(
                   child: Text(
                     item.$1,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 10.sp,
-                      height: 1.4,
+                    style: context.textStyles.labelSmall?.copyWith(
                       fontWeight: index == data.length - 1
                           ? FontWeight.w700
                           : FontWeight.w400,
                       color: index == data.length - 1
-                          ? _secondaryContainer
-                          : _outline,
+                          ? c.primary
+                          : c.textSecondary,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -727,23 +541,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildChartToggle(String label, bool selected, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
-        decoration: BoxDecoration(
-          color: selected ? _secondaryContainer : Colors.transparent,
-          borderRadius: BorderRadius.circular(999.r),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 11.sp,
-            height: 1.5,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? Colors.white : _onSurfaceVariant,
+  Widget _buildChartToggle(
+    BuildContext context,
+    String label,
+    bool selected,
+    VoidCallback onTap,
+  ) {
+    final AppColors c = context.appColors;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          constraints: const BoxConstraints(minHeight: 36, minWidth: 44),
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.xxs,
+          ),
+          decoration: BoxDecoration(
+            color: selected ? c.primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: context.textStyles.labelMedium?.copyWith(
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: selected ? c.onPrimary : c.textSecondary,
+            ),
           ),
         ),
       ),
@@ -751,116 +580,114 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildBarColumn(
-      String label, String value, double height, bool isCurrent) {
+    BuildContext context,
+    String value,
+    double height,
+    bool isCurrent,
+  ) {
+    final AppColors c = context.appColors;
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
-      children: [
+      children: <Widget>[
         Text(
           value,
-          style: TextStyle(
-            fontSize: 10.sp,
-            height: 1.4,
+          style: context.textStyles.labelSmall?.copyWith(
             fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
-            color: isCurrent ? _secondaryContainer : _outline,
+            color: isCurrent ? c.primary : c.textSecondary,
           ),
         ),
-        SizedBox(height: 4.h),
+        const SizedBox(height: AppSpacing.xxs),
         AnimatedContainer(
           duration: const Duration(milliseconds: 400),
           curve: Curves.easeOutCubic,
-          width: 22.w,
-          height: height.h,
+          width: 22,
+          height: height,
           decoration: BoxDecoration(
-            color: isCurrent
-                ? _secondaryContainer
-                : _primaryContainer.withValues(alpha: 0.85),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(8.r)),
+            color: isCurrent ? c.primary : c.primary.withValues(alpha: 0.55),
+            borderRadius: const BorderRadiusDirectional.vertical(
+              top: Radius.circular(AppRadius.xs),
+            ),
           ),
         ),
       ],
     );
   }
 
-  
-
-  Widget _buildEnrollmentChartCard() {
-    return Container(
-      padding: EdgeInsets.all(14.r),
-      decoration: BoxDecoration(
-        color: _surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(14.r),
-      ),
+  Widget _buildEnrollmentChartCard(BuildContext context) {
+    final AppColors c = context.appColors;
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        children: <Widget>[
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+            children: <Widget>[
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  children: <Widget>[
                     Text(
                       'حركة التسجيلات',
-                      style: TextStyle(
-                        fontSize: 15.sp,
-                        height: 1.5,
+                      style: context.textStyles.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: _primaryContainer,
                       ),
                     ),
                     Text(
                       'الكورسات الأكاديمية مقابل التدريب الميداني',
-                      style: TextStyle(
-                        fontSize: 11.sp,
-                        height: 1.4,
-                        color: _outline,
-                      ),
+                      style: context.textStyles.bodySmall,
                     ),
                   ],
                 ),
               ),
-              Icon(Icons.show_chart_rounded, size: 18.sp, color: _outline),
+              Icon(Icons.show_chart_rounded, size: 19, color: c.textHint),
             ],
           ),
-          SizedBox(height: 10.h),
-          Row(
-            children: [
-              _buildLegendDot(_primaryContainer, 'الدورات الأكاديمية'),
-              SizedBox(width: 14.w),
-              _buildLegendDot(_secondaryContainer, 'التدريب الميداني'),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.xxs,
+            children: <Widget>[
+              _buildLegendDot(context, c.primary, 'الدورات الأكاديمية'),
+              _buildLegendDot(context, c.warning, 'التدريب الميداني'),
             ],
           ),
-          SizedBox(height: 12.h),
+          const SizedBox(height: AppSpacing.sm),
           SizedBox(
-            height: 120.h,
+            height: 120,
             width: double.infinity,
-            child: const CustomPaint(
+            child: CustomPaint(
               size: Size.infinite,
               painter: _SplineChartPainter(
-                academicPoints: [
+                academicColor: c.primary,
+                fieldColor: c.warning,
+                gridColor: c.divider,
+                surfaceColor: c.surface,
+                academicPoints: const <Offset>[
                   Offset(0, 95),
                   Offset(110, 60),
                   Offset(220, 38),
-                  Offset(320, 18)
+                  Offset(320, 18),
                 ],
-                fieldPoints: [
+                fieldPoints: const <Offset>[
                   Offset(0, 105),
                   Offset(120, 80),
                   Offset(230, 55),
-                  Offset(320, 40)
+                  Offset(320, 40),
                 ],
               ),
             ),
           ),
-          SizedBox(height: 6.h),
-          const Row(
+          const SizedBox(height: AppSpacing.xxs),
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('الأسبوع 1', style: _chartLabelStyle),
-              Text('الأسبوع 2', style: _chartLabelStyle),
-              Text('الأسبوع 3', style: _chartLabelStyle),
-              Text('الأسبوع 4', style: _chartLabelStyle),
+            children: <Widget>[
+              for (final String label in <String>[
+                'الأسبوع 1',
+                'الأسبوع 2',
+                'الأسبوع 3',
+                'الأسبوع 4',
+              ])
+                Text(label, style: context.textStyles.labelSmall),
             ],
           ),
         ],
@@ -868,160 +695,107 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildLegendDot(Color color, String label) {
+  Widget _buildLegendDot(BuildContext context, Color color, String label) {
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: [
+      children: <Widget>[
         Container(
-          width: 9.w,
-          height: 9.w,
+          width: 9,
+          height: 9,
           decoration: BoxDecoration(shape: BoxShape.circle, color: color),
         ),
-        SizedBox(width: 5.w),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 10.sp,
-            height: 1.4,
-            color: _onSurfaceVariant,
-          ),
-        ),
+        const SizedBox(width: AppSpacing.xxs),
+        Text(label, style: context.textStyles.labelSmall),
       ],
     );
   }
 
-  
-
-  Widget _buildTopCoursesCard() {
-    const courses = [
+  Widget _buildTopCoursesCard(BuildContext context) {
+    const courses = <(String, double, String, bool)>[
       ('دورة إدارة المشاريع الاحترافية ®PMP', 0.95, '480 طالب مسجل', true),
       ('دورة أمن المعلومات والسيبراني', 0.78, '350 طالب مسجل', false),
       ('تدريب ميداني: صيانة أنظمة HVAC', 0.65, '210 طالب مسجل', false),
     ];
+    final AppColors c = context.appColors;
 
-    return Container(
-      padding: EdgeInsets.all(14.r),
-      decoration: BoxDecoration(
-        color: _surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(14.r),
-      ),
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'أفضل الدورات أداءً',
-                  style: TextStyle(
-                    fontSize: 15.sp,
-                    height: 1.5,
-                    fontWeight: FontWeight.w700,
-                    color: _primaryContainer,
-                  ),
-                ),
-              ),
-              TextButton(
-                onPressed: () => context.push('/training-center/programs'),
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'عرض الكل',
-                      style: TextStyle(
-                        fontSize: 11.sp,
-                        height: 1.7,
-                        fontWeight: FontWeight.w700,
-                        color: _secondary,
-                      ),
-                    ),
-                    Icon(Icons.arrow_back_rounded,
-                        size: 13.sp, color: _secondary),
-                  ],
-                ),
-              ),
-            ],
+        children: <Widget>[
+          AppSectionHeader(
+            title: 'أفضل الدورات أداءً',
+            icon: Icons.workspace_premium_rounded,
+            actionLabel: 'عرض الكل',
+            onAction: () => context.push('/training-center/programs'),
           ),
-          SizedBox(height: 10.h),
+          const SizedBox(height: AppSpacing.sm),
           ...courses.map((course) {
             final (title, progress, students, isTop) = course;
             return Container(
-              margin: EdgeInsets.only(bottom: 10.h),
-              padding: EdgeInsets.all(8.r),
+              margin: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.all(AppSpacing.xs),
               decoration: BoxDecoration(
-                color: _surfaceContainerLow,
-                borderRadius: BorderRadius.circular(10.r),
+                color: c.surfaceAlt,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Row(
-                children: [
+                children: <Widget>[
                   Container(
-                    width: 46.w,
-                    height: 46.h,
+                    width: 46,
+                    height: 46,
                     decoration: BoxDecoration(
-                      color: _surfaceContainer,
-                      borderRadius: BorderRadius.circular(12.r),
+                      color: c.primarySoft,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                     child: Icon(
                       Icons.school_rounded,
-                      size: 22.sp,
-                      color: _primaryContainer.withValues(alpha: 0.6),
+                      size: 22,
+                      color: c.primary,
                     ),
                   ),
-                  SizedBox(width: 10.w),
+                  const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                      children: <Widget>[
                         Row(
-                          children: [
+                          children: <Widget>[
                             Expanded(
                               child: Text(
                                 title,
-                                style: TextStyle(
-                                  fontSize: 11.sp,
-                                  height: 1.4,
+                                style: context.textStyles.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w600,
-                                  color: _primaryContainer,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            SizedBox(width: 6.w),
+                            const SizedBox(width: AppSpacing.xxs),
                             Text(
                               '${(progress * 100).round()}%',
-                              style: TextStyle(
-                                fontSize: 10.sp,
-                                height: 1.4,
+                              style: context.textStyles.labelSmall?.copyWith(
                                 fontWeight: FontWeight.w700,
-                                color: isTop ? _secondary : _primaryContainer,
+                                color: isTop ? c.warning : c.primary,
                               ),
                             ),
                           ],
                         ),
-                        SizedBox(height: 4.h),
+                        const SizedBox(height: AppSpacing.xxs),
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(999.r),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
                           child: LinearProgressIndicator(
                             value: progress,
-                            minHeight: 5.h,
-                            backgroundColor: _surfaceVariant,
+                            minHeight: 5,
+                            backgroundColor: c.divider,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              isTop ? _secondaryContainer : _primaryContainer,
+                              isTop ? c.warning : c.primary,
                             ),
                           ),
                         ),
-                        SizedBox(height: 4.h),
+                        const SizedBox(height: AppSpacing.xxs),
                         Text(
                           students,
-                          style: TextStyle(
-                            fontSize: 10.sp,
-                            height: 1.4,
-                            color: _outline,
+                          style: context.textStyles.bodySmall?.copyWith(
+                            color: c.textHint,
                           ),
                         ),
                       ],
@@ -1036,173 +810,123 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  
-
-  Widget _buildUpcomingActivitiesCard() {
-    return Container(
-      padding: EdgeInsets.all(14.r),
-      decoration: BoxDecoration(
-        color: _surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(14.r),
-      ),
+  Widget _buildUpcomingActivitiesCard(BuildContext context) {
+    final AppColors c = context.appColors;
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        children: <Widget>[
           Row(
-            children: [
+            children: <Widget>[
               Expanded(
                 child: Text(
                   'الأنشطة القادمة',
-                  style: TextStyle(
-                    fontSize: 15.sp,
-                    height: 1.5,
+                  style: context.textStyles.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: _primaryContainer,
                   ),
                 ),
               ),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
-                decoration: BoxDecoration(
-                  color: _error.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(999.r),
-                ),
-                child: Text(
-                  '3',
-                  style: TextStyle(
-                    fontSize: 10.sp,
-                    height: 1.5,
-                    fontWeight: FontWeight.w700,
-                    color: _error,
-                  ),
-                ),
-              ),
-              SizedBox(width: 6.w),
-              Icon(Icons.event_note_rounded, size: 18.sp, color: _outline),
+              const AppBadge(label: '3', tone: AppBadgeTone.danger),
+              const SizedBox(width: AppSpacing.xxs),
+              Icon(Icons.event_note_rounded, size: 19, color: c.textHint),
             ],
           ),
-          SizedBox(height: 8.h),
+          const SizedBox(height: AppSpacing.xs),
           _buildActivityTile(
+            context,
             day: '15',
             month: 'يونيو',
             title: 'بدء دورة إدارة المشاريع الاحترافية',
             icon: Icons.location_on_rounded,
             subtitle: 'الرياض • القاعة الرئيسية',
-            subtitleColor: _outline,
-            iconBgColor: _surfaceContainer,
-            iconColor: _primaryContainer,
-            dayBgColor: _surfaceContainer,
-            dayColor: _primaryContainer,
           ),
           _buildActivityTile(
+            context,
             day: '20',
             month: 'يونيو',
             title: 'تدريب ميداني: ورشة السلامة المهنية',
             icon: Icons.build_rounded,
             subtitle: 'الدمام • موقع التدريب الميداني',
-            subtitleColor: _outline,
-            iconBgColor: _surfaceContainer,
-            iconColor: _primaryContainer,
-            dayBgColor: _surfaceContainer,
-            dayColor: _primaryContainer,
           ),
           _buildActivityTile(
+            context,
             day: '25',
             month: 'يونيو',
             title: 'انتهاء التسجيل: دورة Excel المتقدم',
             icon: Icons.timer_rounded,
             subtitle: 'اقتراب إغلاق باب التسجيل (متبقي مقعدين)',
-            subtitleColor: _secondary,
-            iconBgColor: _secondaryContainer.withValues(alpha: 0.2),
-            iconColor: _secondary,
-            dayBgColor: _secondaryContainer.withValues(alpha: 0.2),
-            dayColor: _secondary,
+            accent: c.warning,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildActivityTile({
+  Widget _buildActivityTile(
+    BuildContext context, {
     required String day,
     required String month,
     required String title,
     required IconData icon,
     required String subtitle,
-    required Color subtitleColor,
-    required Color iconBgColor,
-    required Color iconColor,
-    required Color dayBgColor,
-    required Color dayColor,
+    Color? accent,
   }) {
+    final AppColors c = context.appColors;
+    final Color tone = accent ?? c.primary;
     return Container(
-      margin: EdgeInsets.only(bottom: 4.h),
-      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 6.h),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12.r),
+      margin: const EdgeInsetsDirectional.only(bottom: AppSpacing.xxs),
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: AppSpacing.xxs,
+        vertical: AppSpacing.xxs,
       ),
       child: Row(
-        children: [
+        children: <Widget>[
           Container(
-            width: 44.w,
-            height: 44.h,
+            width: 46,
+            height: 46,
             decoration: BoxDecoration(
-              color: dayBgColor,
-              borderRadius: BorderRadius.circular(12.r),
+              color: tone.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: [
+              children: <Widget>[
                 Text(
                   day,
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    height: 1.2,
+                  style: context.textStyles.labelLarge?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: dayColor,
+                    color: tone,
                   ),
                 ),
                 Text(
                   month,
-                  style: TextStyle(
-                    fontSize: 9.sp,
-                    height: 1.3,
-                    color: dayColor,
-                  ),
+                  style: context.textStyles.labelSmall?.copyWith(color: tone),
                 ),
               ],
             ),
           ),
-          SizedBox(width: 10.w),
+          const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              children: <Widget>[
                 Text(
                   title,
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    height: 1.4,
+                  style: context.textStyles.titleSmall?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: _primaryContainer,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
-                SizedBox(height: 2.h),
+                const SizedBox(height: 2),
                 Row(
-                  children: [
-                    Icon(icon, size: 11.sp, color: subtitleColor),
-                    SizedBox(width: 3.w),
+                  children: <Widget>[
+                    Icon(icon, size: 13, color: tone),
+                    const SizedBox(width: 3),
                     Expanded(
                       child: Text(
                         subtitle,
-                        style: TextStyle(
-                          fontSize: 10.sp,
-                          height: 1.4,
-                          fontWeight: subtitleColor == _secondary
-                              ? FontWeight.w500
-                              : FontWeight.w400,
-                          color: subtitleColor,
+                        style: context.textStyles.bodySmall?.copyWith(
+                          color: tone,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -1212,128 +936,107 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
           ),
-          SizedBox(width: 6.w),
-          Icon(Icons.arrow_back_ios_rounded, size: 13.sp, color: _outline),
+          const SizedBox(width: AppSpacing.xxs),
+          Icon(
+            Directionality.of(context) == TextDirection.rtl
+                ? Icons.arrow_back_ios_rounded
+                : Icons.arrow_forward_ios_rounded,
+            size: 14,
+            color: c.textHint,
+          ),
         ],
       ),
     );
   }
 
-  
-
-  Widget _buildRecentReviewsCard() {
-    const reviews = [
+  Widget _buildRecentReviewsCard(BuildContext context) {
+    const reviews = <(String, String, IconData)>[
       (
         'عبدالله الشمري',
         'محتوى احترافي جداً والمدرب متمكن ومتابع لكل التفاصيل خطوة بخطوة. أنصح بالالتحاق بشدة!',
-        Icons.person_rounded
+        Icons.person_rounded,
       ),
       (
         'فيصل الخالدي',
         'تنظيم ممتاز وبيئة تدريب عملية تفوق التوقعات، التطبيق الميداني أعطى قيمة حقيقية للشهادة.',
-        Icons.person_rounded
+        Icons.person_rounded,
       ),
     ];
+    final AppColors c = context.appColors;
 
-    return Container(
-      padding: EdgeInsets.all(14.r),
-      decoration: BoxDecoration(
-        color: _surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(14.r),
-      ),
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        children: <Widget>[
           Row(
-            children: [
-              Icon(Icons.star_rounded, size: 18.sp, color: _amber),
-              SizedBox(width: 5.w),
+            children: <Widget>[
+              Icon(Icons.star_rounded, size: 19, color: c.warning),
+              const SizedBox(width: AppSpacing.xxs),
               Expanded(
                 child: Text(
                   'آخر التقييمات',
-                  style: TextStyle(
-                    fontSize: 15.sp,
-                    height: 1.5,
+                  style: context.textStyles.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: _primaryContainer,
                   ),
                 ),
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'عرض تجريبي',
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      height: 1.7,
-                      fontWeight: FontWeight.w500,
-                      color: _outline,
-                    ),
-                  ),
-                ],
-              ),
+              Text('عرض تجريبي', style: context.textStyles.labelSmall),
             ],
           ),
-          SizedBox(height: 8.h),
+          const SizedBox(height: AppSpacing.xs),
           ...reviews.map((review) {
             final (name, text, icon) = review;
             return Container(
-              margin: EdgeInsets.only(bottom: 10.h),
-              padding: EdgeInsets.all(10.r),
+              margin: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
-                color: _surfaceContainerLow,
-                borderRadius: BorderRadius.circular(12.r),
+                color: c.surfaceAlt,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
                   CircleAvatar(
-                    radius: 18.r,
-                    backgroundColor: _surfaceContainer,
-                    foregroundColor: _primaryContainer.withValues(alpha: 0.7),
-                    child: Icon(icon, size: 18.sp),
+                    radius: 18,
+                    backgroundColor: c.primarySoft,
+                    foregroundColor: c.primary,
+                    child: Icon(icon, size: 18),
                   ),
-                  SizedBox(width: 10.w),
+                  const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                      children: <Widget>[
                         Row(
-                          children: [
+                          children: <Widget>[
                             Expanded(
                               child: Text(
                                 name,
-                                style: TextStyle(
-                                  fontSize: 11.sp,
-                                  height: 1.4,
+                                style: context.textStyles.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w600,
-                                  color: _primaryContainer,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            SizedBox(width: 6.w),
+                            const SizedBox(width: AppSpacing.xxs),
                             Row(
                               mainAxisSize: MainAxisSize.min,
-                              children: List.generate(
+                              children: List<Widget>.generate(
                                 5,
-                                (index) => Icon(
+                                (_) => Icon(
                                   Icons.star_rounded,
-                                  size: 13.sp,
-                                  color: _amber,
+                                  size: 13,
+                                  color: c.warning,
                                 ),
                               ),
                             ),
                           ],
                         ),
-                        SizedBox(height: 4.h),
+                        const SizedBox(height: AppSpacing.xxs),
                         Text(
                           text,
-                          style: TextStyle(
-                            fontSize: 11.sp,
+                          style: context.textStyles.bodySmall?.copyWith(
                             height: 1.6,
-                            color: _onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -1347,41 +1050,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
     );
   }
-
-  
-
-  static const Color _primaryContainer = Color(0xFF1E3A8A);
-  static const Color _secondaryContainer = Color(0xFFC2410C);
-  static const Color _secondary = Color(0xFF9A3412);
-  static const Color _surfaceContainer = Color(0xFFEEF2F8);
-  static const Color _surfaceContainerLow = Color(0xFFF5F7FB);
-  static const Color _surfaceContainerLowest = Color(0xFFFFFFFF);
-  static const Color _surfaceVariant = Color(0xFFE4EAF4);
-  static const Color _onSurfaceVariant = Color(0xFF475467);
-  static const Color _outline = Color(0xFF98A2B3);
-  static const Color _outlineVariant = Color(0xFFE4E7EC);
-  static const Color _error = Color(0xFFB42318);
-  static const Color _emerald = Color(0xFF067647);
-  static const Color _amber = Color(0xFFB54708);
-
-  static const TextStyle _chartLabelStyle = TextStyle(
-    fontSize: 10,
-    fontWeight: FontWeight.w400,
-    color: _outline,
-    height: 1.4,
-  );
 }
-
-
 
 class _SplineChartPainter extends CustomPainter {
   const _SplineChartPainter({
     required this.academicPoints,
     required this.fieldPoints,
+    required this.academicColor,
+    required this.fieldColor,
+    required this.gridColor,
+    required this.surfaceColor,
   });
 
   final List<Offset> academicPoints;
   final List<Offset> fieldPoints;
+  final Color academicColor;
+  final Color fieldColor;
+  final Color gridColor;
+  final Color surfaceColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1401,20 +1087,18 @@ class _SplineChartPainter extends CustomPainter {
       final points = rawPoints.map(map).toList();
       final curved = _createSmoothPath(points);
 
-      
       final fillPath = Path.from(curved)
         ..lineTo(points.last.dx, size.height)
         ..lineTo(points.first.dx, size.height)
         ..close();
       final fillPaint = Paint()
         ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [fillColorTop, fillColorTop.withValues(alpha: 0)],
+          begin: AlignmentDirectional.topCenter,
+          end: AlignmentDirectional.bottomCenter,
+          colors: <Color>[fillColorTop, fillColorTop.withValues(alpha: 0)],
         ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
       canvas.drawPath(fillPath, fillPaint);
 
-      
       canvas.drawPath(
         curved,
         Paint()
@@ -1424,7 +1108,6 @@ class _SplineChartPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round,
       );
 
-      
       for (final index in highlightIndices) {
         final isLast = index == points.length - 1;
         if (isLast) {
@@ -1434,7 +1117,7 @@ class _SplineChartPainter extends CustomPainter {
             points[index],
             3.2,
             Paint()
-              ..color = Colors.white
+              ..color = surfaceColor
               ..style = PaintingStyle.stroke
               ..strokeWidth = 1.8,
           );
@@ -1450,27 +1133,26 @@ class _SplineChartPainter extends CustomPainter {
       }
     }
 
-    
     final gridPaint = Paint()
-      ..color = const Color(0xFFE1E8FD)
+      ..color = gridColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8;
-    for (final fraction in [20 / 120, 65 / 120, 110 / 120]) {
+    for (final fraction in <double>[20 / 120, 65 / 120, 110 / 120]) {
       final y = size.height * fraction;
       _drawDashedLine(canvas, Offset(0, y), Offset(size.width, y), gridPaint);
     }
 
     drawSparkline(
       rawPoints: fieldPoints,
-      lineColor: const Color(0xFFFC8A40),
-      fillColorTop: const Color(0xFFFC8A40).withValues(alpha: 0.30),
-      highlightIndices: const [1, 2, 3],
+      lineColor: fieldColor,
+      fillColorTop: fieldColor.withValues(alpha: 0.30),
+      highlightIndices: const <int>[1, 2, 3],
     );
     drawSparkline(
       rawPoints: academicPoints,
-      lineColor: const Color(0xFF1B3A6B),
-      fillColorTop: const Color(0xFF1B3A6B).withValues(alpha: 0.25),
-      highlightIndices: const [1, 2, 3],
+      lineColor: academicColor,
+      fillColorTop: academicColor.withValues(alpha: 0.25),
+      highlightIndices: const <int>[1, 2, 3],
     );
   }
 
@@ -1506,5 +1188,9 @@ class _SplineChartPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _SplineChartPainter oldDelegate) =>
       oldDelegate.academicPoints != academicPoints ||
-      oldDelegate.fieldPoints != fieldPoints;
+      oldDelegate.fieldPoints != fieldPoints ||
+      oldDelegate.academicColor != academicColor ||
+      oldDelegate.fieldColor != fieldColor ||
+      oldDelegate.gridColor != gridColor ||
+      oldDelegate.surfaceColor != surfaceColor;
 }

@@ -81,10 +81,6 @@ class _TrainingProgramDetailsScreenState
     );
   }
 
-  
-  
-  
-
   Widget _buildHeroAndTitle(BuildContext context, _ProgramDetailsMock details) {
     final double topInset = MediaQuery.of(context).padding.top;
 
@@ -408,10 +404,6 @@ class _TrainingProgramDetailsScreenState
       ),
     );
   }
-
-  
-  
-  
 
   Widget _buildOverviewTab(
     BuildContext context,
@@ -834,10 +826,6 @@ class _TrainingProgramDetailsScreenState
     );
   }
 
-  
-  
-  
-
   Widget _buildCurriculumTab(_ProgramDetailsMock details) {
     return ListView(
       padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 24.h),
@@ -926,10 +914,6 @@ class _TrainingProgramDetailsScreenState
       ),
     );
   }
-
-  
-  
-  
 
   Widget _buildInstructorTab(_ProgramDetailsMock details) {
     final instructor = details.instructor;
@@ -1074,10 +1058,6 @@ class _TrainingProgramDetailsScreenState
       color: TrainingColors.divider,
     );
   }
-
-  
-  
-  
 
   Widget _buildReviewsTab(_ProgramDetailsMock details) {
     return ListView(
@@ -1269,10 +1249,6 @@ class _TrainingProgramDetailsScreenState
       ),
     );
   }
-
-  
-  
-  
 
   Widget _buildBottomBar(BuildContext context, _ProgramDetailsMock details) {
     return Container(
@@ -1557,10 +1533,6 @@ class _TrainingProgramDetailsScreenState
   }
 }
 
-
-
-
-
 class _TabBarHeaderDelegate extends SliverPersistentHeaderDelegate {
   final TabBar tabBar;
 
@@ -1595,10 +1567,6 @@ class _TabBarHeaderDelegate extends SliverPersistentHeaderDelegate {
   bool shouldRebuild(covariant _TabBarHeaderDelegate oldDelegate) =>
       oldDelegate.tabBar != tabBar;
 }
-
-
-
-
 
 class _InstructorDetailsMock {
   final String name;

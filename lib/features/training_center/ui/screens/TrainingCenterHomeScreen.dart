@@ -2,10 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 
-import '../theme/training_colors.dart';
+import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/app_badge.dart';
+import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
+import 'package:nextstep_ai_app/core/widgets/app_card.dart';
+import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
+import 'package:nextstep_ai_app/core/widgets/app_section_header.dart';
+
 import '../widgets/training_center_drawer.dart';
 
 class TrainingCenterHomeScreen extends StatefulWidget {
@@ -78,7 +82,7 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
       oldPrice: 600,
       enrolled: 128,
       status: 'الأكثر طلباً',
-      statusColor: TrainingColors.success,
+      tone: _MockTone.success,
       imageSeed: 'datascience',
     ),
     _ProgramMock(
@@ -91,7 +95,7 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
       oldPrice: 520,
       enrolled: 96,
       status: 'موصى به',
-      statusColor: TrainingColors.accent,
+      tone: _MockTone.warning,
       imageSeed: 'marketing',
     ),
     _ProgramMock(
@@ -104,7 +108,7 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
       oldPrice: 550,
       enrolled: 74,
       status: 'معتمد',
-      statusColor: TrainingColors.primary,
+      tone: _MockTone.brand,
       imageSeed: 'uidesign',
     ),
     _ProgramMock(
@@ -117,7 +121,7 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
       oldPrice: 700,
       enrolled: 152,
       status: 'نشط',
-      statusColor: TrainingColors.success,
+      tone: _MockTone.success,
       imageSeed: 'cybersecurity',
     ),
   ];
@@ -163,7 +167,7 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
       time: '07:00 م - 09:00 م',
       mode: 'عبر زووم (مباشر)',
       online: true,
-      accent: TrainingColors.primary,
+      tone: _MockTone.brand,
     ),
     _SessionMock(
       day: '21',
@@ -172,7 +176,7 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
       time: '06:30 م - 08:30 م',
       mode: 'الرياض (حضوري)',
       online: false,
-      accent: TrainingColors.accentDark,
+      tone: _MockTone.warning,
     ),
   ];
 
@@ -205,104 +209,132 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
 
   @override
   Widget build(BuildContext context) {
+    final AppColors c = context.appColors;
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: TrainingColors.background,
+      backgroundColor: c.background,
       drawer: const TrainingCenterDrawer(),
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          children: <Widget>[
             _buildHeader(context),
-            Padding(
-              padding: EdgeInsets.fromLTRB(16.w, 34.h, 16.w, 0),
-              child: const Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: SampleDataBadge(),
+            const SizedBox(height: AppSpacing.xl),
+            AppPageBody(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.md,
+                0,
+                AppSpacing.md,
+                AppSpacing.xl,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  const Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: SampleDataBadge(),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  _buildCategories(context),
+                  const SizedBox(height: AppSpacing.sm),
+                  _buildActiveProgramCard(context),
+                  const SizedBox(height: AppSpacing.xl),
+                  _buildProgramsSection(context),
+                  const SizedBox(height: AppSpacing.xl),
+                  _buildInstructorsSection(context),
+                  const SizedBox(height: AppSpacing.xl),
+                  _buildOfferBanner(context),
+                  const SizedBox(height: AppSpacing.xl),
+                  _buildSessionsSection(context),
+                ],
               ),
             ),
-            SizedBox(height: 8.h),
-            _buildCategories(),
-            SizedBox(height: 6.h),
-            _buildActiveProgramCard(context),
-            SizedBox(height: 22.h),
-            _buildProgramsSection(context),
-            SizedBox(height: 22.h),
-            _buildInstructorsSection(context),
-            SizedBox(height: 22.h),
-            _buildOfferBanner(context),
-            SizedBox(height: 24.h),
-            _buildSessionsSection(context),
-            SizedBox(height: 28.h),
           ],
         ),
       ),
     );
   }
 
-  
-  
-  
-
   Widget _buildHeader(BuildContext context) {
-    final double topInset = MediaQuery.of(context).padding.top;
+    final AppColors c = context.appColors;
+    final double topInset = MediaQuery.paddingOf(context).top;
 
     return Stack(
       clipBehavior: Clip.none,
-      children: [
+      children: <Widget>[
         Container(
           width: double.infinity,
-          padding: EdgeInsets.fromLTRB(16.w, topInset + 14.h, 16.w, 48.h),
+          padding: EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.md,
+            topInset + AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.xxl + AppSpacing.lg,
+          ),
           decoration: BoxDecoration(
-            gradient: TrainingColors.headerGradient,
-            borderRadius: BorderRadius.vertical(bottom: Radius.circular(24.r)),
-            boxShadow: TrainingColors.headerShadow,
+            gradient: AppGradients.hero(c),
+            borderRadius: const BorderRadiusDirectional.vertical(
+              bottom: Radius.circular(AppRadius.xl),
+            ),
+            boxShadow: AppShadows.soft(c),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: _buildGreeting()),
-              SizedBox(width: 8.w),
-              _headerIconButton(
+            children: <Widget>[
+              Expanded(child: _buildGreeting(context)),
+              const SizedBox(width: AppSpacing.xs),
+              AppIconAction(
                 icon: Icons.chat_bubble_outline_rounded,
-                onTap: () => _comingSoon(context, 'المحادثات'),
+                tooltip: 'المحادثات',
+                onPressed: () => _comingSoon(context, 'المحادثات'),
+                background: c.onPrimary.withValues(alpha: 0.14),
+                foreground: c.onPrimary,
+                size: 44,
               ),
-              SizedBox(width: 6.w),
-              _headerIconButton(
+              const SizedBox(width: AppSpacing.xs),
+              AppIconAction(
                 icon: Icons.notifications_none_rounded,
-                showDot: true,
-                onTap: () => context.push('/training-center/notifications'),
+                tooltip: 'الإشعارات',
+                badgeCount: 1,
+                onPressed: () => context.push('/training-center/notifications'),
+                background: c.onPrimary.withValues(alpha: 0.14),
+                foreground: c.onPrimary,
+                size: 44,
               ),
-              SizedBox(width: 6.w),
-              _headerIconButton(
+              const SizedBox(width: AppSpacing.xs),
+              AppIconAction(
                 icon: Icons.menu_rounded,
-                onTap: () => _scaffoldKey.currentState?.openDrawer(),
+                tooltip: 'القائمة',
+                onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                background: c.onPrimary.withValues(alpha: 0.14),
+                foreground: c.onPrimary,
+                size: 44,
               ),
             ],
           ),
         ),
-        Positioned(
-          left: 16.w,
-          right: 16.w,
-          bottom: -26.h,
-          child: _buildSearchBar(),
+        PositionedDirectional(
+          start: AppSpacing.md,
+          end: AppSpacing.md,
+          bottom: -26,
+          child: _buildSearchBar(context),
         ),
       ],
     );
   }
 
-  Widget _buildGreeting() {
+  Widget _buildGreeting(BuildContext context) {
+    final AppColors c = context.appColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+      children: <Widget>[
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          children: <Widget>[
             Flexible(
               child: Text.rich(
                 const TextSpan(
-                  children: [
+                  children: <InlineSpan>[
                     TextSpan(text: 'صباح الخير، '),
                     TextSpan(
                       text: _companyName,
@@ -312,39 +344,39 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: 17.sp,
-                  height: 1.35,
-                  color: TrainingColors.onPrimary,
+                style: context.textStyles.titleMedium?.copyWith(
+                  color: c.onPrimary,
+                  height: 1.4,
                 ),
               ),
             ),
-            SizedBox(width: 4.w),
+            const SizedBox(width: AppSpacing.xxs),
             RotationTransition(
               turns: _waveAnimation,
-              child: Text('👋', style: TextStyle(fontSize: 18.sp)),
+              child: Icon(
+                Icons.waving_hand_rounded,
+                size: 18,
+                color: c.warning,
+              ),
             ),
           ],
         ),
-        SizedBox(height: 5.h),
+        const SizedBox(height: AppSpacing.xxs),
         Row(
-          children: [
+          children: <Widget>[
             Icon(
               Icons.location_on_rounded,
-              size: 15.sp,
-              color: TrainingColors.accent,
+              size: 15,
+              color: c.warning,
             ),
-            SizedBox(width: 3.w),
+            const SizedBox(width: AppSpacing.xxs),
             Flexible(
               child: Text(
                 _location,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: 12.sp,
-                  color: TrainingColors.onPrimary.withValues(alpha: 0.82),
+                style: context.textStyles.bodySmall?.copyWith(
+                  color: c.onPrimary.withValues(alpha: 0.82),
                 ),
               ),
             ),
@@ -354,41 +386,69 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
     );
   }
 
-  Widget _headerIconButton({
-    required IconData icon,
-    required VoidCallback onTap,
-    bool showDot = false,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
+  Widget _buildSearchBar(BuildContext context) {
+    final AppColors c = context.appColors;
+    return Semantics(
+      label: 'البحث في البرامج والمدربين',
+      textField: true,
       child: Container(
-        width: 40.w,
-        height: 40.w,
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.12),
-          shape: BoxShape.circle,
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xxs,
         ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Icon(icon, size: 21.sp, color: TrainingColors.onPrimary),
-            if (showDot)
-              Positioned(
-                top: 9.h,
-                right: 9.w,
-                child: Container(
-                  width: 9.w,
-                  height: 9.w,
-                  decoration: BoxDecoration(
-                    color: TrainingColors.danger,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: TrainingColors.primaryContainer,
-                      width: 1.5,
-                    ),
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          border: Border.all(color: c.divider),
+          boxShadow: AppShadows.soft(c),
+        ),
+        child: Row(
+          children: <Widget>[
+            Icon(Icons.search_rounded, size: 22, color: c.textHint),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(
+              child: TextField(
+                controller: _searchController,
+                onChanged: (value) => setState(() => _searchQuery = value),
+                textAlign: TextAlign.start,
+                style: context.textStyles.bodyMedium,
+                decoration: InputDecoration(
+                  isDense: true,
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                  hintText: 'ابحث عن برنامج أو مدرب...',
+                  hintStyle: context.textStyles.bodyMedium?.copyWith(
+                    color: c.textHint,
                   ),
                 ),
+              ),
+            ),
+            if (_searchQuery.isNotEmpty)
+              _searchAction(
+                context,
+                icon: Icons.close_rounded,
+                tooltip: 'مسح البحث',
+                onTap: () {
+                  _searchController.clear();
+                  setState(() => _searchQuery = '');
+                },
+              )
+            else
+              _searchAction(
+                context,
+                icon: Icons.tune_rounded,
+                tooltip: 'إعادة ضبط الفلاتر',
+                onTap: () {
+                  _searchController.clear();
+                  setState(() {
+                    _searchQuery = '';
+                    _selectedCategory = 'الكل';
+                  });
+                },
               ),
           ],
         ),
@@ -396,142 +456,76 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
     );
   }
 
-  Widget _buildSearchBar() {
-    return Container(
-      height: 52.h,
-      padding: EdgeInsets.symmetric(horizontal: 14.w),
-      decoration: BoxDecoration(
-        color: TrainingColors.surface,
-        borderRadius: BorderRadius.circular(999.r),
-        boxShadow: TrainingColors.cardShadow,
+  Widget _searchAction(
+    BuildContext context, {
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onTap,
+  }) {
+    final AppColors c = context.appColors;
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onTap,
+      style: IconButton.styleFrom(
+        backgroundColor: c.surfaceAlt,
+        foregroundColor: c.textSecondary,
+        minimumSize: const Size(44, 44),
       ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.search_rounded,
-            size: 22.sp,
-            color: TrainingColors.textMuted,
-          ),
-          SizedBox(width: 8.w),
-          Expanded(
-            child: TextField(
-              controller: _searchController,
-              onChanged: (value) => setState(() => _searchQuery = value),
-              textAlign: TextAlign.right,
-              style: TextStyle(
-                fontFamily: 'Cairo',
-                fontSize: 13.sp,
-                color: TrainingColors.textPrimary,
-              ),
-              decoration: InputDecoration(
-                isDense: true,
-                border: InputBorder.none,
-                hintText: 'ابحث عن برنامج أو مدرب...',
-                hintStyle: TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: 13.sp,
-                  color: TrainingColors.textMuted,
-                ),
-              ),
-            ),
-          ),
-          if (_searchQuery.isNotEmpty)
-            GestureDetector(
-              onTap: () {
-                _searchController.clear();
-                setState(() => _searchQuery = '');
-              },
-              child: Container(
-                width: 30.w,
-                height: 30.w,
-                decoration: const BoxDecoration(
-                  color: TrainingColors.surfaceAlt,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.close_rounded,
-                  size: 17.sp,
-                  color: TrainingColors.textSecondary,
-                ),
-              ),
-            )
-          else
-            GestureDetector(
-              onTap: () {
-                _searchController.clear();
-                setState(() {
-                  _searchQuery = '';
-                  _selectedCategory = 'الكل';
-                });
-              },
-              child: Container(
-                width: 34.w,
-                height: 34.w,
-                decoration: const BoxDecoration(
-                  color: TrainingColors.surfaceAlt,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.tune_rounded,
-                  size: 18.sp,
-                  color: TrainingColors.textSecondary,
-                ),
-              ),
-            ),
-        ],
-      ),
+      icon: Icon(icon, size: 18),
     );
   }
 
-  
-  
-  
-
-  Widget _buildCategories() {
+  Widget _buildCategories(BuildContext context) {
+    final AppColors c = context.appColors;
     return SizedBox(
-      height: 38.h,
+      height: 44,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: 16.w),
         itemCount: _categories.length,
-        separatorBuilder: (_, __) => SizedBox(width: 8.w),
+        separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.xs),
         itemBuilder: (context, index) {
-          final label = _categories[index];
+          final String label = _categories[index];
           final bool active = label == _selectedCategory;
-          return GestureDetector(
-            onTap: () => setState(() => _selectedCategory = label),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: EdgeInsets.symmetric(horizontal: 16.w),
-              decoration: BoxDecoration(
-                color: active ? TrainingColors.accent : TrainingColors.surface,
-                borderRadius: BorderRadius.circular(999.r),
-                border:
-                    active ? null : Border.all(color: TrainingColors.divider),
-                boxShadow: active ? TrainingColors.softShadow : null,
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    active ? Icons.stars_rounded : Icons.local_offer_outlined,
-                    size: 15.sp,
-                    color: active
-                        ? TrainingColors.onAccent
-                        : TrainingColors.textMuted,
-                  ),
-                  SizedBox(width: 5.w),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontSize: 13.sp,
-                      fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+          return Semantics(
+            button: true,
+            selected: active,
+            label: 'تصنيف $label',
+            child: InkWell(
+              onTap: () => setState(() => _selectedCategory = label),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: AppSpacing.md,
+                ),
+                decoration: BoxDecoration(
+                  color: active ? c.warning : c.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  border: active ? null : Border.all(color: c.divider),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Icon(
+                      active ? Icons.stars_rounded : Icons.local_offer_outlined,
+                      size: 15,
                       color: active
-                          ? TrainingColors.onAccent
-                          : TrainingColors.textSecondary,
+                          ? (c.isDark ? const Color(0xFF231400) : Colors.white)
+                          : c.textHint,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: AppSpacing.xxs),
+                    Text(
+                      label,
+                      style: context.textStyles.labelLarge?.copyWith(
+                        fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                        color: active
+                            ? (c.isDark
+                                ? const Color(0xFF231400)
+                                : Colors.white)
+                            : c.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -540,214 +534,152 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
     );
   }
 
-  
-  
-  
-
   Widget _buildActiveProgramCard(BuildContext context) {
-    return GestureDetector(
+    final AppColors c = context.appColors;
+    return AppCard(
+      padding: EdgeInsets.zero,
       onTap: () => context.push(
         '/training-center/program-details',
         extra: 'p1',
       ),
-      child: Container(
-        margin: EdgeInsets.symmetric(horizontal: 16.w),
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: TrainingColors.surface,
-          borderRadius: BorderRadius.circular(16.r),
-          boxShadow: TrainingColors.cardShadow,
-        ),
-        child: Stack(
-          children: [
-            Positioned(
-              top: 0,
-              bottom: 0,
-              right: 0,
-              child: Container(width: 5.w, color: TrainingColors.accent),
+      semanticLabel: 'إدارة البرنامج النشط',
+      child: Stack(
+        children: <Widget>[
+          PositionedDirectional(
+            top: 0,
+            bottom: 0,
+            start: 0,
+            child: Container(width: 5, color: c.warning),
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.md,
             ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(14.w, 14.h, 18.w, 14.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 10.w,
-                          vertical: 4.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: TrainingColors.accentSoft,
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 6.w,
-                              height: 6.w,
-                              decoration: const BoxDecoration(
-                                color: TrainingColors.accent,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            SizedBox(width: 5.w),
-                            Text(
-                              'البرنامج النشط',
-                              style: TextStyle(
-                                fontFamily: 'Cairo',
-                                fontSize: 11.sp,
-                                fontWeight: FontWeight.w700,
-                                color: TrainingColors.accent,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        'الإشغال 65%',
-                        style: TextStyle(
-                          fontFamily: 'Cairo',
-                          fontSize: 11.sp,
-                          color: TrainingColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 10.h),
-                  Text(
-                    'دورة إدارة المشاريع الاحترافية PMP®',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w800,
-                      color: TrainingColors.textPrimary,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    AppBadge(
+                      label: 'البرنامج النشط',
+                      tone: AppBadgeTone.warning,
+                      showDot: true,
                     ),
+                    const Spacer(),
+                    Text(
+                      'الإشغال 65%',
+                      style: context.textStyles.bodySmall,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  'دورة إدارة المشاريع الاحترافية PMP®',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textStyles.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
                   ),
-                  SizedBox(height: 3.h),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.verified_rounded,
-                        size: 15.sp,
-                        color: TrainingColors.primary,
-                      ),
-                      SizedBox(width: 4.w),
-                      Text(
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                Row(
+                  children: <Widget>[
+                    Icon(
+                      Icons.verified_rounded,
+                      size: 15,
+                      color: c.primary,
+                    ),
+                    const SizedBox(width: AppSpacing.xxs),
+                    Flexible(
+                      child: Text(
                         'المدرب: م. خالد العتيبي',
-                        style: TextStyle(
-                          fontFamily: 'Cairo',
-                          fontSize: 12.sp,
-                          color: TrainingColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 12.h),
-                  Row(
-                    children: [
-                      Text(
-                        '65%',
-                        style: TextStyle(
-                          fontFamily: 'Cairo',
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w800,
-                          color: TrainingColors.primary,
-                        ),
-                      ),
-                      SizedBox(width: 4.w),
-                      Text(
-                        'من المقاعد محجوزة',
-                        style: TextStyle(
-                          fontFamily: 'Cairo',
-                          fontSize: 12.sp,
-                          color: TrainingColors.textSecondary,
-                        ),
-                      ),
-                      const Spacer(),
-                      Icon(
-                        Icons.schedule_rounded,
-                        size: 14.sp,
-                        color: TrainingColors.textMuted,
-                      ),
-                      SizedBox(width: 3.w),
-                      Text(
-                        'متبقي 35 مقعداً',
-                        style: TextStyle(
-                          fontFamily: 'Cairo',
-                          fontSize: 11.sp,
-                          color: TrainingColors.textMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 8.h),
-                  _buildProgressBar(0.65),
-                  SizedBox(height: 14.h),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 46.h,
-                    child: ElevatedButton(
-                      onPressed: () => context.push(
-                        '/training-center/program-details',
-                        extra: 'p1',
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: TrainingColors.primary,
-                        foregroundColor: TrainingColors.onPrimary,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'إدارة البرنامج',
-                            style: TextStyle(
-                              fontFamily: 'Cairo',
-                              fontSize: 13.sp,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          SizedBox(width: 6.w),
-                          Icon(Icons.arrow_back_rounded, size: 18.sp),
-                        ],
+                        style: context.textStyles.bodySmall,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: <Widget>[
+                    Text(
+                      '65%',
+                      style: context.textStyles.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: c.primary,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xxs),
+                    Flexible(
+                      child: Text(
+                        'من المقاعد محجوزة',
+                        style: context.textStyles.bodySmall,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const Spacer(),
+                    Icon(
+                      Icons.schedule_rounded,
+                      size: 14,
+                      color: c.textHint,
+                    ),
+                    const SizedBox(width: AppSpacing.xxs),
+                    Flexible(
+                      child: Text(
+                        'متبقي 35 مقعداً',
+                        style: context.textStyles.bodySmall?.copyWith(
+                          color: c.textHint,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                _buildProgressBar(context, 0.65),
+                const SizedBox(height: AppSpacing.md),
+                AppPrimaryButton(
+                  label: 'إدارة البرنامج',
+                  icon: Directionality.of(context) == TextDirection.rtl
+                      ? Icons.arrow_back_rounded
+                      : Icons.arrow_forward_rounded,
+                  onPressed: () => context.push(
+                    '/training-center/program-details',
+                    extra: 'p1',
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildProgressBar(double value) {
-    return SizedBox(
-      height: 8.h,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(999.r),
+  Widget _buildProgressBar(BuildContext context, double value) {
+    final AppColors c = context.appColors;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.pill),
+      child: SizedBox(
+        height: 8,
         child: Stack(
-          children: [
-            const Positioned.fill(
-              child: ColoredBox(color: TrainingColors.surfaceMuted),
+          children: <Widget>[
+            Positioned.fill(
+              child: ColoredBox(color: c.surfaceAlt),
             ),
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerStart,
               child: FractionallySizedBox(
                 widthFactor: value,
                 heightFactor: 1,
-                child: const DecoratedBox(
+                child: DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: TrainingColors.accentGradient,
+                    gradient: LinearGradient(
+                      colors: <Color>[c.warning, c.warning],
+                    ),
                   ),
                 ),
               ),
@@ -758,37 +690,36 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
     );
   }
 
-  
-  
-  
-
   Widget _buildProgramsSection(BuildContext context) {
     final programs = _filteredPrograms;
+    final double cardHeight =
+        272 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionHeader(
-          context,
-          title: '🔥 برامجك التدريبية',
+      children: <Widget>[
+        AppSectionHeader(
+          title: 'برامجك التدريبية',
+          icon: Icons.school_rounded,
           actionLabel: 'عرض الكل',
-          onTap: () => context.push('/training-center/programs'),
+          onAction: () => context.push('/training-center/programs'),
         ),
-        SizedBox(height: 12.h),
+        const SizedBox(height: AppSpacing.sm),
         if (programs.isEmpty)
           _buildFilteredEmptyState(
+            context,
             icon: Icons.search_off_rounded,
             message: 'لا توجد برامج مطابقة',
             hint: 'جرّب تصنيفاً آخر أو غيّر كلمة البحث',
           )
         else
           SizedBox(
-            height: 262.h,
+            height: cardHeight,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              clipBehavior: Clip.none,
               itemCount: programs.length,
-              separatorBuilder: (_, __) => SizedBox(width: 14.w),
+              separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
               itemBuilder: (context, index) =>
                   _buildProgramCard(context, programs[index]),
             ),
@@ -797,41 +728,30 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
     );
   }
 
-  Widget _buildFilteredEmptyState({
+  Widget _buildFilteredEmptyState(
+    BuildContext context, {
     required IconData icon,
     required String message,
     required String hint,
   }) {
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: 16.w),
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
-      decoration: BoxDecoration(
-        color: TrainingColors.surface,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: TrainingColors.divider),
-      ),
+    final AppColors c = context.appColors;
+    return AppCard(
       child: Column(
-        children: [
-          Icon(icon, size: 34.sp, color: TrainingColors.textMuted),
-          SizedBox(height: 10.h),
+        children: <Widget>[
+          Icon(icon, size: 34, color: c.textHint),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             message,
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 13.sp,
+            textAlign: TextAlign.center,
+            style: context.textStyles.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
-              color: TrainingColors.textPrimary,
             ),
           ),
-          SizedBox(height: 3.h),
+          const SizedBox(height: AppSpacing.xxs),
           Text(
             hint,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 11.sp,
-              color: TrainingColors.textSecondary,
-            ),
+            style: context.textStyles.bodySmall,
           ),
         ],
       ),
@@ -839,38 +759,45 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
   }
 
   Widget _buildProgramCard(BuildContext context, _ProgramMock program) {
-    return GestureDetector(
-      onTap: () => context.push(
-        '/training-center/program-details',
-        extra: program.id,
-      ),
-      child: Container(
-        width: 238.w,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: TrainingColors.surface,
-          borderRadius: BorderRadius.circular(16.r),
-          boxShadow: TrainingColors.cardShadow,
+    final AppColors c = context.appColors;
+    final Color statusColor = switch (program.tone) {
+      _MockTone.success => c.success,
+      _MockTone.warning => c.warning,
+      _MockTone.brand => c.primary,
+    };
+    final Color statusText = program.tone == _MockTone.warning
+        ? (c.isDark ? const Color(0xFF231400) : Colors.white)
+        : Colors.white;
+
+    return SizedBox(
+      width: 240,
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        onTap: () => context.push(
+          '/training-center/program-details',
+          extra: program.id,
         ),
+        semanticLabel: program.title,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          children: <Widget>[
             SizedBox(
-              height: 124.h,
+              height: 124,
               child: Stack(
-                children: [
-                  _remoteImage(program.imageSeed, width: 238.w, height: 124.h),
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
+                children: <Widget>[
+                  _remoteImage(
+                    context,
+                    program.imageSeed,
+                    width: 240,
+                    height: 124,
+                  ),
+                  Positioned.fill(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
+                          begin: AlignmentDirectional.topCenter,
+                          end: AlignmentDirectional.bottomCenter,
+                          colors: <Color>[
                             Colors.black.withValues(alpha: 0.0),
                             Colors.black.withValues(alpha: 0.35),
                           ],
@@ -878,48 +805,42 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
                       ),
                     ),
                   ),
-                  Positioned(
-                    top: 10.h,
-                    right: 10.w,
+                  PositionedDirectional(
+                    top: AppSpacing.xs,
+                    start: AppSpacing.xs,
                     child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 8.w,
-                        vertical: 3.h,
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        horizontal: AppSpacing.xs,
+                        vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: program.statusColor,
-                        borderRadius: BorderRadius.circular(999.r),
+                        color: statusColor,
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
                       ),
                       child: Text(
                         program.status,
-                        style: TextStyle(
-                          fontFamily: 'Cairo',
-                          fontSize: 10.sp,
+                        style: context.textStyles.labelSmall?.copyWith(
+                          color: statusText,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
                         ),
                       ),
                     ),
                   ),
-                  Positioned(
-                    bottom: -2.h,
-                    left: 12.w,
+                  PositionedDirectional(
+                    bottom: -18,
+                    end: AppSpacing.sm,
                     child: Container(
-                      width: 38.w,
-                      height: 38.w,
+                      width: 38,
+                      height: 38,
                       decoration: BoxDecoration(
-                        color: TrainingColors.surface,
+                        color: c.surface,
                         shape: BoxShape.circle,
-                        boxShadow: TrainingColors.softShadow,
-                        border: Border.all(
-                          color: TrainingColors.surface,
-                          width: 2,
-                        ),
+                        border: Border.all(color: c.surface, width: 2),
                       ),
                       child: Icon(
                         Icons.school_rounded,
-                        size: 18.sp,
-                        color: TrainingColors.primary,
+                        size: 18,
+                        color: c.primary,
                       ),
                     ),
                   ),
@@ -927,52 +848,49 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
               ),
             ),
             Padding(
-              padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 6.h),
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.sm,
+                AppSpacing.sm,
+                AppSpacing.sm,
+                AppSpacing.xxs,
+              ),
               child: Text(
                 program.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: 13.sp,
+                style: context.textStyles.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
-                  height: 1.35,
-                  color: TrainingColors.textPrimary,
                 ),
               ),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12.w),
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpacing.sm,
+              ),
               child: Row(
-                children: [
+                children: <Widget>[
                   Icon(
                     Icons.timer_outlined,
-                    size: 14.sp,
-                    color: TrainingColors.textMuted,
+                    size: 14,
+                    color: c.textHint,
                   ),
-                  SizedBox(width: 4.w),
+                  const SizedBox(width: AppSpacing.xxs),
                   Text(
                     '${program.hours} ساعة',
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontSize: 11.5.sp,
-                      color: TrainingColors.textSecondary,
-                    ),
+                    style: context.textStyles.bodySmall,
                   ),
                   const Spacer(),
                   Icon(
                     Icons.star_rounded,
-                    size: 15.sp,
-                    color: TrainingColors.rating,
+                    size: 15,
+                    color: c.warning,
                   ),
-                  SizedBox(width: 2.w),
+                  const SizedBox(width: 2),
                   Text(
                     program.rating.toStringAsFixed(1),
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontSize: 11.5.sp,
+                    style: context.textStyles.labelSmall?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: TrainingColors.textSecondary,
+                      color: c.textSecondary,
                     ),
                   ),
                 ],
@@ -980,46 +898,49 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
             ),
             const Spacer(),
             Padding(
-              padding: EdgeInsets.fromLTRB(12.w, 6.h, 12.w, 12.h),
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.sm,
+                AppSpacing.xxs,
+                AppSpacing.sm,
+                AppSpacing.sm,
+              ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
+                children: <Widget>[
                   Text(
                     program.price.toStringAsFixed(0),
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontSize: 16.sp,
+                    style: context.textStyles.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: TrainingColors.primary,
+                      color: c.primary,
                     ),
                   ),
-                  SizedBox(width: 2.w),
+                  const SizedBox(width: 2),
                   Padding(
-                    padding: EdgeInsets.only(bottom: 2.h),
+                    padding: const EdgeInsetsDirectional.only(bottom: 2),
                     child: Text(
                       'ر.س',
-                      style: TextStyle(
-                        fontFamily: 'Cairo',
-                        fontSize: 10.sp,
-                        color: TrainingColors.primary,
+                      style: context.textStyles.labelSmall?.copyWith(
+                        color: c.primary,
                       ),
                     ),
                   ),
-                  SizedBox(width: 6.w),
-                  Text(
-                    '${program.oldPrice.toStringAsFixed(0)} ر.س',
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontSize: 11.sp,
-                      decoration: TextDecoration.lineThrough,
-                      color: TrainingColors.textMuted,
+                  const SizedBox(width: AppSpacing.xxs),
+                  Flexible(
+                    child: Text(
+                      '${program.oldPrice.toStringAsFixed(0)} ر.س',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textStyles.bodySmall?.copyWith(
+                        decoration: TextDecoration.lineThrough,
+                        color: c.textHint,
+                      ),
                     ),
                   ),
                   const Spacer(),
                   Icon(
                     Icons.bookmark_border_rounded,
-                    size: 20.sp,
-                    color: TrainingColors.primary,
+                    size: 20,
+                    color: c.primary,
                   ),
                 ],
               ),
@@ -1030,37 +951,32 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
     );
   }
 
-  
-  
-  
-
   Widget _buildInstructorsSection(BuildContext context) {
     final instructors = _filteredInstructors;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionHeader(
-          context,
-          title: '🏢 مدربون متميزون',
+      children: <Widget>[
+        AppSectionHeader(
+          title: 'مدربون متميزون',
+          icon: Icons.business_center_rounded,
           actionLabel: 'عرض الكل',
-          onTap: () => context.push('/training-center/instructors'),
+          onAction: () => context.push('/training-center/instructors'),
         ),
-        SizedBox(height: 12.h),
+        const SizedBox(height: AppSpacing.sm),
         if (instructors.isEmpty)
           _buildFilteredEmptyState(
+            context,
             icon: Icons.person_search_rounded,
             message: 'لا يوجد مدربون مطابقون',
             hint: 'جرّب البحث باسم أو تخصص مختلف',
           )
         else
           SizedBox(
-            height: 116.h,
+            height: 148,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: 16.w),
               itemCount: instructors.length,
-              separatorBuilder: (_, __) => SizedBox(width: 14.w),
+              separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
               itemBuilder: (context, index) =>
                   _buildInstructorItem(context, instructors[index]),
             ),
@@ -1070,236 +986,205 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
   }
 
   Widget _buildInstructorItem(BuildContext context, _InstructorMock item) {
-    return GestureDetector(
-      onTap: () => context.push('/training-center/instructors'),
-      child: SizedBox(
-        width: 78.w,
-        child: Column(
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
-                  width: 64.w,
-                  height: 64.w,
-                  padding: EdgeInsets.all(2.r),
-                  decoration: BoxDecoration(
-                    color: TrainingColors.surface,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: TrainingColors.divider),
-                  ),
-                  child: ClipOval(
-                    child: Image.network(
-                      item.avatar,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        color: TrainingColors.navySoft,
-                        alignment: Alignment.center,
-                        child: Icon(
-                          Icons.person_rounded,
-                          size: 28.sp,
-                          color: TrainingColors.primary,
+    final AppColors c = context.appColors;
+    return Semantics(
+      button: true,
+      label: '${item.name}، ${item.specialty}',
+      child: InkWell(
+        onTap: () => context.push('/training-center/instructors'),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: SizedBox(
+          width: 88,
+          child: Column(
+            children: <Widget>[
+              Stack(
+                clipBehavior: Clip.none,
+                children: <Widget>[
+                  Container(
+                    width: 64,
+                    height: 64,
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      color: c.surface,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: c.divider),
+                    ),
+                    child: ClipOval(
+                      child: Image.network(
+                        item.avatar,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          color: c.primarySoft,
+                          alignment: Alignment.center,
+                          child: Icon(
+                            Icons.person_rounded,
+                            size: 28,
+                            color: c.primary,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                Positioned(
-                  bottom: 0,
-                  left: -2.w,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 5.w,
-                      vertical: 1.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: TrainingColors.surface,
-                      borderRadius: BorderRadius.circular(999.r),
-                      boxShadow: TrainingColors.softShadow,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.star_rounded,
-                          size: 11.sp,
-                          color: TrainingColors.rating,
-                        ),
-                        SizedBox(width: 1.w),
-                        Text(
-                          item.rating.toStringAsFixed(1),
-                          style: TextStyle(
-                            fontFamily: 'Cairo',
-                            fontSize: 9.sp,
-                            fontWeight: FontWeight.w700,
-                            color: TrainingColors.textSecondary,
+                  PositionedDirectional(
+                    bottom: 0,
+                    start: -2,
+                    child: Container(
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: c.surface,
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        border: Border.all(color: c.divider),
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          Icon(
+                            Icons.star_rounded,
+                            size: 12,
+                            color: c.warning,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 1),
+                          Text(
+                            item.rating.toStringAsFixed(1),
+                            style: context.textStyles.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                item.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: context.textStyles.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
-              ],
-            ),
-            SizedBox(height: 8.h),
-            Text(
-              item.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: 'Cairo',
-                fontSize: 11.sp,
-                fontWeight: FontWeight.w700,
-                color: TrainingColors.textPrimary,
               ),
-            ),
-            SizedBox(height: 2.h),
-            Text(
-              item.specialty,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: 'Cairo',
-                fontSize: 10.sp,
-                color: TrainingColors.textMuted,
+              const SizedBox(height: 2),
+              Text(
+                item.specialty,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: context.textStyles.bodySmall?.copyWith(
+                  color: c.textHint,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  
-  
-  
-
   Widget _buildOfferBanner(BuildContext context) {
+    final AppColors c = context.appColors;
+    final Color onAccent = c.isDark ? const Color(0xFF231400) : Colors.white;
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 16.w),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        gradient: TrainingColors.accentGradient,
-        borderRadius: BorderRadius.circular(16.r),
-        boxShadow: [
-          BoxShadow(
-            color: TrainingColors.accent.withValues(alpha: 0.35),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        gradient: LinearGradient(colors: <Color>[c.warning, c.warning]),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        boxShadow: AppShadows.floating(c),
       ),
       child: Stack(
-        children: [
-          Positioned(
-            top: -46.h,
-            left: -46.w,
+        children: <Widget>[
+          PositionedDirectional(
+            top: -46,
+            start: -46,
             child: Container(
-              width: 150.w,
-              height: 150.w,
+              width: 150,
+              height: 150,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.1),
+                color: onAccent.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
             ),
           ),
-          Positioned(
-            bottom: -50.h,
-            right: -30.w,
+          PositionedDirectional(
+            bottom: -50,
+            end: -30,
             child: Container(
-              width: 120.w,
-              height: 120.w,
+              width: 120,
+              height: 120,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.06),
+                color: onAccent.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
             ),
           ),
           Padding(
-            padding: EdgeInsets.all(16.w),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              children: <Widget>[
                 Row(
-                  children: [
-                    Icon(
-                      Icons.bolt_rounded,
-                      size: 20.sp,
-                      color: Colors.white,
-                    ),
-                    SizedBox(width: 5.w),
+                  children: <Widget>[
+                    Icon(Icons.bolt_rounded, size: 20, color: onAccent),
+                    const SizedBox(width: AppSpacing.xxs),
                     Expanded(
                       child: Text(
                         'عرض محدود: وفّر 30% عند الترقية للباقة الاحترافية',
-                        style: TextStyle(
-                          fontFamily: 'Cairo',
-                          fontSize: 13.5.sp,
+                        style: context.textStyles.titleSmall?.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: Colors.white,
+                          color: onAccent,
                         ),
                       ),
                     ),
                   ],
                 ),
-                SizedBox(height: 6.h),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(
                   'برامج غير محدودة، تقارير متقدمة، ودعم أولوية لمركزك التدريبي.',
-                  style: TextStyle(
-                    fontFamily: 'Cairo',
-                    fontSize: 11.5.sp,
+                  style: context.textStyles.bodySmall?.copyWith(
                     height: 1.6,
-                    color: Colors.white.withValues(alpha: 0.95),
+                    color: onAccent.withValues(alpha: 0.95),
                   ),
                 ),
-                SizedBox(height: 14.h),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
+                const SizedBox(height: AppSpacing.md),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
                     _countdownPill(
-                        _twoDigits(_remainingSeconds ~/ 86400), 'يوم'),
-                    _countdownColon(),
+                      context,
+                      _twoDigits(_remainingSeconds ~/ 86400),
+                      'يوم',
+                    ),
+                    _countdownColon(context),
                     _countdownPill(
+                      context,
                       _twoDigits((_remainingSeconds % 86400) ~/ 3600),
                       'ساعة',
                     ),
-                    _countdownColon(),
+                    _countdownColon(context),
                     _countdownPill(
+                      context,
                       _twoDigits((_remainingSeconds % 3600) ~/ 60),
                       'دقيقة',
                     ),
-                    const Spacer(),
-                    GestureDetector(
-                      onTap: () => context.push('/training-center/settings'),
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 14.w,
-                          vertical: 9.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: TrainingColors.primary,
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                        child: Row(
-                          children: [
-                            Text(
-                              'ترقية الباقة',
-                              style: TextStyle(
-                                fontFamily: 'Cairo',
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w700,
-                                color: TrainingColors.onPrimary,
-                              ),
-                            ),
-                            SizedBox(width: 4.w),
-                            Icon(
-                              Icons.arrow_back_rounded,
-                              size: 15.sp,
-                              color: TrainingColors.onPrimary,
-                            ),
-                          ],
-                        ),
+                    const SizedBox(width: AppSpacing.xs),
+                    FilledButton.icon(
+                      onPressed: () =>
+                          context.push('/training-center/settings'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: c.primary,
+                        foregroundColor: c.onPrimary,
+                        minimumSize: const Size(44, 44),
                       ),
+                      icon: Directionality.of(context) == TextDirection.rtl
+                          ? const Icon(Icons.arrow_back_rounded, size: 16)
+                          : const Icon(Icons.arrow_forward_rounded, size: 16),
+                      label: const Text('ترقية الباقة'),
                     ),
                   ],
                 ),
@@ -1311,159 +1196,150 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
     );
   }
 
-  Widget _countdownPill(String value, String label) {
+  Widget _countdownPill(BuildContext context, String value, String label) {
+    final AppColors c = context.appColors;
+    final Color onAccent = c.isDark ? const Color(0xFF231400) : Colors.white;
     return Column(
-      children: [
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
         Container(
-          width: 34.w,
-          padding: EdgeInsets.symmetric(vertical: 6.h),
+          constraints: const BoxConstraints(minWidth: 40),
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: AppSpacing.xxs,
+            vertical: AppSpacing.xxs,
+          ),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: TrainingColors.surface,
-            borderRadius: BorderRadius.circular(9.r),
+            color: c.surface,
+            borderRadius: BorderRadius.circular(AppRadius.xs),
           ),
           child: Text(
             value,
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 13.sp,
+            style: context.textStyles.labelLarge?.copyWith(
               fontWeight: FontWeight.w800,
-              color: TrainingColors.primary,
+              color: c.primary,
             ),
           ),
         ),
-        SizedBox(height: 3.h),
+        const SizedBox(height: 2),
         Text(
           label,
-          style: TextStyle(
-            fontFamily: 'Cairo',
-            fontSize: 9.sp,
-            color: Colors.white.withValues(alpha: 0.9),
+          style: context.textStyles.labelSmall?.copyWith(
+            fontSize: 12,
+            color: onAccent.withValues(alpha: 0.9),
           ),
         ),
       ],
     );
   }
 
-  Widget _countdownColon() {
+  Widget _countdownColon(BuildContext context) {
+    final AppColors c = context.appColors;
+    final Color onAccent = c.isDark ? const Color(0xFF231400) : Colors.white;
     return Padding(
-      padding: EdgeInsets.only(bottom: 16.h, left: 3.w, right: 3.w),
+      padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.md),
       child: Text(
         ':',
-        style: TextStyle(
-          fontFamily: 'Cairo',
-          fontSize: 14.sp,
-          fontWeight: FontWeight.w800,
-          color: Colors.white,
-        ),
+        style: context.textStyles.titleMedium?.copyWith(color: onAccent),
       ),
     );
   }
 
-  
-  
-  
-
   Widget _buildSessionsSection(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _sectionHeader(
-            context,
-            title: '📅 ورش وجلسات هذا الأسبوع',
-            actionLabel: 'عرض الجدول',
-            onTap: () => context.push('/training-center/programs'),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        AppSectionHeader(
+          title: 'ورش وجلسات هذا الأسبوع',
+          icon: Icons.event_rounded,
+          actionLabel: 'عرض الجدول',
+          onAction: () => context.push('/training-center/programs'),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        ..._sessions.map(
+          (session) => Padding(
+            padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
+            child: _buildSessionCard(context, session),
           ),
-          SizedBox(height: 12.h),
-          ..._sessions.map((s) => Padding(
-                padding: EdgeInsets.only(bottom: 12.h),
-                child: _buildSessionCard(context, s),
-              )),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   Widget _buildSessionCard(BuildContext context, _SessionMock session) {
-    return Container(
-      padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: TrainingColors.surface,
-        borderRadius: BorderRadius.circular(16.r),
-        boxShadow: TrainingColors.softShadow,
-      ),
+    final AppColors c = context.appColors;
+    final Color accent = switch (session.tone) {
+      _MockTone.success => c.success,
+      _MockTone.warning => c.warning,
+      _MockTone.brand => c.primary,
+    };
+    final Color onAccent = session.tone == _MockTone.warning && !c.isDark
+        ? Colors.white
+        : Colors.white;
+
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.sm),
       child: Row(
-        children: [
+        children: <Widget>[
           Container(
-            width: 54.w,
-            height: 54.w,
+            width: 54,
+            height: 54,
             decoration: BoxDecoration(
-              color: session.accent,
-              borderRadius: BorderRadius.circular(13.r),
+              color: accent,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: [
+              children: <Widget>[
                 Text(
                   session.day,
-                  style: TextStyle(
-                    fontFamily: 'Cairo',
-                    fontSize: 17.sp,
+                  style: context.textStyles.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                     height: 1.0,
-                    color: Colors.white,
+                    color: onAccent,
                   ),
                 ),
-                SizedBox(height: 3.h),
+                const SizedBox(height: 3),
                 Text(
                   session.month,
-                  style: TextStyle(
-                    fontFamily: 'Cairo',
-                    fontSize: 10.sp,
-                    color: Colors.white.withValues(alpha: 0.9),
+                  style: context.textStyles.labelSmall?.copyWith(
+                    color: onAccent.withValues(alpha: 0.9),
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(width: 12.w),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              children: <Widget>[
                 Text(
                   session.title,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Cairo',
-                    fontSize: 13.sp,
+                  style: context.textStyles.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: TrainingColors.textPrimary,
                   ),
                 ),
-                SizedBox(height: 5.h),
+                const SizedBox(height: AppSpacing.xxs),
                 Row(
-                  children: [
+                  children: <Widget>[
                     Icon(
                       session.online
                           ? Icons.videocam_outlined
                           : Icons.location_on_outlined,
-                      size: 14.sp,
-                      color: session.accent,
+                      size: 14,
+                      color: accent,
                     ),
-                    SizedBox(width: 4.w),
+                    const SizedBox(width: AppSpacing.xxs),
                     Expanded(
                       child: Text(
                         '${session.time} • ${session.mode}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: 'Cairo',
-                          fontSize: 11.sp,
-                          color: TrainingColors.textMuted,
+                        style: context.textStyles.bodySmall?.copyWith(
+                          color: c.textHint,
                         ),
                       ),
                     ),
@@ -1472,24 +1348,28 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
               ],
             ),
           ),
-          SizedBox(width: 8.w),
-          GestureDetector(
-            onTap: () => _comingSoon(context, 'إدارة الجلسة'),
+          const SizedBox(width: AppSpacing.xs),
+          TextButton(
+            onPressed: () => _comingSoon(context, 'إدارة الجلسة'),
+            style: TextButton.styleFrom(
+              foregroundColor: c.warning,
+              minimumSize: const Size(44, 44),
+            ),
             child: Row(
-              children: [
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
                 Text(
                   'إدارة',
-                  style: TextStyle(
-                    fontFamily: 'Cairo',
-                    fontSize: 12.5.sp,
-                    fontWeight: FontWeight.w700,
-                    color: TrainingColors.accent,
+                  style: context.textStyles.labelLarge?.copyWith(
+                    color: c.warning,
                   ),
                 ),
+                const SizedBox(width: 2),
                 Icon(
-                  Icons.arrow_back_rounded,
-                  size: 15.sp,
-                  color: TrainingColors.accent,
+                  Directionality.of(context) == TextDirection.rtl
+                      ? Icons.arrow_back_rounded
+                      : Icons.arrow_forward_rounded,
+                  size: 15,
                 ),
               ],
             ),
@@ -1499,59 +1379,13 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
     );
   }
 
-  
-  
-  
-
-  Widget _sectionHeader(
-    BuildContext context, {
-    required String title,
-    required String actionLabel,
-    required VoidCallback onTap,
+  Widget _remoteImage(
+    BuildContext context,
+    String seed, {
+    required double width,
+    required double height,
   }) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
-      child: Row(
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 17.sp,
-              fontWeight: FontWeight.w800,
-              color: TrainingColors.textPrimary,
-            ),
-          ),
-          const Spacer(),
-          GestureDetector(
-            onTap: onTap,
-            behavior: HitTestBehavior.opaque,
-            child: Row(
-              children: [
-                Text(
-                  actionLabel,
-                  style: TextStyle(
-                    fontFamily: 'Cairo',
-                    fontSize: 12.5.sp,
-                    fontWeight: FontWeight.w700,
-                    color: TrainingColors.accent,
-                  ),
-                ),
-                Icon(
-                  Icons.arrow_back_rounded,
-                  size: 15.sp,
-                  color: TrainingColors.accent,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _remoteImage(String seed,
-      {required double width, required double height}) {
+    final AppColors c = context.appColors;
     return Image.network(
       'https://picsum.photos/seed/$seed/${width.toInt()}/${height.toInt()}',
       width: width,
@@ -1560,18 +1394,12 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
       errorBuilder: (_, __, ___) => Container(
         width: width,
         height: height,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-            colors: [TrainingColors.primaryContainer, TrainingColors.primary],
-          ),
-        ),
+        decoration: BoxDecoration(gradient: AppGradients.hero(c)),
         alignment: Alignment.center,
         child: Icon(
           Icons.image_outlined,
-          size: 30.sp,
-          color: Colors.white.withValues(alpha: 0.5),
+          size: 30,
+          color: c.onPrimary.withValues(alpha: 0.5),
         ),
       ),
     );
@@ -1592,10 +1420,6 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
   }
 }
 
-
-
-
-
 class _ProgramMock {
   final String id;
   final String title;
@@ -1606,7 +1430,7 @@ class _ProgramMock {
   final double oldPrice;
   final int enrolled;
   final String status;
-  final Color statusColor;
+  final _MockTone tone;
   final String imageSeed;
 
   const _ProgramMock({
@@ -1619,7 +1443,7 @@ class _ProgramMock {
     required this.oldPrice,
     required this.enrolled,
     required this.status,
-    required this.statusColor,
+    required this.tone,
     required this.imageSeed,
   });
 }
@@ -1645,7 +1469,7 @@ class _SessionMock {
   final String time;
   final String mode;
   final bool online;
-  final Color accent;
+  final _MockTone tone;
 
   const _SessionMock({
     required this.day,
@@ -1654,6 +1478,8 @@ class _SessionMock {
     required this.time,
     required this.mode,
     required this.online,
-    required this.accent,
+    required this.tone,
   });
 }
+
+enum _MockTone { success, warning, brand }

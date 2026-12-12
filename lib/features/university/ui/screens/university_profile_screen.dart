@@ -7,10 +7,6 @@ import 'package:nextstep_ai_app/core/widgets/app_dialogs.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
 import 'package:nextstep_ai_app/features/university/ui/widgets/university_bottom_nav.dart';
 
-
-
-
-
 class UniversityProfile {
   const UniversityProfile({
     required this.name,
@@ -31,7 +27,6 @@ class UniversityProfile {
   final int studentsCount;
   final double rating;
 
-  
   final double completion;
   final String plan;
   final String renewalDate;
@@ -48,10 +43,6 @@ const UniversityProfile _university = UniversityProfile(
   plan: 'الخطة المميزة',
   renewalDate: 'تتجدد في 15 مارس 2025',
 );
-
-
-
-
 
 class UniversityProfileScreen extends StatelessWidget {
   const UniversityProfileScreen({super.key});
@@ -216,10 +207,6 @@ class UniversityProfileScreen extends StatelessWidget {
   }
 }
 
-
-
-
-
 class _ProfileHeader extends StatelessWidget {
   const _ProfileHeader({required this.onEdit});
 
@@ -266,10 +253,6 @@ class _ProfileHeader extends StatelessWidget {
     );
   }
 }
-
-
-
-
 
 class _HeroCard extends StatelessWidget {
   const _HeroCard({required this.university, required this.onCameraTap});
@@ -567,10 +550,6 @@ class _CompletionCard extends StatelessWidget {
   }
 }
 
-
-
-
-
 class _QuickStats extends StatelessWidget {
   const _QuickStats({required this.university});
 
@@ -677,10 +656,6 @@ class _StatItem extends StatelessWidget {
     );
   }
 }
-
-
-
-
 
 class _SettingsSection extends StatelessWidget {
   const _SettingsSection({required this.title, required this.tiles});
@@ -819,10 +794,6 @@ class _SettingTile extends StatelessWidget {
   }
 }
 
-
-
-
-
 class _SubscriptionCard extends StatelessWidget {
   const _SubscriptionCard({required this.university});
 
@@ -902,10 +873,6 @@ class _SubscriptionCard extends StatelessWidget {
   }
 }
 
-
-
-
-
 class _LogoutButton extends StatelessWidget {
   const _LogoutButton({required this.onTap});
 
@@ -948,14 +915,6 @@ class _LogoutButton extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
-
-
-
 
 class _Pill extends StatelessWidget {
   const _Pill({

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theming/app_theme.dart';
 
-
 class AppPageBody extends StatelessWidget {
   const AppPageBody({
     super.key,
@@ -30,7 +29,6 @@ class AppPageBody extends StatelessWidget {
     );
   }
 }
-
 
 class AppAdaptiveGrid extends StatelessWidget {
   const AppAdaptiveGrid({
@@ -72,8 +70,6 @@ class AppAdaptiveGrid extends StatelessWidget {
     );
   }
 }
-
-
 
 class AppAdaptiveRow extends StatelessWidget {
   const AppAdaptiveRow({
@@ -119,7 +115,6 @@ class AppAdaptiveRow extends StatelessWidget {
   }
 }
 
-
 class SampleDataBadge extends StatelessWidget {
   const SampleDataBadge({super.key, this.label = 'بيانات تجريبية'});
 
@@ -144,7 +139,7 @@ class SampleDataBadge extends StatelessWidget {
             label,
             style: TextStyle(
               fontFamily: AppTheme.fontFamily,
-              fontSize: 10.5,
+              fontSize: 11,
               fontWeight: FontWeight.w700,
               color: c.warning,
             ),
