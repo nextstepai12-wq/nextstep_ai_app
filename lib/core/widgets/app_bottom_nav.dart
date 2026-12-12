@@ -30,93 +30,99 @@ class AppBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppColors c = context.appColors;
-    final Color activeColor = c.isDark ? c.primaryText : c.primary;
-    final Color activePillColor =
-        c.primary.withValues(alpha: c.isDark ? 0.26 : 0.12);
+    final Color unselectedColor =
+        c.isDark ? c.textSecondary : const Color(0xFF334155);
     final bool isDense = items.length >= 5;
 
     return SafeArea(
       top: false,
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(
-          AppSpacing.md,
+          AppSpacing.lg,
           0,
-          AppSpacing.md,
-          AppSpacing.sm,
+          AppSpacing.lg,
+          18,
         ),
         child: GlassSurface(
-          borderRadius: BorderRadius.circular(AppRadius.pill),
+          grouped: false,
+          blurSigma: 28,
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           child: Material(
             type: MaterialType.transparency,
             child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.3,
-              child: SizedBox(
-                height: 68,
-                child: Row(
-                  children: List<Widget>.generate(items.length, (int index) {
-                    final bool selected = index == currentIndex;
-                    final AppNavItem item = items[index];
-                    return Expanded(
-                      child: Semantics(
-                        button: true,
-                        selected: selected,
-                        label: item.semanticLabel ?? item.label,
-                        child: InkWell(
-                          onTap: () => onChanged(index),
-                          borderRadius: BorderRadius.circular(AppRadius.pill),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            curve: Curves.easeOut,
-                            margin: EdgeInsets.symmetric(
-                              horizontal: isDense ? 3 : 6,
-                              vertical: 5,
-                            ),
-                            padding: EdgeInsets.symmetric(
-                              horizontal: isDense ? 3 : 6,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: selected ? activePillColor : null,
-                              borderRadius:
-                                  BorderRadius.circular(AppRadius.pill),
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: <Widget>[
-                                Icon(
-                                  item.icon,
-                                  size: 22,
-                                  color:
-                                      selected ? activeColor : c.textSecondary,
-                                ),
-                                const SizedBox(height: 2),
-                                Flexible(
-                                  child: Text(
-                                    item.label,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontFamily: AppTheme.fontFamily,
-                                      fontSize: isDense ? 11 : 11.5,
-                                      height: 1.1,
-                                      fontWeight: selected
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
-                                      color: selected
-                                          ? activeColor
-                                          : c.textSecondary,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 66),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Row(
+                    children: List<Widget>.generate(items.length, (int index) {
+                      final bool selected = index == currentIndex;
+                      final AppNavItem item = items[index];
+                      final Color fgColor =
+                          selected ? c.onPrimary : unselectedColor;
+
+                      return Expanded(
+                        child: Semantics(
+                          button: true,
+                          selected: selected,
+                          label: item.semanticLabel ?? item.label,
+                          child: InkWell(
+                            onTap: () => onChanged(index),
+                            borderRadius: BorderRadius.circular(AppRadius.lg),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              curve: Curves.easeOut,
+                              height: 52,
+                              margin: EdgeInsets.symmetric(
+                                horizontal: isDense ? 1.5 : 2,
+                                vertical: 7,
+                              ),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: isDense ? 2 : 4,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: selected ? c.primary : null,
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.lg),
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: <Widget>[
+                                  Icon(
+                                    item.icon,
+                                    size: isDense ? 19 : 20,
+                                    color: fgColor,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Flexible(
+                                    child: Text(
+                                      item.label,
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: AppTheme.fontFamily,
+                                        fontSize: isDense ? 10.5 : 11.5,
+                                        height: 1.1,
+                                        fontWeight: selected
+                                            ? FontWeight.w700
+                                            : FontWeight.w600,
+                                        color: fgColor,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    );
-                  }),
+                      );
+                    }),
+                  ),
                 ),
               ),
             ),

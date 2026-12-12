@@ -4,11 +4,12 @@ import 'package:flutter/material.dart';
 
 import '../theming/app_theme.dart';
 
-/// Frosted glass surface backed by a clipped [BackdropFilter.grouped].
+/// Frosted glass surface backed by a clipped [BackdropFilter.grouped] or
+/// standalone [BackdropFilter].
 ///
-/// Use sparingly—only for navigation chrome, pinned headers, bottom sheets,
-/// and dialogs. Never place inside scrolling list or grid items; use
-/// [GlassCard] instead.
+/// Use [grouped] = true when panels share a static [BackdropGroup], and
+/// [grouped] = false for floating chrome (such as bottom navigation) over
+/// independently scrolling content.
 class GlassSurface extends StatelessWidget {
   const GlassSurface({
     super.key,
@@ -24,6 +25,7 @@ class GlassSurface extends StatelessWidget {
     this.showBorder = true,
     this.showShadow = true,
     this.enabled = true,
+    this.grouped = true,
   });
 
   final Widget child;
@@ -38,11 +40,13 @@ class GlassSurface extends StatelessWidget {
   final bool showBorder;
   final bool showShadow;
   final bool enabled;
+  final bool grouped;
 
   @override
   Widget build(BuildContext context) {
     final AppColors c = context.appColors;
     final double sigma = blurSigma ?? c.glassBlurSigma;
+    final ImageFilter filter = ImageFilter.blur(sigmaX: sigma, sigmaY: sigma);
 
     Widget surface = DecoratedBox(
       decoration: BoxDecoration(
@@ -60,22 +64,28 @@ class GlassSurface extends StatelessWidget {
 
     surface = ClipRRect(
       borderRadius: borderRadius,
-      child: BackdropFilter.grouped(
-        filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-        enabled: enabled,
-        child: surface,
-      ),
+      child: grouped
+          ? BackdropFilter.grouped(
+              filter: filter,
+              enabled: enabled,
+              child: surface,
+            )
+          : BackdropFilter(
+              filter: filter,
+              enabled: enabled,
+              child: surface,
+            ),
     );
 
-    if (BackdropGroup.of(context) == null) {
+    if (grouped && BackdropGroup.of(context) == null) {
       surface = BackdropGroup(child: surface);
     }
 
     if (showShadow) {
-      surface = DecoratedBox(
-        decoration: BoxDecoration(
+      surface = CustomPaint(
+        painter: _GlassOuterShadowPainter(
           borderRadius: borderRadius,
-          boxShadow: boxShadow ?? AppShadows.glass(c),
+          shadows: boxShadow ?? AppShadows.glass(c),
         ),
         child: surface,
       );
@@ -87,4 +97,39 @@ class GlassSurface extends StatelessWidget {
 
     return surface;
   }
+}
+
+class _GlassOuterShadowPainter extends CustomPainter {
+  const _GlassOuterShadowPainter({
+    required this.borderRadius,
+    required this.shadows,
+  });
+
+  final BorderRadius borderRadius;
+  final List<BoxShadow> shadows;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final RRect cardRRect = borderRadius.toRRect(Offset.zero & size);
+    final Rect clipBounds = (Offset.zero & size).inflate(120);
+    final Path clipPath = Path.combine(
+      PathOperation.difference,
+      Path()..addRect(clipBounds),
+      Path()..addRRect(cardRRect),
+    );
+    canvas.save();
+    canvas.clipPath(clipPath);
+    for (final BoxShadow shadow in shadows) {
+      final Paint paint = shadow.toPaint();
+      final RRect shadowRRect =
+          cardRRect.shift(shadow.offset).inflate(shadow.spreadRadius);
+      canvas.drawRRect(shadowRRect, paint);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_GlassOuterShadowPainter oldDelegate) =>
+      oldDelegate.borderRadius != borderRadius ||
+      oldDelegate.shadows != shadows;
 }

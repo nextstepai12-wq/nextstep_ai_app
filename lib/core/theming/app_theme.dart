@@ -782,12 +782,12 @@ class AppColors extends ThemeExtension<AppColors> {
     textHint: Color(0xFF98A2B3),
     divider: Color(0xFFE4E7EC),
     shadow: Color(0x140F172A),
-    glassFill: Color(0xA6FFFFFF),
-    glassBorder: Color(0xFFFFFFFF),
-    glassShadow: Color(0x141E3A8A),
+    glassFill: Color(0xADFFFFFF),
+    glassBorder: Color(0xE6FFFFFF),
+    glassShadow: Color(0x24172554),
     glassBlobPrimary: Color(0x1F1E3A8A),
     glassBlobAccent: Color(0x1C0F766E),
-    glassBlurSigma: 14,
+    glassBlurSigma: 28,
     isDark: false,
   );
 
@@ -821,12 +821,12 @@ class AppColors extends ThemeExtension<AppColors> {
     textHint: Color(0xFF748198),
     divider: Color(0xFF2A3854),
     shadow: Color(0x40000000),
-    glassFill: Color(0xA6121B2E),
+    glassFill: Color(0xB8121B2E),
     glassBorder: Color(0x2EFFFFFF),
-    glassShadow: Color(0x40000000),
+    glassShadow: Color(0x52000000),
     glassBlobPrimary: Color(0x293B6FE0),
     glassBlobAccent: Color(0x245EEAD4),
-    glassBlurSigma: 14,
+    glassBlurSigma: 28,
     isDark: true,
   );
 
@@ -1049,14 +1049,14 @@ abstract final class AppShadows {
   static List<BoxShadow> glass(AppColors c) => <BoxShadow>[
         BoxShadow(
           color: c.glassShadow,
-          blurRadius: 24,
-          offset: const Offset(0, 8),
+          blurRadius: 40,
+          offset: const Offset(0, 16),
         ),
       ];
 }
 
 abstract final class AppGlass {
-  static const double blurSigma = 14;
+  static const double blurSigma = 28;
   static const double borderWidth = 1;
 }
 
