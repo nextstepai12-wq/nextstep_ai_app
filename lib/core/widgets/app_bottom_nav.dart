@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theming/app_theme.dart';
+import 'glass_surface.dart';
 
 class AppNavItem {
   const AppNavItem({
@@ -29,6 +30,10 @@ class AppBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppColors c = context.appColors;
+    final Color activeColor = c.isDark ? c.primaryText : c.primary;
+    final Color activePillColor =
+        c.primary.withValues(alpha: c.isDark ? 0.26 : 0.12);
+    final bool isDense = items.length >= 5;
 
     return SafeArea(
       top: false,
@@ -39,15 +44,10 @@ class AppBottomNav extends StatelessWidget {
           AppSpacing.md,
           AppSpacing.sm,
         ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: c.surface,
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(color: c.divider),
-            boxShadow: AppShadows.floating(c),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.pill),
+        child: GlassSurface(
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          child: Material(
+            type: MaterialType.transparency,
             child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.3,
               child: SizedBox(
@@ -63,19 +63,20 @@ class AppBottomNav extends StatelessWidget {
                         label: item.semanticLabel ?? item.label,
                         child: InkWell(
                           onTap: () => onChanged(index),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 200),
                             curve: Curves.easeOut,
-                            margin: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 4,
+                            margin: EdgeInsets.symmetric(
+                              horizontal: isDense ? 3 : 6,
+                              vertical: 5,
                             ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isDense ? 3 : 6,
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: selected ? c.primarySoft : null,
+                              color: selected ? activePillColor : null,
                               borderRadius:
                                   BorderRadius.circular(AppRadius.pill),
                             ),
@@ -86,9 +87,8 @@ class AppBottomNav extends StatelessWidget {
                                 Icon(
                                   item.icon,
                                   size: 22,
-                                  color: selected
-                                      ? c.primaryText
-                                      : c.textSecondary,
+                                  color:
+                                      selected ? activeColor : c.textSecondary,
                                 ),
                                 const SizedBox(height: 2),
                                 Flexible(
@@ -99,13 +99,13 @@ class AppBottomNav extends StatelessWidget {
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontFamily: AppTheme.fontFamily,
-                                      fontSize: 11.5,
+                                      fontSize: isDense ? 11 : 11.5,
                                       height: 1.1,
                                       fontWeight: selected
                                           ? FontWeight.w700
                                           : FontWeight.w500,
                                       color: selected
-                                          ? c.primaryText
+                                          ? activeColor
                                           : c.textSecondary,
                                     ),
                                   ),

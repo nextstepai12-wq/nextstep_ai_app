@@ -40,5 +40,8 @@ coverage/
 *.freezed.dart
 *.config.dart
 
+# Generated UI screenshots (uploaded by GitHub Actions)
+test/screenshots/goldens/
+
 # Supabase
 supabase/

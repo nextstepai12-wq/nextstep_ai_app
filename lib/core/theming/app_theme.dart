@@ -13,7 +13,7 @@ class AppTheme {
   static const Color secondary = Color(0xFF0F766E);
   static const Color tertiaryFixedDim = Color(0xFF5EEAD4);
   static const Color surfaceVariant = Color(0xFFEEF2F8);
-  static const Color onSurfaceVariant = Color(0xFF475467);
+  static const Color onSurfaceVariant = Color(0xFF475569);
   static const Color surfaceContainerLowest = Color(0xFFFFFFFF);
   static const Color background = Color(0xFFF5F7FB);
   static const Color borderSubtle = Color(0xFFE4E7EC);
@@ -706,6 +706,12 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.textHint,
     required this.divider,
     required this.shadow,
+    required this.glassFill,
+    required this.glassBorder,
+    required this.glassShadow,
+    required this.glassBlobPrimary,
+    required this.glassBlobAccent,
+    required this.glassBlurSigma,
     required this.isDark,
   });
 
@@ -738,6 +744,12 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color textHint;
   final Color divider;
   final Color shadow;
+  final Color glassFill;
+  final Color glassBorder;
+  final Color glassShadow;
+  final Color glassBlobPrimary;
+  final Color glassBlobAccent;
+  final double glassBlurSigma;
   final bool isDark;
 
   static const AppColors light = AppColors(
@@ -765,11 +777,17 @@ class AppColors extends ThemeExtension<AppColors> {
     surface: Color(0xFFFFFFFF),
     surfaceAlt: Color(0xFFEEF2F8),
     inputFill: Color(0xFFF8FAFC),
-    textPrimary: Color(0xFF101828),
-    textSecondary: Color(0xFF475467),
+    textPrimary: Color(0xFF0F172A),
+    textSecondary: Color(0xFF475569),
     textHint: Color(0xFF98A2B3),
     divider: Color(0xFFE4E7EC),
     shadow: Color(0x140F172A),
+    glassFill: Color(0xA6FFFFFF),
+    glassBorder: Color(0xFFFFFFFF),
+    glassShadow: Color(0x141E3A8A),
+    glassBlobPrimary: Color(0x1F1E3A8A),
+    glassBlobAccent: Color(0x1C0F766E),
+    glassBlurSigma: 14,
     isDark: false,
   );
 
@@ -803,6 +821,12 @@ class AppColors extends ThemeExtension<AppColors> {
     textHint: Color(0xFF748198),
     divider: Color(0xFF2A3854),
     shadow: Color(0x40000000),
+    glassFill: Color(0xA6121B2E),
+    glassBorder: Color(0x2EFFFFFF),
+    glassShadow: Color(0x40000000),
+    glassBlobPrimary: Color(0x293B6FE0),
+    glassBlobAccent: Color(0x245EEAD4),
+    glassBlurSigma: 14,
     isDark: true,
   );
 
@@ -837,6 +861,12 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? textHint,
     Color? divider,
     Color? shadow,
+    Color? glassFill,
+    Color? glassBorder,
+    Color? glassShadow,
+    Color? glassBlobPrimary,
+    Color? glassBlobAccent,
+    double? glassBlurSigma,
     bool? isDark,
   }) {
     return AppColors(
@@ -869,6 +899,12 @@ class AppColors extends ThemeExtension<AppColors> {
       textHint: textHint ?? this.textHint,
       divider: divider ?? this.divider,
       shadow: shadow ?? this.shadow,
+      glassFill: glassFill ?? this.glassFill,
+      glassBorder: glassBorder ?? this.glassBorder,
+      glassShadow: glassShadow ?? this.glassShadow,
+      glassBlobPrimary: glassBlobPrimary ?? this.glassBlobPrimary,
+      glassBlobAccent: glassBlobAccent ?? this.glassBlobAccent,
+      glassBlurSigma: glassBlurSigma ?? this.glassBlurSigma,
       isDark: isDark ?? this.isDark,
     );
   }
@@ -907,6 +943,14 @@ class AppColors extends ThemeExtension<AppColors> {
       textHint: Color.lerp(textHint, other.textHint, t)!,
       divider: Color.lerp(divider, other.divider, t)!,
       shadow: Color.lerp(shadow, other.shadow, t)!,
+      glassFill: Color.lerp(glassFill, other.glassFill, t)!,
+      glassBorder: Color.lerp(glassBorder, other.glassBorder, t)!,
+      glassShadow: Color.lerp(glassShadow, other.glassShadow, t)!,
+      glassBlobPrimary:
+          Color.lerp(glassBlobPrimary, other.glassBlobPrimary, t)!,
+      glassBlobAccent: Color.lerp(glassBlobAccent, other.glassBlobAccent, t)!,
+      glassBlurSigma:
+          glassBlurSigma + (other.glassBlurSigma - glassBlurSigma) * t,
       isDark: t < 0.5 ? isDark : other.isDark,
     );
   }
@@ -1001,6 +1045,19 @@ abstract final class AppShadows {
           offset: const Offset(0, 12),
         ),
       ];
+
+  static List<BoxShadow> glass(AppColors c) => <BoxShadow>[
+        BoxShadow(
+          color: c.glassShadow,
+          blurRadius: 24,
+          offset: const Offset(0, 8),
+        ),
+      ];
+}
+
+abstract final class AppGlass {
+  static const double blurSigma = 14;
+  static const double borderWidth = 1;
 }
 
 abstract final class AppLayout {

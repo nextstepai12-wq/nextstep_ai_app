@@ -1,15 +1,18 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nextstep_ai_app/core/helpers/hive_storage.dart';
+import 'package:nextstep_ai_app/core/helpers/token_manager.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/widgets/app_badge.dart';
 import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
-import 'package:nextstep_ai_app/core/widgets/app_card.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/core/widgets/app_section_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_states.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_card.dart';
 import 'package:nextstep_ai_app/features/student/ui/screens/student_main_screen.dart';
-import 'package:nextstep_ai_app/core/helpers/token_manager.dart';
-import 'package:nextstep_ai_app/core/helpers/hive_storage.dart';
 
 class StudentHomeScreen extends StatefulWidget {
   const StudentHomeScreen({super.key});
@@ -25,7 +28,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
   bool _isLoading = true;
   String? _errorMessage;
   int _answeredQuestions = 0;
-  int _totalQuestions = 6;
+  final int _totalQuestions = 6;
   int _assessmentPercent = 0;
   bool _assessmentCompleted = false;
 
@@ -86,14 +89,15 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
   }
 
   double _navClearance(BuildContext context) {
-    return 68 +
-        AppSpacing.sm +
-        MediaQuery.paddingOf(context).bottom +
-        AppSpacing.sm;
+    final double navMinHeight =
+        68 + AppSpacing.sm + MediaQuery.viewPaddingOf(context).bottom;
+    final double bottomInset =
+        math.max(MediaQuery.paddingOf(context).bottom, navMinHeight);
+    return bottomInset + AppSpacing.sm;
   }
 
   double _contentBottomPadding(BuildContext context) {
-    return _navClearance(context) + AppSpacing.xl;
+    return _navClearance(context) + 68;
   }
 
   Future<void> _loadUserData() async {
@@ -133,7 +137,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
 
   @override
   Widget build(BuildContext context) {
-    final c = Theme.of(context).extension<AppColors>() ?? AppColors.light;
+    final AppColors c = context.appColors;
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -150,144 +154,129 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
   }
 
   Widget _buildSkeleton(AppColors c) {
-    return Stack(
-      children: [
-        _buildGradientBg(c),
-        SafeArea(
-          child: Column(
-            children: [
-              _buildShimmerHeader(c),
-              Expanded(
-                child: SingleChildScrollView(
-                  physics: const NeverScrollableScrollPhysics(),
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    16,
-                    8,
-                    16,
-                    _contentBottomPadding(context),
-                  ),
-                  child: Column(
-                    children: List.generate(
-                      5,
-                      (_) => Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: _shimmerBox(c, height: 80, radius: 20),
-                      ),
+    return GlassBackground(
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            _buildShimmerHeader(c),
+            Expanded(
+              child: SingleChildScrollView(
+                physics: const NeverScrollableScrollPhysics(),
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  AppSpacing.md,
+                  AppSpacing.xs,
+                  AppSpacing.md,
+                  _contentBottomPadding(context),
+                ),
+                child: Column(
+                  children: List.generate(
+                    5,
+                    (_) => Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: _shimmerBox(c, height: 84, radius: AppRadius.xl),
                     ),
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 
-  Widget _shimmerBox(AppColors c, {double height = 80, double radius = 20}) {
-    return Container(
-      height: height,
-      decoration: BoxDecoration(
-        color: c.surfaceAlt.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(radius),
+  Widget _shimmerBox(
+    AppColors c, {
+    double height = 80,
+    double radius = AppRadius.xl,
+  }) {
+    return GlassCard(
+      padding: EdgeInsets.zero,
+      borderRadius: BorderRadius.circular(radius),
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
       ),
     );
   }
 
   Widget _buildShimmerHeader(AppColors c) {
-    return Container(
-      height: 140,
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            c.primary.withValues(alpha: 0.15),
-            c.primaryContainer.withValues(alpha: 0.08),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(24),
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.md,
+        0,
       ),
-    );
-  }
-
-  Widget _buildGradientBg(AppColors c) {
-    return Positioned(
-      top: 0,
-      left: 0,
-      right: 0,
-      height: 220,
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              c.primarySoft.withValues(alpha: 0.45),
-              c.surfaceAlt.withValues(alpha: 0.2),
-              c.background,
-            ],
-          ),
+      child: GlassCard(
+        padding: EdgeInsets.zero,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        child: const SizedBox(
+          height: 140,
+          width: double.infinity,
         ),
       ),
     );
   }
 
   Widget _buildErrorState(AppColors c) {
-    return Stack(
-      children: [
-        _buildGradientBg(c),
-        AppErrorState(message: _errorMessage!, onRetry: _loadUserData),
-      ],
+    return GlassBackground(
+      child: SafeArea(
+        child: AppErrorState(message: _errorMessage!, onRetry: _loadUserData),
+      ),
     );
   }
 
   Widget _buildContent(AppColors c) {
-    return Stack(
-      children: [
-        _buildGradientBg(c),
-        SafeArea(
-          child: CustomScrollView(
-            physics: const BouncingScrollPhysics(
-              parent: AlwaysScrollableScrollPhysics(),
-            ),
-            slivers: [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    16,
-                    8,
-                    16,
-                    _contentBottomPadding(context),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _animatedItem(0, _buildAppBar(c)),
-                      const SizedBox(height: 8),
-                      _animatedItem(1, _buildWelcomeSection(c)),
-                      const SizedBox(height: 16),
-                      _animatedItem(2, _buildSearchBar(c)),
-                      const SizedBox(height: 16),
-                      _animatedItem(3, _buildProgressCard(c)),
-                      const SizedBox(height: 16),
-                      _animatedItem(4, _buildStatsSection(c)),
-                      const SizedBox(height: 24),
-                      _animatedItem(5, _buildQuickServices(c)),
-                      const SizedBox(height: 24),
-                      _animatedItem(6, _buildRecommendations(c)),
-                    ],
+    return GlassBackground(
+      child: Stack(
+        children: [
+          SafeArea(
+            bottom: false,
+            child: CustomScrollView(
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      AppSpacing.md,
+                      AppSpacing.xs,
+                      AppSpacing.md,
+                      _contentBottomPadding(context),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _animatedItem(0, _buildAppBar(c)),
+                        const SizedBox(height: AppSpacing.sm),
+                        _animatedItem(1, _buildWelcomeSection(c)),
+                        const SizedBox(height: AppSpacing.md),
+                        _animatedItem(2, _buildSearchBar(c)),
+                        const SizedBox(height: AppSpacing.md),
+                        _animatedItem(3, _buildProgressCard(c)),
+                        const SizedBox(height: AppSpacing.md),
+                        _animatedItem(4, _buildStatsSection(c)),
+                        const SizedBox(height: AppSpacing.xl),
+                        _animatedItem(5, _buildQuickServices(c)),
+                        const SizedBox(height: AppSpacing.xl),
+                        _animatedItem(6, _buildRecommendations(c)),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        PositionedDirectional(
-          start: 16,
-          bottom: _navClearance(context),
-          child: _buildFAB(c),
-        ),
-      ],
+          PositionedDirectional(
+            start: AppSpacing.md,
+            bottom: _navClearance(context),
+            child: _buildFAB(c),
+          ),
+        ],
+      ),
     );
   }
 
@@ -306,31 +295,30 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
   Widget _buildAppBar(AppColors c) {
     return Row(
       children: [
-        AppIconAction(
+        _glassIconAction(
+          c: c,
           icon: Icons.menu_rounded,
           tooltip: 'القائمة',
           onPressed: () => Scaffold.of(context).openDrawer(),
-          background: c.surface,
-          foreground: c.primaryText,
-          size: 44,
         ),
         const SizedBox(width: AppSpacing.xs),
-        AppIconAction(
+        _glassIconAction(
+          c: c,
           icon: Icons.notifications_outlined,
           tooltip: 'الإشعارات',
           badgeCount: 3,
           onPressed: () => context.push('/student/notifications'),
-          background: c.surface,
-          foreground: c.primaryText,
-          size: 44,
         ),
         const Spacer(),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: 14,
+            vertical: 8,
+          ),
           decoration: BoxDecoration(
             color: c.primary,
             borderRadius: BorderRadius.circular(AppRadius.pill),
-            boxShadow: AppShadows.soft(c),
+            boxShadow: AppShadows.glass(c),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -349,6 +337,42 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
           ),
         ),
       ],
+    );
+  }
+
+  Widget _glassIconAction({
+    required AppColors c,
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onPressed,
+    int badgeCount = 0,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          GlassCard(
+            onTap: onPressed,
+            semanticLabel: tooltip,
+            padding: EdgeInsets.zero,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Icon(icon, color: c.primaryText, size: 22),
+            ),
+          ),
+          if (badgeCount > 0)
+            PositionedDirectional(
+              top: -4,
+              end: -4,
+              child: IgnorePointer(
+                child: AppCountBadge(count: badgeCount, max: 9),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -392,7 +416,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w800,
-                            color: c.primaryText,
+                            color: c.textPrimary,
                             letterSpacing: -0.3,
                           ),
                           maxLines: 1,
@@ -419,14 +443,18 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpacing.sm),
             Container(
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                gradient: AppGradients.hero(c),
+                gradient: LinearGradient(
+                  begin: AlignmentDirectional.topStart,
+                  end: AlignmentDirectional.bottomEnd,
+                  colors: <Color>[c.primary, c.accent],
+                ),
                 borderRadius: BorderRadius.circular(16),
-                boxShadow: AppShadows.soft(c),
+                boxShadow: AppShadows.glass(c),
               ),
               child: Stack(
                 alignment: Alignment.center,
@@ -436,12 +464,12 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
                     color: c.onPrimary,
                     size: 24,
                   ),
-                  Positioned(
-                    top: 4,
-                    right: 4,
+                  PositionedDirectional(
+                    top: 5,
+                    start: 5,
                     child: Icon(
-                      Icons.star,
-                      color: c.accent,
+                      Icons.star_rounded,
+                      color: c.onPrimary.withValues(alpha: 0.9),
                       size: 10,
                     ),
                   ),
@@ -455,62 +483,70 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
   }
 
   Widget _buildSearchBar(AppColors c) {
-    return Semantics(
-      button: true,
-      label: 'اسأل المستشار الأكاديمي',
-      child: GestureDetector(
-        onTap: () => context.push('/chat'),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 52),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            color: c.surface,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: AppShadows.soft(c),
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.auto_awesome, color: c.primaryText, size: 20),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'اسأل NextStep AI عن أي تخصص أو مهارة...',
-                  style: TextStyle(fontSize: 13, color: c.textSecondary),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+    return GlassCard(
+      onTap: () => context.push('/chat'),
+      semanticLabel: 'اسأل المستشار الأكاديمي',
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: 16,
+        vertical: 14,
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 24),
+        child: Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: c.primarySoft,
+                borderRadius: BorderRadius.circular(10),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: c.primarySoft,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: c.success,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      'مستعد',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: c.primaryText,
-                      ),
-                    ),
-                  ],
-                ),
+              child: Icon(Icons.auto_awesome, color: c.primary, size: 18),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'اسأل NextStep AI عن أي تخصص أو مهارة...',
+                style: TextStyle(fontSize: 13, color: c.textSecondary),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: 9,
+                vertical: 4,
+              ),
+              decoration: BoxDecoration(
+                color: c.accentSoft,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: c.accent,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    'مستعد',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: c.accent,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -520,179 +556,142 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     final remaining =
         (_totalQuestions - _answeredQuestions).clamp(0, _totalQuestions);
     final isComplete = _assessmentCompleted;
-    return Container(
+    final double progress =
+        (_answeredQuestions / _totalQuestions).clamp(0.0, 1.0);
+
+    return GlassCard(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.centerRight,
-          end: Alignment.centerLeft,
-          colors: [c.primary, c.primaryContainer, c.purple],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: c.primary.withValues(alpha: 0.2),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Stack(
+      borderRadius: BorderRadius.circular(AppRadius.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Positioned(
-            left: -20,
-            bottom: -20,
-            width: 100,
-            height: 100,
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-          Positioned(
-            right: 0,
-            top: 0,
-            width: 80,
-            height: 80,
-            child: Container(
-              decoration: BoxDecoration(
-                color: c.success.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.flag_rounded,
-                          color: c.onPrimary,
-                          size: 14,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'محور المهارات التحليلية',
-                          style: TextStyle(
-                            color: c.onPrimary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    isComplete ? 'مكتمل' : 'باقي $remaining',
-                    style: TextStyle(
-                      color: c.onPrimary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                isComplete
-                    ? 'اكتمل تقييم الميول الأكاديمي'
-                    : 'استكمل تقييم الميول الأكاديمي',
-                style: TextStyle(
-                  color: c.onPrimary,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  height: 1.3,
+              Container(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
                 ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                isComplete
-                    ? 'يمكنك الآن مراجعة نتيجتك والتوصيات المبنية على إجاباتك.'
-                    : 'أكمل الأسئلة المتبقية لعرض توصيات مبنية على ميولك.',
-                style: TextStyle(
-                  color: c.onPrimary.withValues(alpha: 0.82),
-                  fontSize: 13,
-                  height: 1.5,
+                decoration: BoxDecoration(
+                  color: c.primarySoft,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Flexible(
-                    child: Semantics(
-                      button: true,
-                      label: isComplete
-                          ? 'عرض نتيجة التقييم'
-                          : 'متابعة التقييم الآن',
-                      child: GestureDetector(
-                        onTap: () => _changeTab(1),
-                        child: Container(
-                          constraints: const BoxConstraints(minHeight: 44),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: c.surface,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  isComplete
-                                      ? 'عرض نتيجة التقييم'
-                                      : 'متابعة التقييم الآن',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: c.primaryText,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Icon(
-                                Icons.arrow_forward_ios_rounded,
-                                color: c.primaryText,
-                                size: 14,
-                              ),
-                            ],
-                          ),
-                        ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.flag_rounded,
+                      color: c.primary,
+                      size: 14,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      'محور المهارات التحليلية',
+                      style: TextStyle(
+                        color: c.primaryText,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: isComplete ? c.successSoft : c.accentSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                child: Text(
+                  isComplete ? 'مكتمل' : 'باقي $remaining',
+                  style: TextStyle(
+                    color: isComplete ? c.success : c.accent,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    '$_answeredQuestions من $_totalQuestions مكتملة',
-                    style: TextStyle(
-                      color: c.onPrimary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
+          ),
+          const SizedBox(height: 14),
+          Text(
+            isComplete
+                ? 'اكتمل تقييم الميول الأكاديمي'
+                : 'استكمل تقييم الميول الأكاديمي',
+            style: TextStyle(
+              color: c.textPrimary,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              height: 1.3,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            isComplete
+                ? 'يمكنك الآن مراجعة نتيجتك والتوصيات المبنية على إجاباتك.'
+                : 'أكمل الأسئلة المتبقية لعرض توصيات مبنية على ميولك.',
+            style: TextStyle(
+              color: c.textSecondary,
+              fontSize: 13,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Text(
+                '$_answeredQuestions من $_totalQuestions مكتملة',
+                style: TextStyle(
+                  color: c.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '$_assessmentPercent%',
+                style: TextStyle(
+                  color: c.primary,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            child: Container(
+              height: 8,
+              width: double.infinity,
+              color: c.surfaceAlt,
+              child: FractionallySizedBox(
+                alignment: AlignmentDirectional.centerStart,
+                widthFactor: progress,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: AlignmentDirectional.centerStart,
+                      end: AlignmentDirectional.centerEnd,
+                      colors: <Color>[c.primary, c.accent],
+                    ),
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          AppPrimaryButton(
+            label: isComplete ? 'عرض نتيجة التقييم' : 'متابعة التقييم الآن',
+            icon: Icons.arrow_back_ios_new_rounded,
+            compact: true,
+            fullWidth: true,
+            onPressed: () => _changeTab(1),
           ),
         ],
       ),
@@ -709,7 +708,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
           c: c,
           icon: Icons.school_rounded,
           iconBg: c.primarySoft,
-          iconColor: c.primaryText,
+          iconColor: c.primary,
           value: '--',
           label: 'المعدل التراكمي',
           badge: 'غير محدد',
@@ -719,21 +718,21 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
         _statCard(
           c: c,
           icon: Icons.insights_rounded,
-          iconBg: c.surfaceAlt,
-          iconColor: c.purple,
+          iconBg: c.accentSoft,
+          iconColor: c.accent,
           value: '$_assessmentPercent%',
           label: 'اكتمال التقييم',
           progress: _assessmentPercent / 100,
-          progressColor: c.purple,
+          progressColor: c.accent,
         ),
         _statCard(
           c: c,
           icon: Icons.auto_graph_rounded,
           iconBg: c.primarySoft,
-          iconColor: c.primaryText,
+          iconColor: c.primary,
           value: '4',
           label: 'تخصص ملائم',
-          dot: c.purple,
+          dot: c.accent,
         ),
       ],
     );
@@ -753,45 +752,55 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     Color? progressColor,
     Color? dot,
   }) {
-    return AppCard(
-      padding: const EdgeInsets.all(14),
+    return GlassCard(
+      padding: const EdgeInsets.all(12),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                width: 32,
-                height: 32,
+                width: 30,
+                height: 30,
                 decoration: BoxDecoration(
                   color: iconBg,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, color: iconColor, size: 18),
+                child: Icon(icon, color: iconColor, size: 17),
               ),
-              const Spacer(),
+              const SizedBox(width: 6),
               if (badge != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: badgeBg,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    badge,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: badgeColor,
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Container(
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        horizontal: 5,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: badgeBg,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        badge,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: badgeColor,
+                        ),
+                      ),
                     ),
                   ),
                 )
-              else if (progress != null)
-                _miniProgress(progress, progressColor ?? c.purple, c)
-              else if (dot != null)
+              else if (progress != null) ...[
+                const Spacer(),
+                _miniProgress(progress, progressColor ?? c.accent, c),
+              ] else if (dot != null) ...[
+                const Spacer(),
                 Container(
                   width: 8,
                   height: 8,
@@ -800,6 +809,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
                     shape: BoxShape.circle,
                   ),
                 ),
+              ],
             ],
           ),
           const SizedBox(height: 10),
@@ -816,7 +826,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
           Text(
             label,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 12.5,
               fontWeight: FontWeight.w500,
               color: c.textSecondary,
             ),
@@ -854,7 +864,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppSectionHeader(
+        const AppSectionHeader(
           title: 'الخدمات السريعة',
           subtitle: 'أدوات التوجيه الذكية المدعومة بالذكاء الاصطناعي',
           trailing: AppBadge(
@@ -871,7 +881,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
                 c: c,
                 icon: Icons.psychology_rounded,
                 gradient: [c.primarySoft, c.surfaceAlt],
-                iconColor: c.primaryText,
+                iconColor: c.primary,
                 title: 'التقييم الذكي',
                 subtitle: 'تحليل الميول والقدرات عبر 6 أسئلة قصيرة',
                 badge: 'نشط الآن',
@@ -885,11 +895,11 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
               child: _serviceCard(
                 c: c,
                 icon: Icons.dashboard_customize_rounded,
-                gradient: [c.successSoft, c.surfaceAlt],
-                iconColor: c.success,
+                gradient: [c.accentSoft, c.surfaceAlt],
+                iconColor: c.accent,
                 title: 'التوصيات الأكاديمية',
                 subtitle: 'استكشف الجامعات والمسارات المطابقة لمعدلك',
-                dotColor: c.success,
+                dotColor: c.accent,
                 onTap: () => _changeTab(2),
               ),
             ),
@@ -902,13 +912,13 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
               child: _serviceCard(
                 c: c,
                 icon: Icons.smart_toy_rounded,
-                gradient: [c.surfaceAlt, c.surface],
-                iconColor: c.purple,
+                gradient: [c.infoSoft, c.surfaceAlt],
+                iconColor: c.info,
                 title: 'المستشار الفوري',
                 subtitle: 'محادثة تفاعلية فورية لإجابة استفساراتك',
-                badge: 'مستشار 24/7',
-                badgeColor: c.purple,
-                badgeBg: c.surfaceAlt,
+                badge: '24/7',
+                badgeColor: c.info,
+                badgeBg: c.infoSoft,
                 onTap: () => context.push('/chat'),
               ),
             ),
@@ -917,12 +927,12 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
               child: _serviceCard(
                 c: c,
                 icon: Icons.badge_rounded,
-                gradient: [c.purpleSoft, c.surfaceAlt],
+                gradient: [c.primarySoft, c.accentSoft],
                 iconColor: c.primary,
                 title: 'الملف الأكاديمي',
                 subtitle: 'سجل المهارات والشهادات والنتائج',
                 trailingIcon: Icons.verified_user_rounded,
-                trailingColor: c.textSecondary,
+                trailingColor: c.accent,
                 onTap: () => _changeTab(3),
               ),
             ),
@@ -947,94 +957,83 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     Color? trailingColor,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
+    return GlassCard(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: c.surface,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: c.primary.withValues(alpha: 0.04),
-              blurRadius: 20,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topRight,
-                      end: Alignment.bottomLeft,
-                      colors: gradient,
-                    ),
-                    borderRadius: BorderRadius.circular(14),
+      semanticLabel: title,
+      padding: const EdgeInsets.all(16),
+      borderRadius: BorderRadius.circular(AppRadius.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: AlignmentDirectional.topStart,
+                    end: AlignmentDirectional.bottomEnd,
+                    colors: gradient,
                   ),
-                  child: Icon(icon, color: iconColor, size: 24),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                const Spacer(),
-                if (badge != null)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: badgeBg,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      badge,
-                      style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700,
-                        color: badgeColor,
-                      ),
-                    ),
-                  )
-                else if (dotColor != null)
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: dotColor,
-                      shape: BoxShape.circle,
-                    ),
-                  )
-                else if (trailingIcon != null)
-                  Icon(trailingIcon, color: trailingColor, size: 18),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: c.textPrimary,
+                child: Icon(icon, color: iconColor, size: 23),
               ),
+              const Spacer(),
+              if (badge != null)
+                Container(
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: badgeBg,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    badge,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      color: badgeColor,
+                    ),
+                  ),
+                )
+              else if (dotColor != null)
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: dotColor,
+                    shape: BoxShape.circle,
+                  ),
+                )
+              else if (trailingIcon != null)
+                Icon(trailingIcon, color: trailingColor, size: 18),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: c.textPrimary,
             ),
-            const SizedBox(height: 4),
-            Text(
-              subtitle,
-              style: TextStyle(
-                fontSize: 11,
-                color: c.textSecondary,
-                height: 1.4,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            style: TextStyle(
+              fontSize: 11.5,
+              color: c.textSecondary,
+              height: 1.45,
             ),
-          ],
-        ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }
@@ -1045,26 +1044,34 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
       children: [
         Row(
           children: [
-            Text(
-              'توصيات مقترحة لك',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: c.textPrimary,
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      'توصيات مقترحة لك',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w800,
+                        color: c.textPrimary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  const SampleDataBadge(),
+                ],
               ),
             ),
-            const SizedBox(width: 6),
-            Icon(Icons.arrow_back_ios_new_rounded, color: c.primary, size: 18),
             const SizedBox(width: 8),
-            const SampleDataBadge(),
-            const Spacer(),
             GestureDetector(
               onTap: () => _changeTab(2),
               child: Text(
                 'عرض الكل',
                 style: TextStyle(
                   fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                   color: c.primary,
                 ),
               ),
@@ -1075,12 +1082,13 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
         _recommendationItem(
           c: c,
           icon: Icons.memory_rounded,
-          iconBg: c.surfaceAlt,
+          iconBg: c.primarySoft,
           iconColor: c.primary,
           title: 'هندسة الذكاء الاصطناعي',
           subtitle: 'كلية علوم الحاسب والمعلومات',
           matchPercent: 98,
-          badgeText: '🔥 عالي الطلب في سوق العمل',
+          badgeText: 'عالي الطلب في سوق العمل',
+          badgeIcon: Icons.local_fire_department_rounded,
           badgeColor: c.primary,
           badgeBg: c.primarySoft,
           tags: ['4 سنوات', 'جامعة الملك سعود'],
@@ -1090,14 +1098,15 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
         _recommendationItem(
           c: c,
           icon: Icons.shield_rounded,
-          iconBg: c.surfaceAlt,
-          iconColor: c.purple,
+          iconBg: c.accentSoft,
+          iconColor: c.accent,
           title: 'الأمن السيبراني والشبكات',
           subtitle: 'كلية تقنية المعلومات',
           matchPercent: 94,
-          badgeText: '🛡️ مسار مستقبلي واعد',
-          badgeColor: c.purple,
-          badgeBg: c.surfaceAlt,
+          badgeText: 'مسار مستقبلي واعد',
+          badgeIcon: Icons.verified_user_rounded,
+          badgeColor: c.accent,
+          badgeBg: c.accentSoft,
           tags: ['4 سنوات', 'جامعة الملك عبدالعزيز'],
           tagIcons: [Icons.schedule_rounded, Icons.location_on_rounded],
         ),
@@ -1105,12 +1114,13 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
         _recommendationItem(
           c: c,
           icon: Icons.query_stats_rounded,
-          iconBg: c.surfaceAlt,
+          iconBg: c.successSoft,
           iconColor: c.success,
           title: 'علم البيانات وتحليل النظم',
           subtitle: 'كلية العلوم وهندسة الحاسب',
           matchPercent: 89,
-          badgeText: '📈 متزايد في قطاع الأعمال',
+          badgeText: 'متزايد في قطاع الأعمال',
+          badgeIcon: Icons.trending_up_rounded,
           badgeColor: c.success,
           badgeBg: c.successSoft,
           tags: ['4 سنوات'],
@@ -1129,12 +1139,13 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     required String subtitle,
     required int matchPercent,
     required String badgeText,
+    required IconData badgeIcon,
     required Color badgeColor,
     required Color badgeBg,
     required List<String> tags,
     required List<IconData> tagIcons,
   }) {
-    return GestureDetector(
+    return GlassCard(
       onTap: () => context.push(
         '/student/major-detail',
         extra: <String, dynamic>{
@@ -1147,77 +1158,73 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
           'description': badgeText,
         },
       ),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: c.surface,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: c.primary.withValues(alpha: 0.06),
-              blurRadius: 24,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: iconBg,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(icon, color: iconColor, size: 24),
+      semanticLabel: title,
+      padding: const EdgeInsets.all(16),
+      borderRadius: BorderRadius.circular(AppRadius.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: iconBg,
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: c.textPrimary,
-                        ),
+                child: Icon(icon, color: iconColor, size: 24),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: c.textPrimary,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: c.textSecondary,
-                        ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: c.textSecondary,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                _matchBadge(c: c, percent: matchPercent, color: iconColor),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                _tag(c: c, text: badgeText, color: badgeColor, bg: badgeBg),
-                for (int i = 0; i < tags.length; i++)
-                  _tag(
-                    c: c,
-                    text: tags[i],
-                    color: c.textSecondary,
-                    bg: c.surfaceAlt,
-                    icon: tagIcons[i],
-                  ),
-              ],
-            ),
-          ],
-        ),
+              ),
+              _matchBadge(c: c, percent: matchPercent, color: iconColor),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              _tag(
+                c: c,
+                text: badgeText,
+                color: badgeColor,
+                bg: badgeBg,
+                icon: badgeIcon,
+              ),
+              for (int i = 0; i < tags.length; i++)
+                _tag(
+                  c: c,
+                  text: tags[i],
+                  color: c.textSecondary,
+                  bg: c.surfaceAlt,
+                  icon: tagIcons[i],
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -1235,9 +1242,9 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: color.withValues(alpha: 0.25),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: color.withValues(alpha: 0.22),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -1246,8 +1253,8 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
         children: [
           Text(
             '$percent%',
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: c.onPrimary,
               fontSize: 15,
               fontWeight: FontWeight.w800,
               height: 1.1,
@@ -1256,9 +1263,9 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
           Text(
             'توافق',
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.75),
-              fontSize: 8,
-              fontWeight: FontWeight.w500,
+              color: c.onPrimary.withValues(alpha: 0.8),
+              fontSize: 9,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -1274,7 +1281,10 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
     IconData? icon,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: 10,
+        vertical: 5,
+      ),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(12),
@@ -1300,41 +1310,38 @@ class _StudentHomeScreenState extends State<StudentHomeScreen>
   }
 
   Widget _buildFAB(AppColors c) {
-    return GestureDetector(
-      onTap: () => _changeTab(1),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [c.primary, c.primaryContainer, c.purple],
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: c.primary.withValues(alpha: 0.28),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
           ),
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: [
-            BoxShadow(
-              color: c.primary.withValues(alpha: 0.4),
-              blurRadius: 28,
-              offset: const Offset(0, 8),
-            ),
-          ],
+        ],
+      ),
+      child: FilledButton.icon(
+        onPressed: () => _changeTab(1),
+        style: FilledButton.styleFrom(
+          backgroundColor: c.primary,
+          foregroundColor: c.onPrimary,
+          minimumSize: const Size(0, 48),
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: 20,
+            vertical: 12,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+          ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.psychology_rounded,
-              color: Colors.white,
-              size: 20,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              'ابدأ التقييم الذكي',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
+        icon: const Icon(Icons.psychology_rounded, size: 20),
+        label: const Text(
+          'ابدأ التقييم الذكي',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );
