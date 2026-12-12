@@ -20,12 +20,14 @@ class ScreenshotSpec {
   const ScreenshotSpec({
     required this.name,
     required this.builder,
+    this.beforePump,
     this.beforeCapture,
     this.themes = const <ThemeMode>[ThemeMode.light, ThemeMode.dark],
   });
 
   final String name;
   final Widget Function() builder;
+  final Future<void> Function()? beforePump;
   final Future<void> Function(WidgetTester tester)? beforeCapture;
   final List<ThemeMode> themes;
 }
@@ -163,6 +165,18 @@ class ScreenshotHarness {
     }
   }
 
+  static Future<void> seedAssessment({
+    required int answeredCount,
+    required bool completed,
+  }) async {
+    final Box<dynamic> assessmentBox = Hive.box<dynamic>('assessment_cache');
+    final Map<String, int> answers = <String, int>{
+      for (int i = 1; i <= answeredCount; i++) 'q$i': 4 + (i % 2),
+    };
+    await assessmentBox.put('answers', answers);
+    await assessmentBox.put('completed', completed);
+  }
+
   static Future<void> _capture(
     WidgetTester tester,
     ScreenshotSpec spec,
@@ -170,6 +184,10 @@ class ScreenshotHarness {
     String themeName,
   ) async {
     StudentMainScreen.tabNotifier.value = 0;
+
+    if (spec.beforePump != null) {
+      await tester.runAsync(spec.beforePump!);
+    }
 
     tester.view.physicalSize = phoneLogicalSize * devicePixelRatio;
     tester.view.devicePixelRatio = devicePixelRatio;

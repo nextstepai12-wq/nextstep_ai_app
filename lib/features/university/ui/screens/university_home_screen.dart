@@ -214,6 +214,7 @@ class _UniversityHomeScreenState extends State<UniversityHomeScreen>
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: c.background,
+        extendBody: true,
         body: Stack(
           children: <Widget>[
             Positioned(
@@ -410,13 +411,24 @@ class _HeaderCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(
-                        '$greeting ☀️',
-                        style: TextStyle(
-                          fontFamily: AppTheme.fontFamily,
-                          fontSize: 12,
-                          color: Colors.white.withValues(alpha: 0.85),
-                        ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(
+                            greeting,
+                            style: TextStyle(
+                              fontFamily: AppTheme.fontFamily,
+                              fontSize: 12,
+                              color: Colors.white.withValues(alpha: 0.85),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Icon(
+                            Icons.wb_sunny_rounded,
+                            size: 14,
+                            color: Colors.white.withValues(alpha: 0.9),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -785,14 +797,25 @@ class _TopProgramCard extends StatelessWidget {
                               color: c.success,
                               borderRadius: BorderRadius.circular(50),
                             ),
-                            child: Text(
-                              '↑ ${data.growth}',
-                              style: const TextStyle(
-                                fontFamily: AppTheme.fontFamily,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                const Icon(
+                                  Icons.arrow_upward_rounded,
+                                  size: 11,
+                                  color: Colors.white,
+                                ),
+                                const SizedBox(width: 2),
+                                Text(
+                                  data.growth,
+                                  style: const TextStyle(
+                                    fontFamily: AppTheme.fontFamily,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),

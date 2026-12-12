@@ -10,7 +10,11 @@ import 'package:nextstep_ai_app/core/helpers/session_helper.dart';
 import 'package:nextstep_ai_app/core/helpers/token_manager.dart';
 
 class StudentMainScreen extends StatefulWidget {
-  const StudentMainScreen({super.key});
+  const StudentMainScreen({super.key, this.homeOverride});
+
+  /// Optional replacement for the default [StudentHomeScreen] tab (used to
+  /// preview candidate home variants inside the real student shell).
+  final Widget? homeOverride;
 
   static final ValueNotifier<int> tabNotifier = ValueNotifier<int>(0);
 
@@ -23,8 +27,8 @@ class _StudentMainScreenState extends State<StudentMainScreen> {
   String _userName = '';
   String _userEmail = '';
 
-  final List<Widget> _screens = [
-    const StudentHomeScreen(),
+  late final List<Widget> _screens = <Widget>[
+    widget.homeOverride ?? const StudentHomeScreen(),
     const AssessmentScreen(),
     const RecommendationsScreen(),
     const ProfileScreen(),
