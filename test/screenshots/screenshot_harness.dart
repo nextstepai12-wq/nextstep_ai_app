@@ -23,6 +23,9 @@ class ScreenshotSpec {
     this.beforePump,
     this.beforeCapture,
     this.themes = const <ThemeMode>[ThemeMode.light, ThemeMode.dark],
+    this.settle = true,
+    this.pumpDuration = const Duration(milliseconds: 600),
+    this.settleDelay = const Duration(milliseconds: 50),
   });
 
   final String name;
@@ -30,6 +33,17 @@ class ScreenshotSpec {
   final Future<void> Function()? beforePump;
   final Future<void> Function(WidgetTester tester)? beforeCapture;
   final List<ThemeMode> themes;
+
+  /// Set to false for screens with repeating/ambient animations (e.g. pulse
+  /// dots or continuous controllers) where [WidgetTester.pumpAndSettle] would
+  /// time out.
+  final bool settle;
+
+  /// Total virtual time to pump when [settle] is false.
+  final Duration pumpDuration;
+
+  /// Real async wait after pumping so Hive/SharedPreferences futures resolve.
+  final Duration settleDelay;
 }
 
 class ScreenshotHarness {
@@ -58,6 +72,44 @@ class ScreenshotHarness {
 
     final Box<dynamic> assessmentBox =
         await Hive.openBox<dynamic>('assessment_cache');
+    await assessmentBox.put('questions', <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 1,
+        'question_text':
+            'إلى أي مدى تجد نفسك مستمتعاً عند تفكيك المشكلات المعقدة وتصميم خطوات خوارزمية لحلها؟',
+        'dimension': 'programming',
+      },
+      <String, dynamic>{
+        'id': 2,
+        'question_text':
+            'كم تستمتع بحل المعادلات الرياضية واستكشاف الأنماط الكمية والمنطقية؟',
+        'dimension': 'math',
+      },
+      <String, dynamic>{
+        'id': 3,
+        'question_text':
+            'ما مدى راحتك في التواصل مع الآخرين وتقديم الأفكار والإقناع في بيئة عمل مشتركة؟',
+        'dimension': 'communication',
+      },
+      <String, dynamic>{
+        'id': 4,
+        'question_text':
+            'إلى أي مدى تشعر بالفضول لاكتشاف معلومات جديدة والتحقق منها بشكل علمي منهجي؟',
+        'dimension': 'research',
+      },
+      <String, dynamic>{
+        'id': 5,
+        'question_text':
+            'كم تستمتع بتطبيق المعرفة عملياً وحل المشكلات الواقعية بيديك؟',
+        'dimension': 'practical',
+      },
+      <String, dynamic>{
+        'id': 6,
+        'question_text':
+            'ما مدى ميلك لتنظيم المهام وقيادة الفرق واتخاذ القرارات الاستراتيجية؟',
+        'dimension': 'management',
+      },
+    ]);
     await assessmentBox.put('answers', <String, int>{
       'q1': 4,
       'q2': 5,
@@ -72,15 +124,190 @@ class ScreenshotHarness {
 
     await Hive.openBox<dynamic>('training_cache');
 
+    final Box<dynamic> usersBox = await Hive.openBox<dynamic>('users_cache');
+    await usersBox.put('users', <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 'u-1',
+        'name': 'أحمد العتيبي',
+        'email': 'ahmad@nextstep.ai',
+        'role': 'student',
+        'email_confirmed': true,
+        'created_at': '2026-11-28T10:00:00Z',
+      },
+      <String, dynamic>{
+        'id': 'u-2',
+        'name': 'سارة الحربي',
+        'email': 'sara@nextstep.ai',
+        'role': 'student',
+        'email_confirmed': true,
+        'created_at': '2026-12-01T14:30:00Z',
+      },
+      <String, dynamic>{
+        'id': 'u-3',
+        'name': 'جامعة الملك سعود',
+        'email': 'admissions@ksu.edu.sa',
+        'role': 'university',
+        'email_confirmed': true,
+        'created_at': '2026-12-04T09:15:00Z',
+      },
+      <String, dynamic>{
+        'id': 'u-4',
+        'name': 'خالد المنصور',
+        'email': 'khalid@nextstep.ai',
+        'role': 'admin',
+        'email_confirmed': false,
+        'created_at': '2026-12-10T16:45:00Z',
+      },
+    ]);
+
+    final Box<dynamic> universitiesBox =
+        await Hive.openBox<dynamic>('universities_cache');
+    await universitiesBox.put('universities', <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 'uni-1',
+        'name': 'جامعة الملك سعود',
+        'location': 'الرياض، المملكة العربية السعودية',
+        'email': 'info@ksu.edu.sa',
+        'phone': '+966114670000',
+        'website_url': 'https://ksu.edu.sa',
+        'status': 'active',
+        'students_count': 4200,
+        'programs_count': 18,
+      },
+      <String, dynamic>{
+        'id': 'uni-2',
+        'name': 'جامعة الملك عبدالعزيز',
+        'location': 'جدة، المملكة العربية السعودية',
+        'email': 'info@kau.edu.sa',
+        'phone': '+966126400000',
+        'website_url': 'https://kau.edu.sa',
+        'status': 'active',
+        'students_count': 3650,
+        'programs_count': 14,
+      },
+      <String, dynamic>{
+        'id': 'uni-3',
+        'name': 'جامعة العلوم والتكنولوجيا',
+        'location': 'الدمام، المملكة العربية السعودية',
+        'email': 'contact@ust.edu.sa',
+        'phone': '+966138000000',
+        'website_url': 'https://ust.edu.sa',
+        'status': 'pending',
+        'students_count': 1250,
+        'programs_count': 8,
+      },
+    ]);
+
+    final Box<dynamic> notificationsBox =
+        await Hive.openBox<dynamic>('notifications_cache');
+    await notificationsBox.put('notifications', <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 'n-1',
+        'title': 'طلب اعتماد جامعة جديدة',
+        'message': 'تقدمت جامعة العلوم والتكنولوجيا بطلب اعتماد الحساب.',
+        'status': 'غير مقروء',
+        'target': 'الإدارة',
+        'created_at': '2026-12-12T10:30:00Z',
+      },
+      <String, dynamic>{
+        'id': 'n-2',
+        'title': 'تحديث نموذج التوصيات الذكي',
+        'message': 'تم نشر النسخة المحدثة من خوارزمية مطابقة الميول بنجاح.',
+        'status': 'مقروء',
+        'target': 'الجميع',
+        'created_at': '2026-12-11T18:00:00Z',
+      },
+    ]);
+
+    final Box<dynamic> adminProfileBox =
+        await Hive.openBox<dynamic>('admin_profile_cache');
+    await adminProfileBox.put('profile', <String, dynamic>{
+      'name': 'أحمد العتيبي',
+      'email': 'ahmad@nextstep.ai',
+      'phone': '+966 55 123 4567',
+      'created_at': '2026-01-15',
+    });
+
+    final Box<dynamic> programsBox =
+        await Hive.openBox<dynamic>('programs_cache');
+    await programsBox.put('programs', <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 'prog-1',
+        'university_id': 'uni-1',
+        'name': 'هندسة الذكاء الاصطناعي',
+        'type': 'بكالوريوس',
+        'duration': 4,
+        'description': 'برنامج متكامل في تعلم الآلة والأنظمة الذكية.',
+        'is_active': true,
+      },
+      <String, dynamic>{
+        'id': 'prog-2',
+        'university_id': 'uni-2',
+        'name': 'الأمن السيبراني والشبكات',
+        'type': 'بكالوريوس',
+        'duration': 4,
+        'description': 'تأهيل متخصصين في حماية الأنظمة والشبكات.',
+        'is_active': true,
+      },
+      <String, dynamic>{
+        'id': 'prog-3',
+        'university_id': 'uni-3',
+        'name': 'علم البيانات وتحليل النظم',
+        'type': 'ماجستير',
+        'duration': 2,
+        'description': 'تحليل البيانات الضخمة وبناء النماذج التنبؤية.',
+        'is_active': true,
+      },
+    ]);
+
+    final Box<dynamic> llmBox =
+        await Hive.openBox<dynamic>('llm_usage_cache');
+    await llmBox.put('usage', <String, dynamic>{
+      'total_calls': 12480,
+      'estimated_cost': 48.75,
+      'calls_today': 420,
+      'calls_this_month': 9850,
+      'daily_limit': 1000,
+      'monthly_limit': 30000,
+      'chart_data': <Map<String, dynamic>>[
+        <String, dynamic>{'label': 'السبت', 'calls': 310},
+        <String, dynamic>{'label': 'الأحد', 'calls': 420},
+        <String, dynamic>{'label': 'الإثنين', 'calls': 390},
+        <String, dynamic>{'label': 'الثلاثاء', 'calls': 510},
+        <String, dynamic>{'label': 'الأربعاء', 'calls': 460},
+      ],
+      'recent_queries': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'user': 'أحمد العتيبي',
+          'query': 'ما أفضل تخصصات الذكاء الاصطناعي في السعودية؟',
+          'tokens': 640,
+          'cost': 0.004,
+          'timestamp': '2026-12-12 11:30',
+        },
+        <String, dynamic>{
+          'user': 'سارة الحربي',
+          'query': 'مقارنة بين هندسة البرمجيات وعلوم الحاسب',
+          'tokens': 520,
+          'cost': 0.003,
+          'timestamp': '2026-12-12 10:15',
+        },
+      ],
+    });
+
+    await Hive.openBox<dynamic>('pending_sync');
     await _loadFonts();
   }
 
   static Future<void> tearDownAll() async {
-    await Hive.close();
+    try {
+      await Hive.close().timeout(const Duration(seconds: 3));
+    } catch (_) {}
     final Directory? dir = _hiveTempDir;
     _hiveTempDir = null;
     if (dir != null && dir.existsSync()) {
-      await dir.delete(recursive: true);
+      try {
+        await dir.delete(recursive: true);
+      } catch (_) {}
     }
   }
 
@@ -227,13 +454,29 @@ class ScreenshotHarness {
       );
 
       await tester.runAsync(() async {
-        await Future<void>.delayed(const Duration(milliseconds: 50));
+        await Future<void>.delayed(spec.settleDelay);
       });
-      await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+      if (spec.settle) {
+        await tester.pumpAndSettle(const Duration(milliseconds: 100));
+      } else {
+        const int steps = 8;
+        final Duration stepDuration = Duration(
+          milliseconds:
+              (spec.pumpDuration.inMilliseconds / steps).round().clamp(16, 250),
+        );
+        for (int i = 0; i < steps; i++) {
+          await tester.pump(stepDuration);
+        }
+      }
 
       if (spec.beforeCapture != null) {
         await spec.beforeCapture!(tester);
-        await tester.pumpAndSettle(const Duration(milliseconds: 100));
+        if (spec.settle) {
+          await tester.pumpAndSettle(const Duration(milliseconds: 100));
+        } else {
+          await tester.pump(const Duration(milliseconds: 250));
+        }
       }
 
       expect(tester.takeException(), isNull);
@@ -243,6 +486,8 @@ class ScreenshotHarness {
         matchesGoldenFile('goldens/${spec.name}_$themeName.png'),
       );
     } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
       debugDisableShadows = previousDisableShadows;
     }
   }

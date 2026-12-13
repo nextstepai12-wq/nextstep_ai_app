@@ -11,6 +11,7 @@ on:
       - 'lib/**'
       - 'assets/**'
       - 'test/screenshots/**'
+      - 'tool/build_ui_gallery.py'
       - '.github/workflows/ui-screenshots.yml'
   pull_request:
     branches:
@@ -20,13 +21,17 @@ on:
       - 'lib/**'
       - 'assets/**'
       - 'test/screenshots/**'
+      - 'tool/build_ui_gallery.py'
       - '.github/workflows/ui-screenshots.yml'
+
+permissions:
+  contents: read
 
 jobs:
   screenshots:
-    name: Generate UI Screenshots
+    name: Generate UI Screenshots Bundle
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -39,26 +44,40 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Install dependencies
+      - name: Setup Python & Pillow for PDF bundle
+        run: python3 -m pip install --quiet pillow
+
+      - name: Install Flutter dependencies
         run: flutter pub get
 
-      - name: Render UI screenshots
+      - name: Render all UI screenshots
         run: flutter test --update-goldens test/screenshots/capture_screenshots.dart
 
-      - name: Summarize generated screenshots
+      - name: Build single-file HTML gallery & multi-page PDF
         run: |
-          {
-            echo "## Generated UI Screenshots"
-            echo ""
-            for f in test/screenshots/goldens/*.png; do
-              echo "- \`$(basename "$f")\` ($(wc -c < "$f") bytes)"
-            done
-          } >> "$GITHUB_STEP_SUMMARY"
+          python3 tool/build_ui_gallery.py \
+            --input test/screenshots/goldens \
+            --output build/ui_gallery
+          mkdir -p build/ui_gallery/png
+          cp test/screenshots/goldens/*.png build/ui_gallery/png/
 
-      - name: Upload UI screenshots artifact
+      - name: Write workflow summary
+        run: cat build/ui_gallery/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload single-file UI showcase (HTML + PDF)
         uses: actions/upload-artifact@v4
         with:
-          name: ui-screenshots
-          path: test/screenshots/goldens/*.png
+          name: ui-showcase-files
+          path: |
+            build/ui_gallery/ui-gallery.html
+            build/ui_gallery/ui-screenshots.pdf
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload full UI screenshots archive (HTML + PDF + all PNGs)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots-all
+          path: build/ui_gallery/
           retention-days: 30
           if-no-files-found: error
