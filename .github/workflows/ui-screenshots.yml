@@ -5,11 +5,28 @@ on:
   push:
     branches:
       - ui/glass
+      - develop
+      - main
+    paths:
+      - 'lib/**'
+      - 'assets/**'
+      - 'test/screenshots/**'
+      - '.github/workflows/ui-screenshots.yml'
+  pull_request:
+    branches:
+      - develop
+      - main
+    paths:
+      - 'lib/**'
+      - 'assets/**'
+      - 'test/screenshots/**'
+      - '.github/workflows/ui-screenshots.yml'
 
 jobs:
   screenshots:
     name: Generate UI Screenshots
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -18,7 +35,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.44.6'
+          flutter-version: '3.50.0'
           channel: 'stable'
           cache: true
 
@@ -28,9 +45,20 @@ jobs:
       - name: Render UI screenshots
         run: flutter test --update-goldens test/screenshots/capture_screenshots.dart
 
+      - name: Summarize generated screenshots
+        run: |
+          {
+            echo "## Generated UI Screenshots"
+            echo ""
+            for f in test/screenshots/goldens/*.png; do
+              echo "- \`$(basename "$f")\` ($(wc -c < "$f") bytes)"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload UI screenshots artifact
         uses: actions/upload-artifact@v4
         with:
           name: ui-screenshots
           path: test/screenshots/goldens/*.png
+          retention-days: 30
           if-no-files-found: error
