@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
-import 'package:nextstep_ai_app/core/widgets/app_badge.dart';
 import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
 import 'package:nextstep_ai_app/core/widgets/app_card.dart';
 import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
 import 'package:nextstep_ai_app/core/widgets/app_states.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 
 import '../widgets/training_center_drawer.dart';
 
@@ -99,12 +99,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final int unreadCount =
         _notifications.where((n) => n['isRead'] == false).length;
 
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: c.background,
+      backgroundColor: isDark ? c.background : GlassBackground.lightCanvas,
       drawer: const TrainingCenterDrawer(),
-      body: Column(
-        children: <Widget>[
+      body: GlassBackground(
+        showTopCircle: false,
+        child: Column(
+          children: <Widget>[
           AppPageHeader(
             title: 'الإشعارات',
             subtitle: unreadCount > 0
@@ -145,6 +148,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           const SizedBox(height: AppSpacing.xs),
           Expanded(child: _buildNotificationsList(context)),
         ],
+        ),
       ),
     );
   }

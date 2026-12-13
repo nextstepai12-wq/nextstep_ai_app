@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../data/models/instructor_model.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import '../theme/training_colors.dart';
 import '../widgets/training_center_drawer.dart';
 
@@ -156,15 +157,12 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
       builder: (ctx) {
         return Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: TrainingColors.glassFill,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-            boxShadow: const [
-              BoxShadow(
-                color: Colors.black26,
-                blurRadius: 20,
-                offset: Offset(0, -4),
-              ),
-            ],
+            border: const Border(
+              top: BorderSide(color: TrainingColors.glassBorder),
+            ),
+            boxShadow: TrainingColors.cardShadow,
           ),
           padding: EdgeInsets.all(20.r),
           child: Column(
@@ -551,13 +549,18 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
   @override
   Widget build(BuildContext context) {
     final filteredList = _filteredInstructors;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: TrainingColors.background,
+      backgroundColor: isDark
+          ? Theme.of(context).colorScheme.surface
+          : GlassBackground.lightCanvas,
       drawer: const TrainingCenterDrawer(),
-      body: Stack(
-        children: [
+      body: GlassBackground(
+        showTopCircle: false,
+        child: Stack(
+          children: [
           Column(
             children: [
               SizedBox(height: MediaQuery.of(context).padding.top),
@@ -636,6 +639,7 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
             ),
           ),
         ],
+        ),
       ),
     );
   }
@@ -651,8 +655,11 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
               width: 40.w,
               height: 40.h,
               decoration: const BoxDecoration(
-                color: Colors.white,
+                color: TrainingColors.glassFill,
                 shape: BoxShape.circle,
+                border: Border.fromBorderSide(
+                  BorderSide(color: TrainingColors.glassBorder),
+                ),
                 boxShadow: TrainingColors.softShadow,
               ),
               child: const Icon(Icons.chevron_right_rounded,
@@ -724,8 +731,11 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
               width: 40.w,
               height: 40.h,
               decoration: const BoxDecoration(
-                color: Colors.white,
+                color: TrainingColors.glassFill,
                 shape: BoxShape.circle,
+                border: Border.fromBorderSide(
+                  BorderSide(color: TrainingColors.glassBorder),
+                ),
                 boxShadow: TrainingColors.softShadow,
               ),
               child: const Icon(Icons.menu_rounded,
@@ -760,8 +770,9 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
           child: Container(
             height: 46.h,
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14.r),
+              color: TrainingColors.glassFill,
+              borderRadius: BorderRadius.circular(18.r),
+              border: Border.all(color: TrainingColors.glassBorder),
               boxShadow: TrainingColors.softShadow,
             ),
             child: TextField(
@@ -809,11 +820,16 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
         borderRadius: BorderRadius.circular(16.r),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8.w,
+            runSpacing: 6.h,
             children: [
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
                     width: 10.w,
@@ -829,7 +845,7 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
                       style: TextStyle(
                         fontSize: 13.sp,
                         color: TrainingColors.textPrimary,
-                        fontFamily: 'Tajawal',
+                        fontFamily: 'Cairo',
                       ),
                       children: [
                         const TextSpan(text: 'لديك '),
@@ -847,6 +863,7 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
                 ],
               ),
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   _buildStatusDotCount(
                       TrainingColors.success, '$_activeCount نشط'),
@@ -1030,55 +1047,63 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
             ],
           ),
           SizedBox(height: 12.h),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  _buildMetricItem(Icons.menu_book_rounded,
-                      '${instructor.coursesCount ?? 3} دورات'),
-                  SizedBox(width: 12.w),
-                  _buildMetricItem(Icons.group_rounded,
-                      '${instructor.studentCount ?? 150} طالب'),
-                  SizedBox(width: 12.w),
-                  Row(
-                    children: [
-                      const Icon(Icons.star_rounded,
-                          color: TrainingColors.rating, size: 16),
-                      SizedBox(width: 2.w),
-                      Text(
-                        '${instructor.rating ?? 4.8}',
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.bold,
-                          color: TrainingColors.textPrimary,
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8.w,
+              runSpacing: 6.h,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildMetricItem(Icons.menu_book_rounded,
+                        '${instructor.coursesCount ?? 3} دورات'),
+                    SizedBox(width: 10.w),
+                    _buildMetricItem(Icons.group_rounded,
+                        '${instructor.studentCount ?? 150} طالب'),
+                    SizedBox(width: 10.w),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.star_rounded,
+                            color: TrainingColors.rating, size: 16),
+                        SizedBox(width: 2.w),
+                        Text(
+                          '${instructor.rating ?? 4.8}',
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.bold,
+                            color: TrainingColors.textPrimary,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                decoration: BoxDecoration(
-                  color: isActive
-                      ? TrainingColors.successSoft
-                      : Colors.grey.shade200,
-                  borderRadius: BorderRadius.circular(20.r),
+                      ],
+                    ),
+                  ],
                 ),
-                child: Text(
-                  isActive ? 'نشط حالياً' : 'غير نشط / إجازة',
-                  style: TextStyle(
-                    fontSize: 10.sp,
-                    fontWeight: FontWeight.bold,
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                  decoration: BoxDecoration(
                     color: isActive
-                        ? TrainingColors.success
-                        : Colors.grey.shade600,
-                    fontFamily: 'Tajawal',
+                        ? TrainingColors.successSoft
+                        : Colors.grey.shade200,
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
+                  child: Text(
+                    isActive ? 'نشط حالياً' : 'غير نشط / إجازة',
+                    style: TextStyle(
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.bold,
+                      color: isActive
+                          ? TrainingColors.success
+                          : Colors.grey.shade600,
+                      fontFamily: 'Cairo',
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

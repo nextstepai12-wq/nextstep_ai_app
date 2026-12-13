@@ -7,8 +7,8 @@ import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
 import 'package:nextstep_ai_app/core/widgets/app_card.dart';
 import 'package:nextstep_ai_app/core/widgets/app_dialogs.dart';
 import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
-import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 
 import '../widgets/training_center_drawer.dart';
 
@@ -48,11 +48,14 @@ class _VerificationScreenState extends State<VerificationScreen>
   @override
   Widget build(BuildContext context) {
     final AppColors c = context.appColors;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: c.background,
+      backgroundColor: isDark ? c.background : GlassBackground.lightCanvas,
       drawer: const TrainingCenterDrawer(),
-      body: Column(
-        children: <Widget>[
+      body: GlassBackground(
+        showTopCircle: false,
+        child: Column(
+          children: <Widget>[
           AppPageHeader(
             title: 'التحقق من المركز',
             subtitle: 'متابعة حالة اعتماد المركز',
@@ -158,6 +161,7 @@ class _VerificationScreenState extends State<VerificationScreen>
             ),
           ),
         ],
+        ),
       ),
     );
   }

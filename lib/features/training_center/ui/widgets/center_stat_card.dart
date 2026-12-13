@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 
 class CenterStatCard extends StatelessWidget {
   final IconData icon;
@@ -19,39 +20,51 @@ class CenterStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppColors c = context.appColors;
     return Container(
       padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(12.r),
+        color: c.glassFill,
+        borderRadius: BorderRadius.circular(18.r),
+        border: Border.all(color: c.glassBorder),
+        boxShadow: AppShadows.glass(c),
       ),
       child: Column(
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                icon,
-                color: iconColor,
-                size: 20.sp,
+              Container(
+                padding: EdgeInsets.all(5.r),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+                child: Icon(
+                  icon,
+                  color: iconColor,
+                  size: 18.sp,
+                ),
               ),
-              SizedBox(width: 4.w),
+              SizedBox(width: 6.w),
               Text(
                 value,
                 style: TextStyle(
+                  fontFamily: AppTheme.fontFamily,
                   fontSize: 16.sp,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w800,
                   color: iconColor,
                 ),
               ),
             ],
           ),
-          SizedBox(height: 2.h),
+          SizedBox(height: 4.h),
           Text(
             label,
             style: TextStyle(
+              fontFamily: AppTheme.fontFamily,
               fontSize: 11.sp,
-              color: Colors.grey.shade700,
+              color: c.textSecondary,
             ),
           ),
         ],

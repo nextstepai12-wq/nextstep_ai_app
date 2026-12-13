@@ -7,6 +7,7 @@ import 'package:nextstep_ai_app/core/widgets/app_form.dart';
 import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 
 class AddFacultyScreen extends StatefulWidget {
   final Map<String, dynamic>? facultyData;
@@ -141,10 +142,13 @@ class _AddFacultyScreenState extends State<AddFacultyScreen>
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: CustomScrollView(
-          physics: const BouncingScrollPhysics(),
-          slivers: <Widget>[
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: <Widget>[
             AppSliverPageHeader(
               title: widget.isEditing ? 'تعديل الكلية' : 'إضافة كلية جديدة',
               subtitle: widget.isEditing
@@ -387,6 +391,7 @@ class _AddFacultyScreenState extends State<AddFacultyScreen>
               ),
             ),
           ],
+          ),
         ),
       ),
     );

@@ -12,6 +12,7 @@ import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/core/widgets/app_section_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
 import 'package:nextstep_ai_app/core/widgets/app_states.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:nextstep_ai_app/features/admin/data/models/program_model.dart';
 import 'package:nextstep_ai_app/features/admin/data/repos/program_repository.dart';
 import 'package:nextstep_ai_app/features/admin/ui/widgets/admin_widgets.dart';
@@ -149,8 +150,11 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: RefreshIndicator(
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: RefreshIndicator(
           onRefresh: _loadData,
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(
@@ -216,6 +220,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
               ),
             ],
           ),
+        ),
         ),
       ),
     );

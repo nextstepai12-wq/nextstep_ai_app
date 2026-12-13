@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../theme/training_colors.dart';
@@ -296,12 +297,17 @@ class _StudentsScreenState extends State<StudentsScreen> {
   Widget build(BuildContext context) {
     final visible = _visibleRequests;
 
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: TrainingColors.background,
+      backgroundColor: isDark
+          ? Theme.of(context).colorScheme.surface
+          : GlassBackground.lightCanvas,
       appBar: _buildAppBar(),
       drawer: const TrainingCenterDrawer(),
-      body: Column(
+      body: GlassBackground(
+        showTopCircle: false,
+        child: Column(
         children: [
           Padding(
             padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 0),
@@ -355,6 +361,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
             ),
           ),
         ],
+        ),
       ),
     );
   }
@@ -724,15 +731,16 @@ class _RequestCard extends StatelessWidget {
     };
 
     return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16.r),
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(20.r),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(20.r),
         onTap: onTap,
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16.r),
+            color: TrainingColors.glassFill,
+            borderRadius: BorderRadius.circular(20.r),
+            border: Border.all(color: TrainingColors.glassBorder),
             boxShadow: TrainingColors.cardShadow,
           ),
           child: ClipRRect(
@@ -1401,8 +1409,8 @@ class StudentRequestDetailsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: TrainingColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
+        backgroundColor: TrainingColors.glassFill,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_forward_ios_rounded,
@@ -1438,8 +1446,10 @@ class StudentRequestDetailsScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: Stack(
-        children: [
+      body: GlassBackground(
+        showTopCircle: false,
+        child: Stack(
+          children: [
           ListView(
             padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 140.h),
             children: [
@@ -1485,6 +1495,7 @@ class StudentRequestDetailsScreen extends StatelessWidget {
           ),
         ],
       ),
+      ),
     );
   }
 }
@@ -1524,8 +1535,9 @@ class _StudentHeader extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
+        color: TrainingColors.glassFill,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: TrainingColors.glassBorder),
         boxShadow: TrainingColors.cardShadow,
       ),
       child: Column(
@@ -1686,8 +1698,9 @@ class _CourseCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
+        color: TrainingColors.glassFill,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: TrainingColors.glassBorder),
         boxShadow: TrainingColors.cardShadow,
       ),
       child: Column(
@@ -1769,8 +1782,9 @@ class _InfoCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
+        color: TrainingColors.glassFill,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: TrainingColors.glassBorder),
         boxShadow: TrainingColors.cardShadow,
       ),
       child: const Column(
@@ -1811,8 +1825,9 @@ class _AttachmentsCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
+        color: TrainingColors.glassFill,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: TrainingColors.glassBorder),
         boxShadow: TrainingColors.cardShadow,
       ),
       child: const Column(
@@ -1966,8 +1981,9 @@ class _MessageCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
+        color: TrainingColors.glassFill,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: TrainingColors.glassBorder),
         boxShadow: TrainingColors.cardShadow,
       ),
       child: const Column(
@@ -2098,11 +2114,11 @@ class _DetailActions extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
         decoration: const BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-                color: Color(0x16000000), blurRadius: 12, offset: Offset(0, -3))
-          ],
+          color: TrainingColors.glassFill,
+          border: Border(
+            top: BorderSide(color: TrainingColors.glassBorder),
+          ),
+          boxShadow: TrainingColors.softShadow,
         ),
         child: SafeArea(
           top: false,
@@ -2449,8 +2465,11 @@ class _RequestConfirmationSheetState extends State<RequestConfirmationSheet>
       textDirection: TextDirection.rtl,
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: TrainingColors.glassFill,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
+          border: const Border(
+            top: BorderSide(color: TrainingColors.glassBorder),
+          ),
           boxShadow: const [
             BoxShadow(
               color: Color(0x2E000000),

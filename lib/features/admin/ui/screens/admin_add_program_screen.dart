@@ -11,6 +11,7 @@ import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
 import 'package:nextstep_ai_app/core/widgets/app_states.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:nextstep_ai_app/features/admin/data/models/program_model.dart';
 import 'package:nextstep_ai_app/features/admin/data/repos/program_repository.dart';
 
@@ -207,10 +208,13 @@ class _AdminAddProgramScreenState extends State<AdminAddProgramScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: _isLoading
-            ? const AppLoadingState(message: 'جارٍ تحميل البيانات...')
-            : CustomScrollView(
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: _isLoading
+              ? const AppLoadingState(message: 'جارٍ تحميل البيانات...')
+              : CustomScrollView(
                 physics: const BouncingScrollPhysics(),
                 slivers: <Widget>[
                   AppSliverPageHeader(
@@ -267,6 +271,7 @@ class _AdminAddProgramScreenState extends State<AdminAddProgramScreen> {
                   ),
                 ],
               ),
+        ),
       ),
     );
   }

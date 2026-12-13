@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class PrivacyPolicyScreen extends StatefulWidget {
@@ -72,13 +73,16 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: Stack(
-          children: [
-            Column(
-              children: [
-                _buildHeader(c),
-                _buildProgressBar(c),
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: Stack(
+            children: [
+              Column(
+                children: [
+                  _buildHeader(c),
+                  _buildProgressBar(c),
                 Expanded(
                   child: NotificationListener<ScrollNotification>(
                     onNotification: (notification) {
@@ -128,6 +132,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
               ),
             _buildSecurityBadge(c),
           ],
+          ),
         ),
       ),
     );
@@ -139,8 +144,8 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: c.surface,
-          border: Border(bottom: BorderSide(color: c.divider, width: 0.5)),
+          color: c.glassFill,
+          border: Border(bottom: BorderSide(color: c.glassBorder, width: 1)),
         ),
         child: Row(
           children: [
@@ -213,16 +218,10 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: c.divider, width: 0.5),
-        boxShadow: [
-          BoxShadow(
-            color: c.primary.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: c.glassFill,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: c.glassBorder, width: 1),
+        boxShadow: AppShadows.glass(c),
       ),
       child: Row(
         children: [
@@ -315,11 +314,11 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
           end: Alignment.bottomLeft,
           colors: [
             c.gradientStart.withValues(alpha: 0.08),
-            c.surface,
+            c.glassFill,
           ],
         ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c.divider, width: 0.5),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: c.glassBorder, width: 1),
         boxShadow: [
           BoxShadow(
             color: c.primary.withValues(alpha: 0.06),
@@ -430,9 +429,9 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
               return Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: c.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: c.divider, width: 0.5),
+                  color: c.glassFill,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: c.glassBorder, width: 1),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -808,15 +807,9 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: c.surface,
-          border: Border(top: BorderSide(color: c.divider, width: 0.5)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -2),
-            ),
-          ],
+          color: c.glassFill,
+          border: Border(top: BorderSide(color: c.glassBorder, width: 1)),
+          boxShadow: AppShadows.glass(c),
         ),
         child: SafeArea(
           top: false,
@@ -891,16 +884,10 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c.divider, width: 0.5),
-        boxShadow: [
-          BoxShadow(
-            color: c.primary.withValues(alpha: 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: c.glassFill,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: c.glassBorder, width: 1),
+        boxShadow: AppShadows.glass(c),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

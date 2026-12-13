@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -141,28 +142,32 @@ class _ShareAppScreenState extends State<ShareAppScreen>
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
         appBar: _buildAppBar(c),
-        body: FadeTransition(
-          opacity: _fadeAnimation,
-          child: SlideTransition(
-            position: _slideAnimation,
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-              child: Column(
-                children: [
-                  _buildHeroSection(c),
-                  const SizedBox(height: 24),
-                  _buildShareableCard(c),
-                  const SizedBox(height: 24),
-                  _buildQuickShareSection(c),
-                  const SizedBox(height: 24),
-                  _buildShareMessageCard(c),
-                  const SizedBox(height: 24),
-                  _buildReferralCard(c),
-                  const SizedBox(height: 20),
-                ],
+        body: GlassBackground(
+          showTopCircle: false,
+          child: FadeTransition(
+            opacity: _fadeAnimation,
+            child: SlideTransition(
+              position: _slideAnimation,
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+                child: Column(
+                  children: [
+                    _buildHeroSection(c),
+                    const SizedBox(height: 24),
+                    _buildShareableCard(c),
+                    const SizedBox(height: 24),
+                    _buildQuickShareSection(c),
+                    const SizedBox(height: 24),
+                    _buildShareMessageCard(c),
+                    const SizedBox(height: 24),
+                    _buildReferralCard(c),
+                    const SizedBox(height: 20),
+                  ],
+                ),
               ),
             ),
           ),
@@ -173,7 +178,8 @@ class _ShareAppScreenState extends State<ShareAppScreen>
 
   AppBar _buildAppBar(AppColors c) {
     return AppBar(
-      backgroundColor: c.surface,
+      backgroundColor: c.glassFill,
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
       leading: const SizedBox.shrink(),
       leadingWidth: 0,
@@ -244,18 +250,10 @@ class _ShareAppScreenState extends State<ShareAppScreen>
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: c.surface,
+        color: c.glassFill,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-              color: c.primary.withValues(alpha: 0.08),
-              blurRadius: 24,
-              offset: const Offset(0, 8)),
-          BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 2)),
-        ],
+        border: Border.all(color: c.glassBorder),
+        boxShadow: AppShadows.glass(c),
       ),
       child: Column(
         children: [
@@ -519,14 +517,10 @@ class _ShareAppScreenState extends State<ShareAppScreen>
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: c.surface,
+        color: c.glassFill,
         borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-              color: c.primary.withValues(alpha: 0.05),
-              blurRadius: 16,
-              offset: const Offset(0, 4)),
-        ],
+        border: Border.all(color: c.glassBorder),
+        boxShadow: AppShadows.glass(c),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

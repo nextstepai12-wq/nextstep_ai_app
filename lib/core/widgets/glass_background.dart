@@ -1,92 +1,105 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theming/app_theme.dart';
 
-/// Static layered backdrop with soft navy and teal radial blobs behind [child].
+/// Canonical NextStep glass backdrop: `#EDF1F9` canvas (or dark surface) with
+/// three solid, sharp-edged circles (`#1E3A8A`, `#2DD4BF`, `#818CF8` in light
+/// mode) isolated in a [RepaintBoundary] behind [child].
 ///
-/// The decorative blob layer is isolated in a [RepaintBoundary] so scrolling or
-/// animating foreground content does not trigger background repaints.
+/// Set [showTopCircle] to false on screens with a standard light/dark [AppBar]
+/// so the top navy circle does not sit behind dark foreground chrome.
 class GlassBackground extends StatelessWidget {
   const GlassBackground({
     super.key,
     required this.child,
     this.backgroundColor,
+    this.showTopCircle = true,
+    this.withBackdropGroup = true,
   });
 
   final Widget child;
   final Color? backgroundColor;
+  final bool showTopCircle;
+  final bool withBackdropGroup;
+
+  static const Color lightCanvas = Color(0xFFEDF1F9);
 
   @override
   Widget build(BuildContext context) {
     final AppColors c = context.appColors;
+    final Color canvas =
+        backgroundColor ?? (c.isDark ? c.background : lightCanvas);
+    final Color navyCircle =
+        c.isDark ? const Color(0xFF172D6B) : const Color(0xFF1E3A8A);
+    final Color tealCircle =
+        c.isDark ? const Color(0xFF0F766E) : const Color(0xFF2DD4BF);
+    final Color indigoCircle =
+        c.isDark ? const Color(0xFF4338CA) : const Color(0xFF818CF8);
+
+    Widget content = child;
+    if (withBackdropGroup && BackdropGroup.of(context) == null) {
+      content = BackdropGroup(child: content);
+    }
 
     return ColoredBox(
-      color: backgroundColor ?? c.background,
-      child: Stack(
-        fit: StackFit.expand,
-        children: <Widget>[
-          RepaintBoundary(
-            child: IgnorePointer(
-              child: _StaticGlassBlobs(
-                primaryColor: c.glassBlobPrimary,
-                accentColor: c.glassBlobAccent,
+      color: canvas,
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final double maxWidth = constraints.hasBoundedWidth
+              ? constraints.maxWidth
+              : MediaQuery.sizeOf(context).width;
+          final double topCircleSize = math.max(540, maxWidth + 150);
+
+          return Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              RepaintBoundary(
+                child: IgnorePointer(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      if (showTopCircle)
+                        PositionedDirectional(
+                          top: -200,
+                          start: -90,
+                          child: _SolidCircle(
+                            size: topCircleSize,
+                            color: navyCircle,
+                          ),
+                        ),
+                      PositionedDirectional(
+                        top: showTopCircle ? 250 : 120,
+                        end: -90,
+                        child: _SolidCircle(
+                          size: 230,
+                          color: tealCircle,
+                        ),
+                      ),
+                      PositionedDirectional(
+                        top: showTopCircle ? 580 : 480,
+                        start: -70,
+                        child: _SolidCircle(
+                          size: 220,
+                          color: indigoCircle,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ),
-          child,
-        ],
+              content,
+            ],
+          );
+        },
       ),
     );
   }
 }
 
-class _StaticGlassBlobs extends StatelessWidget {
-  const _StaticGlassBlobs({
-    required this.primaryColor,
-    required this.accentColor,
-  });
-
-  final Color primaryColor;
-  final Color accentColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: <Widget>[
-        PositionedDirectional(
-          top: -90,
-          start: -80,
-          child: _SoftBlob(size: 320, color: primaryColor),
-        ),
-        PositionedDirectional(
-          top: 150,
-          end: -100,
-          child: _SoftBlob(size: 280, color: accentColor),
-        ),
-        PositionedDirectional(
-          bottom: 110,
-          start: -90,
-          child: _SoftBlob(
-            size: 260,
-            color: primaryColor.withValues(alpha: primaryColor.a * 0.72),
-          ),
-        ),
-        PositionedDirectional(
-          bottom: -80,
-          end: -60,
-          child: _SoftBlob(
-            size: 250,
-            color: accentColor.withValues(alpha: accentColor.a * 0.85),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SoftBlob extends StatelessWidget {
-  const _SoftBlob({
+class _SolidCircle extends StatelessWidget {
+  const _SolidCircle({
     required this.size,
     required this.color,
   });
@@ -102,14 +115,7 @@ class _SoftBlob extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: RadialGradient(
-            colors: <Color>[
-              color,
-              color.withValues(alpha: color.a * 0.35),
-              color.withValues(alpha: 0),
-            ],
-            stops: const <double>[0.0, 0.52, 1.0],
-          ),
+          color: color,
         ),
       ),
     );

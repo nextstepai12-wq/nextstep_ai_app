@@ -1,31 +1,22 @@
 import 'package:flutter/material.dart';
 
 import '../theming/app_theme.dart';
+import 'glass_background.dart';
 
 class GradientBackground extends StatelessWidget {
-  final Widget child;
-
   const GradientBackground({
     super.key,
     required this.child,
+    this.showTopCircle = true,
   });
+
+  final Widget child;
+  final bool showTopCircle;
 
   @override
   Widget build(BuildContext context) {
-    final AppColors c = context.appColors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: <Color>[
-            c.background,
-            c.primarySoft,
-            c.background,
-          ],
-          stops: const <double>[0.0, 0.55, 1.0],
-        ),
-      ),
+    return GlassBackground(
+      showTopCircle: showTopCircle,
       child: child,
     );
   }
@@ -56,12 +47,7 @@ class AppBackgroundOrb extends StatelessWidget {
           height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: RadialGradient(
-              colors: <Color>[
-                (color ?? c.primary).withValues(alpha: opacity),
-                (color ?? c.primary).withValues(alpha: 0.0),
-              ],
-            ),
+            color: (color ?? c.primary).withValues(alpha: opacity),
           ),
         ),
       ),

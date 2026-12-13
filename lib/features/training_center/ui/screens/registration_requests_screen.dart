@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import '../theme/training_colors.dart';
 
 enum RequestStatus { pending, accepted, rejected }
@@ -187,39 +188,44 @@ class _RegistrationRequestsScreenState
   Widget build(BuildContext context) => Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-          backgroundColor: TrainingColors.background,
+          backgroundColor: Theme.of(context).brightness == Brightness.dark
+              ? Theme.of(context).colorScheme.surface
+              : GlassBackground.lightCanvas,
           appBar: _appBar(context),
-          body: Column(
-            children: [
-              _tabs(),
-              _filters(),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                  children: [
-                    for (int i = 0; i < _visible.length; i++) ...[
-                      _RequestCard(
-                        request: _visible[i],
-                        swipeHint: i == 0 &&
-                            _visible[i].status == RequestStatus.pending,
-                        onTap: () => _openDetails(_visible[i]),
-                        onDecision: (accept) =>
-                            _handleDecision(_visible[i], accept),
-                      ),
-                      const SizedBox(height: 12),
+          body: GlassBackground(
+            showTopCircle: false,
+            child: Column(
+              children: [
+                _tabs(),
+                _filters(),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    children: [
+                      for (int i = 0; i < _visible.length; i++) ...[
+                        _RequestCard(
+                          request: _visible[i],
+                          swipeHint: i == 0 &&
+                              _visible[i].status == RequestStatus.pending,
+                          onTap: () => _openDetails(_visible[i]),
+                          onDecision: (accept) =>
+                              _handleDecision(_visible[i], accept),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      const _ListFooter(),
                     ],
-                    const _ListFooter(),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );
 
   PreferredSizeWidget _appBar(BuildContext context) => AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
+        backgroundColor: TrainingColors.glassFill,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 1,
         leading: IconButton(
@@ -558,8 +564,8 @@ class RegistrationRequestDetailsScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: TrainingColors.background,
         appBar: AppBar(
-          backgroundColor: Colors.white,
-          surfaceTintColor: Colors.white,
+          backgroundColor: TrainingColors.glassFill,
+          surfaceTintColor: Colors.transparent,
           elevation: 0,
           scrolledUnderElevation: 1,
           leading: IconButton(
@@ -598,36 +604,39 @@ class RegistrationRequestDetailsScreen extends StatelessWidget {
             ),
           ],
         ),
-        body: Stack(children: [
-          ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 140),
-              children: [
-                _RequestIdRow(request: selected),
-                const SizedBox(height: 12),
-                _StudentHeader(request: selected),
-                _CourseCard(request: selected),
-                const SizedBox(height: 16),
-                const _DemoDetailsNotice(),
-                const SizedBox(height: 16),
-                const _InfoCard(),
-                const SizedBox(height: 16),
-                const _AttachmentsCard(),
-                const SizedBox(height: 16),
-                const _MessageCard(),
-                const SizedBox(height: 16),
-                const _PaymentCard(),
-              ]),
-          _DetailActions(onDecision: (accept) async {
-            final confirmed =
-                await _showDecisionSheet(context, accept, selected);
-            if (confirmed == true && context.mounted) {
-              Navigator.pop(
-                context,
-                accept ? RequestStatus.accepted : RequestStatus.rejected,
-              );
-            }
-          }),
-        ]),
+        body: GlassBackground(
+          showTopCircle: false,
+          child: Stack(children: [
+            ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 140),
+                children: [
+                  _RequestIdRow(request: selected),
+                  const SizedBox(height: 12),
+                  _StudentHeader(request: selected),
+                  _CourseCard(request: selected),
+                  const SizedBox(height: 16),
+                  const _DemoDetailsNotice(),
+                  const SizedBox(height: 16),
+                  const _InfoCard(),
+                  const SizedBox(height: 16),
+                  const _AttachmentsCard(),
+                  const SizedBox(height: 16),
+                  const _MessageCard(),
+                  const SizedBox(height: 16),
+                  const _PaymentCard(),
+                ]),
+            _DetailActions(onDecision: (accept) async {
+              final confirmed =
+                  await _showDecisionSheet(context, accept, selected);
+              if (confirmed == true && context.mounted) {
+                Navigator.pop(
+                  context,
+                  accept ? RequestStatus.accepted : RequestStatus.rejected,
+                );
+              }
+            }),
+          ]),
+        ),
       ),
     );
   }
@@ -654,15 +663,16 @@ class _RequestCard extends StatelessWidget {
       RequestStatus.pending => null,
     };
     return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         child: Container(
           decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              color: TrainingColors.glassFill,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: TrainingColors.glassBorder),
               boxShadow: TrainingColors.cardShadow),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(16),
@@ -1311,10 +1321,11 @@ class _DetailActions extends StatelessWidget {
         alignment: Alignment.bottomCenter,
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          decoration: const BoxDecoration(color: Colors.white, boxShadow: [
-            BoxShadow(
-                color: Color(0x16000000), blurRadius: 12, offset: Offset(0, -3))
-          ]),
+          decoration: const BoxDecoration(
+            color: TrainingColors.glassFill,
+            border: Border(top: BorderSide(color: TrainingColors.glassBorder)),
+            boxShadow: TrainingColors.softShadow,
+          ),
           child: SafeArea(
             top: false,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -1587,8 +1598,9 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) => Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          color: TrainingColors.glassFill,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: TrainingColors.glassBorder),
           boxShadow: TrainingColors.cardShadow),
       child: child);
 }
@@ -1804,7 +1816,8 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
       textDirection: TextDirection.rtl,
       child: Container(
         decoration: const BoxDecoration(
-            color: Colors.white,
+            color: TrainingColors.glassFill,
+            border: Border(top: BorderSide(color: TrainingColors.glassBorder)),
             borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
         padding: EdgeInsets.fromLTRB(
             24, 10, 24, 18 + MediaQuery.of(context).viewPadding.bottom),

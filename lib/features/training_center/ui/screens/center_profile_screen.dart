@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:nextstep_ai_app/core/helpers/session_helper.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 
 import '../theme/training_colors.dart';
 
@@ -15,26 +16,32 @@ class CenterProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: TrainingColors.background,
-      body: ListView(
-        padding: EdgeInsets.only(bottom: 32.h),
-        physics: const BouncingScrollPhysics(),
-        children: [
-          _buildHeaderWithStats(context),
-          SizedBox(height: 20.h),
-          _buildCompletionStrip(context),
-          SizedBox(height: 16.h),
-          _buildQuickAccess(context),
-          SizedBox(height: 20.h),
-          _buildManagementSection(context),
-          SizedBox(height: 20.h),
-          _buildFinanceSection(context),
-          SizedBox(height: 24.h),
-          _buildLogout(context),
-          SizedBox(height: 20.h),
-          _buildFooter(),
-        ],
+      backgroundColor: isDark
+          ? Theme.of(context).colorScheme.surface
+          : GlassBackground.lightCanvas,
+      body: GlassBackground(
+        showTopCircle: false,
+        child: ListView(
+          padding: EdgeInsets.only(bottom: 32.h),
+          physics: const BouncingScrollPhysics(),
+          children: [
+            _buildHeaderWithStats(context),
+            SizedBox(height: 20.h),
+            _buildCompletionStrip(context),
+            SizedBox(height: 16.h),
+            _buildQuickAccess(context),
+            SizedBox(height: 20.h),
+            _buildManagementSection(context),
+            SizedBox(height: 20.h),
+            _buildFinanceSection(context),
+            SizedBox(height: 24.h),
+            _buildLogout(context),
+            SizedBox(height: 20.h),
+            _buildFooter(),
+          ],
+        ),
       ),
     );
   }

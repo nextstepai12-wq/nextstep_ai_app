@@ -217,6 +217,7 @@ class _SplashScreenState extends State<SplashScreen>
     return Scaffold(
       backgroundColor: c.background,
       body: GradientBackground(
+        showTopCircle: false,
         child: Stack(
           children: [
             AnimatedBuilder(

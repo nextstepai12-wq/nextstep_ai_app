@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:nextstep_ai_app/features/university/ui/widgets/university_bottom_nav.dart';
 
 enum ProgramStatus { active, draft, paused }
@@ -529,39 +530,44 @@ class _UniversityProgramsScreenState extends State<UniversityProgramsScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: SafeArea(
-          bottom: false,
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(
-              parent: AlwaysScrollableScrollPhysics(),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                _buildHeader(c),
-                const Padding(
-                  padding: EdgeInsetsDirectional.only(start: 20, top: 8),
-                  child: SampleDataBadge(),
-                ),
-                _buildSearch(c),
-                const SizedBox(height: 12),
-                _buildStatusChips(c),
-                const SizedBox(height: 16),
-                _buildCountRow(c, programs.length),
-                const SizedBox(height: 12),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: programs.isEmpty
-                      ? _EmptyState(
-                          isFiltered: _programs.isNotEmpty,
-                          onAdd: _openCreate,
-                          onReset: _resetFilters,
-                        )
-                      : _buildList(c, programs),
-                ),
-                const SizedBox(height: 120),
-              ],
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        extendBody: true,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: SafeArea(
+            bottom: false,
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _buildHeader(c),
+                  const Padding(
+                    padding: EdgeInsetsDirectional.only(start: 20, top: 8),
+                    child: SampleDataBadge(),
+                  ),
+                  _buildSearch(c),
+                  const SizedBox(height: 12),
+                  _buildStatusChips(c),
+                  const SizedBox(height: 16),
+                  _buildCountRow(c, programs.length),
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: programs.isEmpty
+                        ? _EmptyState(
+                            isFiltered: _programs.isNotEmpty,
+                            onAdd: _openCreate,
+                            onReset: _resetFilters,
+                          )
+                        : _buildList(c, programs),
+                  ),
+                  const SizedBox(height: 120),
+                ],
+              ),
             ),
           ),
         ),
@@ -656,7 +662,7 @@ class _UniversityProgramsScreenState extends State<UniversityProgramsScreen> {
                     color: c.textSecondary,
                   ),
                   filled: true,
-                  fillColor: c.surface,
+                  fillColor: c.glassFill,
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: 14),
                   prefixIcon: IconButton(
@@ -718,8 +724,8 @@ class _UniversityProgramsScreenState extends State<UniversityProgramsScreen> {
             label: 'الكل',
             selected: _statusFilter == null,
             onTap: () => setState(() => _statusFilter = null),
-            unselectedColor: c.surface,
-            unselectedBorder: c.divider,
+            unselectedColor: c.glassFill,
+            unselectedBorder: c.glassBorder,
           ),
           const SizedBox(width: 8),
           _FilterChip(
@@ -727,8 +733,8 @@ class _UniversityProgramsScreenState extends State<UniversityProgramsScreen> {
             dotColor: c.success,
             selected: _statusFilter == ProgramStatus.active,
             onTap: () => setState(() => _statusFilter = ProgramStatus.active),
-            unselectedColor: c.surface,
-            unselectedBorder: c.divider,
+            unselectedColor: c.glassFill,
+            unselectedBorder: c.glassBorder,
           ),
           const SizedBox(width: 8),
           _FilterChip(
@@ -736,8 +742,8 @@ class _UniversityProgramsScreenState extends State<UniversityProgramsScreen> {
             dotColor: c.accent,
             selected: _statusFilter == ProgramStatus.draft,
             onTap: () => setState(() => _statusFilter = ProgramStatus.draft),
-            unselectedColor: c.surface,
-            unselectedBorder: c.divider,
+            unselectedColor: c.glassFill,
+            unselectedBorder: c.glassBorder,
           ),
           const SizedBox(width: 8),
           _FilterChip(
@@ -745,8 +751,8 @@ class _UniversityProgramsScreenState extends State<UniversityProgramsScreen> {
             dotColor: c.danger,
             selected: _statusFilter == ProgramStatus.paused,
             onTap: () => setState(() => _statusFilter = ProgramStatus.paused),
-            unselectedColor: c.surface,
-            unselectedBorder: c.divider,
+            unselectedColor: c.glassFill,
+            unselectedBorder: c.glassBorder,
           ),
         ],
       ),
@@ -1258,18 +1264,10 @@ class _RoundIconButton extends StatelessWidget {
       width: 44,
       height: 44,
       decoration: BoxDecoration(
-        color: c.surface,
+        color: c.glassFill,
         shape: BoxShape.circle,
-        border: c.isDark ? Border.all(color: c.divider) : null,
-        boxShadow: c.isDark
-            ? null
-            : <BoxShadow>[
-                BoxShadow(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.06),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+        border: Border.all(color: c.glassBorder),
+        boxShadow: AppShadows.glass(c),
       ),
       child: Material(
         color: Colors.transparent,
@@ -1326,7 +1324,7 @@ class _FilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppColors c = context.appColors;
     final Color background =
-        selected ? c.primary : (unselectedColor ?? c.surface);
+        selected ? c.primary : (unselectedColor ?? c.glassFill);
     final Color foreground = selected ? Colors.white : c.textSecondary;
 
     return Material(
@@ -1656,17 +1654,9 @@ class _EmptyState extends StatelessWidget {
 
 BoxDecoration _cardDecoration(AppColors c, {required double radius}) {
   return BoxDecoration(
-    color: c.surface,
+    color: c.glassFill,
     borderRadius: BorderRadius.circular(radius),
-    border: c.isDark ? Border.all(color: c.divider) : null,
-    boxShadow: c.isDark
-        ? null
-        : <BoxShadow>[
-            BoxShadow(
-              color: const Color(0xFF0F172A).withValues(alpha: 0.06),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
+    border: Border.all(color: c.glassBorder),
+    boxShadow: AppShadows.glass(c),
   );
 }

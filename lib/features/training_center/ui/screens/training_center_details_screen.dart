@@ -10,6 +10,7 @@ import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/core/widgets/app_section_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_states.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 
 import '../../logic/training_center_bloc/training_center_bloc.dart';
 
@@ -21,10 +22,13 @@ class TrainingCenterDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppColors c = context.appColors;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: c.background,
-      body: Column(
-        children: <Widget>[
+      backgroundColor: isDark ? c.background : GlassBackground.lightCanvas,
+      body: GlassBackground(
+        showTopCircle: false,
+        child: Column(
+          children: <Widget>[
           const AppPageHeader(title: 'تفاصيل المركز'),
           Expanded(
             child: BlocBuilder<TrainingCenterBloc, TrainingCenterState>(
@@ -64,6 +68,7 @@ class TrainingCenterDetailsScreen extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }

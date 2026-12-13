@@ -8,6 +8,7 @@ import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
 import 'package:nextstep_ai_app/core/widgets/app_states.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 
 class AdminSettingsScreen extends StatefulWidget {
   const AdminSettingsScreen({super.key});
@@ -160,9 +161,12 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: _isLoading
-            ? const AppLoadingState(message: 'جارٍ تحميل الإعدادات...')
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: _isLoading
+              ? const AppLoadingState(message: 'جارٍ تحميل الإعدادات...')
             : _errorMessage != null
                 ? AppErrorState(
                     message: _errorMessage!,
@@ -241,6 +245,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                       ],
                     ),
                   ),
+        ),
       ),
     );
   }

@@ -13,6 +13,7 @@ import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
 import 'package:nextstep_ai_app/core/widgets/app_states.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:nextstep_ai_app/features/admin/ui/screens/admin_add_user_screen.dart';
 import 'package:nextstep_ai_app/features/admin/ui/widgets/admin_widgets.dart';
 
@@ -530,9 +531,12 @@ class _AdminUsersScreenState extends State<AdminUsersScreen>
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: _isLoading
-            ? const AppLoadingState(message: 'جارٍ تحميل المستخدمين...')
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: _isLoading
+              ? const AppLoadingState(message: 'جارٍ تحميل المستخدمين...')
             : FadeTransition(
                 opacity: _fadeAnimation,
                 child: SlideTransition(
@@ -579,6 +583,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen>
                   ),
                 ),
               ),
+        ),
       ),
     );
   }
@@ -790,9 +795,9 @@ class _AdminUsersScreenState extends State<AdminUsersScreen>
                   const SizedBox(width: AppSpacing.xs),
                   Container(
                     decoration: BoxDecoration(
-                      color: c.surface,
+                      color: c.glassFill,
                       borderRadius: BorderRadius.circular(AppRadius.sm),
-                      border: Border.all(color: c.divider),
+                      border: Border.all(color: c.glassBorder),
                     ),
                     padding: const EdgeInsets.all(2),
                     child: Row(
@@ -843,9 +848,9 @@ class _AdminUsersScreenState extends State<AdminUsersScreen>
       height: 44,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
       decoration: BoxDecoration(
-        color: c.surface,
+        color: c.glassFill,
         borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(color: c.divider),
+        border: Border.all(color: c.glassBorder),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<T>(
@@ -1387,9 +1392,9 @@ class _AdminUsersScreenState extends State<AdminUsersScreen>
             height: 44,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
             decoration: BoxDecoration(
-              color: c.surface,
+              color: c.glassFill,
               borderRadius: BorderRadius.circular(AppRadius.sm),
-              border: Border.all(color: c.divider),
+              border: Border.all(color: c.glassBorder),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<int>(
@@ -1424,9 +1429,9 @@ class _AdminUsersScreenState extends State<AdminUsersScreen>
           ),
           Container(
             decoration: BoxDecoration(
-              color: c.surface,
+              color: c.glassFill,
               borderRadius: BorderRadius.circular(AppRadius.sm),
-              border: Border.all(color: c.divider),
+              border: Border.all(color: c.glassBorder),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 
 import '../theme/training_colors.dart';
 import '../widgets/training_center_drawer.dart';
@@ -108,18 +109,23 @@ class _HelpScreenState extends State<HelpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: TrainingColors.background,
+      backgroundColor: isDark
+          ? Theme.of(context).colorScheme.surface
+          : GlassBackground.lightCanvas,
       drawer: const TrainingCenterDrawer(),
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeader(context),
-            SizedBox(height: 34.h),
-            Padding(
+      body: GlassBackground(
+        showTopCircle: false,
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(context),
+              SizedBox(height: 34.h),
+              Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: const Align(
                 alignment: AlignmentDirectional.centerStart,
@@ -140,6 +146,7 @@ class _HelpScreenState extends State<HelpScreen> {
             _buildContactBanner(context),
             SizedBox(height: 28.h),
           ],
+        ),
         ),
       ),
     );

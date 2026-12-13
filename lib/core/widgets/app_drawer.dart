@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theming/app_theme.dart';
 import 'app_avatar.dart';
 import 'app_badge.dart';
+import 'glass_background.dart';
 
 class AppDrawerHeader extends StatelessWidget {
   const AppDrawerHeader({
@@ -34,11 +35,7 @@ class AppDrawerHeader extends StatelessWidget {
         AppSpacing.xl,
       ),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: <Color>[c.gradientStart, c.gradientEnd],
-        ),
+        color: c.primary,
         borderRadius: const BorderRadius.vertical(
           bottom: Radius.circular(AppRadius.xl),
         ),
@@ -286,11 +283,14 @@ class AppDrawer extends StatelessWidget {
     final AppColors c = context.appColors;
     return Drawer(
       width: width,
-      backgroundColor: c.background,
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
+      backgroundColor: c.isDark ? c.background : GlassBackground.lightCanvas,
+      child: GlassBackground(
+        showTopCircle: false,
+        child: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
         ),
       ),
     );

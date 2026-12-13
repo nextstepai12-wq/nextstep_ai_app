@@ -4,6 +4,8 @@ import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/helpers/hive_storage.dart';
 import 'package:nextstep_ai_app/core/helpers/session_helper.dart';
 import 'package:nextstep_ai_app/core/helpers/token_manager.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_card.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -109,14 +111,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         margin: const EdgeInsets.all(20),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: c.surface,
+          color: c.glassFill,
           borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 32,
-                offset: const Offset(0, 12))
-          ],
+          border: Border.all(color: c.glassBorder),
+          boxShadow: AppShadows.glass(c),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -211,14 +209,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         margin: const EdgeInsets.all(20),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: c.surface,
+          color: c.glassFill,
           borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 32,
-                offset: const Offset(0, 12))
-          ],
+          border: Border.all(color: c.glassBorder),
+          boxShadow: AppShadows.glass(c),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -312,23 +306,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: _isLoading
-            ? Center(child: CircularProgressIndicator(color: c.primary))
-            : CustomScrollView(
-                physics: const BouncingScrollPhysics(),
-                slivers: [
-                  SliverToBoxAdapter(child: _buildTopBar(c)),
-                  SliverToBoxAdapter(child: _buildProfileCard(c, initials)),
-                  SliverToBoxAdapter(child: _buildNotificationsSection(c)),
-                  SliverToBoxAdapter(child: _buildAppearanceSection(c)),
-                  SliverToBoxAdapter(child: _buildSupportSection(c)),
-                  SliverToBoxAdapter(child: _buildPrivacySection(c)),
-                  SliverToBoxAdapter(child: _buildLogoutButton(c)),
-                  SliverToBoxAdapter(child: _buildFooter(c)),
-                  const SliverToBoxAdapter(child: SizedBox(height: 40)),
-                ],
-              ),
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: _isLoading
+              ? Center(child: CircularProgressIndicator(color: c.primary))
+              : CustomScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  slivers: [
+                    SliverToBoxAdapter(child: _buildTopBar(c)),
+                    SliverToBoxAdapter(child: _buildProfileCard(c, initials)),
+                    SliverToBoxAdapter(child: _buildNotificationsSection(c)),
+                    SliverToBoxAdapter(child: _buildAppearanceSection(c)),
+                    SliverToBoxAdapter(child: _buildSupportSection(c)),
+                    SliverToBoxAdapter(child: _buildPrivacySection(c)),
+                    SliverToBoxAdapter(child: _buildLogoutButton(c)),
+                    SliverToBoxAdapter(child: _buildFooter(c)),
+                    const SliverToBoxAdapter(child: SizedBox(height: 40)),
+                  ],
+                ),
+        ),
       ),
     );
   }
@@ -339,23 +337,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           20, MediaQuery.of(context).padding.top + 12, 20, 0),
       child: Row(
         children: [
-          GestureDetector(
+          GlassCard(
             onTap: () => Navigator.pop(context),
-            child: Container(
+            borderRadius: BorderRadius.circular(14),
+            padding: EdgeInsets.zero,
+            child: SizedBox(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(
-                color: c.surface,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: c.primary.withValues(alpha: 0.08),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Icon(Icons.arrow_back_ios_new_rounded,
+              child: Icon(Icons.arrow_forward_rounded,
                   color: c.textPrimary, size: 20),
             ),
           ),
@@ -376,23 +365,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _buildProfileCard(AppColors c, String initials) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-          20, MediaQuery.of(context).padding.top + 16, 20, 0),
-      child: GestureDetector(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      child: GlassCard(
         onTap: () => context.push('/student/profile'),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: c.surface,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                  color: c.primary.withValues(alpha: 0.06),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4))
-            ],
-          ),
-          child: Row(
+        padding: const EdgeInsets.all(16),
+        borderRadius: BorderRadius.circular(24),
+        child: Row(
             children: [
               Container(
                 width: 52,
@@ -459,7 +437,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ],
           ),
-        ),
       ),
     );
   }
@@ -732,14 +709,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 10),
           Container(
             decoration: BoxDecoration(
-              color: c.surface,
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                    color: c.primary.withValues(alpha: 0.04),
-                    blurRadius: 16,
-                    offset: const Offset(0, 4))
-              ],
+              color: c.glassFill,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: c.glassBorder),
+              boxShadow: AppShadows.glass(c),
             ),
             child: Column(children: children),
           ),

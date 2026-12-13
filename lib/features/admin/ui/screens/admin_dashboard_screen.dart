@@ -6,12 +6,13 @@ import 'package:nextstep_ai_app/core/helpers/token_manager.dart';
 import 'package:nextstep_ai_app/core/networking/supabase_service.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/widgets/app_badge.dart';
-import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
 import 'package:nextstep_ai_app/core/widgets/app_card.dart';
 import 'package:nextstep_ai_app/core/widgets/app_drawer.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/core/widgets/app_section_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_states.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_surface.dart';
 import 'package:nextstep_ai_app/features/admin/data/models/program_model.dart';
 import 'package:nextstep_ai_app/features/admin/data/repos/program_repository.dart';
 import 'package:nextstep_ai_app/features/admin/ui/widgets/admin_widgets.dart';
@@ -264,10 +265,17 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        extendBodyBehindAppBar: true,
         appBar: _buildTopBar(c),
         drawer: _buildDrawer(c),
-        body: _buildBody(c),
+        body: GlassBackground(
+          child: SafeArea(
+            bottom: false,
+            child: _buildBody(c),
+          ),
+        ),
       ),
     );
   }
@@ -275,16 +283,21 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   PreferredSizeWidget _buildTopBar(AppColors c) {
     return AppBar(
       toolbarHeight: 64,
-      backgroundColor: c.surface,
+      backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       titleSpacing: 8,
-      leadingWidth: 48,
+      leadingWidth: 56,
       leading: Builder(
-        builder: (BuildContext context) => IconButton(
-          tooltip: 'فتح القائمة',
-          onPressed: () => Scaffold.of(context).openDrawer(),
-          icon: Icon(Icons.menu_rounded, size: 22, color: c.textPrimary),
+        builder: (BuildContext context) => Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10),
+          child: Center(
+            child: _GlassHeaderIconButton(
+              icon: Icons.menu_rounded,
+              tooltip: 'فتح القائمة',
+              onPressed: () => Scaffold.of(context).openDrawer(),
+            ),
+          ),
         ),
       ),
       title: Row(
@@ -293,8 +306,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             width: 34,
             height: 34,
             decoration: BoxDecoration(
-              gradient: AppGradients.hero(c),
+              color: Colors.white.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
             ),
             child: Icon(
               Icons.admin_panel_settings_rounded,
@@ -310,7 +324,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: context.textStyles.titleSmall?.copyWith(
-                  color: c.textPrimary,
+                  color: c.onPrimary,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -319,25 +333,24 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         ],
       ),
       actions: <Widget>[
-        IconButton(
+        _GlassHeaderIconButton(
+          icon:
+              c.isDark ? Icons.light_mode_rounded : Icons.dark_mode_outlined,
           tooltip: c.isDark ? 'الوضع الفاتح' : 'الوضع الداكن',
           onPressed: AppTheme.toggleTheme,
-          icon: Icon(
-            c.isDark ? Icons.light_mode_rounded : Icons.dark_mode_outlined,
-            size: 21,
-            color: c.textPrimary,
-          ),
         ),
-        AppIconAction(
+        const SizedBox(width: 6),
+        _GlassHeaderIconButton(
           icon: Icons.notifications_outlined,
           tooltip: 'الإشعارات',
+          badgeCount: _unreadNotifications,
           onPressed: () => context.push('/admin/notifications').then(
                 (_) => _loadUnreadNotifications(),
               ),
-          badgeCount: _unreadNotifications,
         ),
+        const SizedBox(width: 4),
         _buildAccountMenu(c),
-        const SizedBox(width: AppSpacing.xxs),
+        const SizedBox(width: AppSpacing.sm),
       ],
     );
   }
@@ -577,9 +590,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   }
 
   Widget _buildWelcomeCard(AppColors c) {
-    return AppCard(
-      gradient: AppGradients.hero(c),
-      showBorder: false,
+    return GlassSurface(
+      borderRadius: BorderRadius.circular(28),
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -587,7 +599,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: c.onPrimary.withValues(alpha: 0.16),
+              color: c.primarySoft,
               borderRadius: BorderRadius.circular(AppRadius.pill),
             ),
             child: Row(
@@ -596,7 +608,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 Icon(
                   Icons.calendar_today_rounded,
                   size: 14,
-                  color: c.onPrimary,
+                  color: c.primary,
                 ),
                 const SizedBox(width: 6),
                 Flexible(
@@ -605,8 +617,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: context.textStyles.labelSmall?.copyWith(
-                      color: c.onPrimary,
-                      fontWeight: FontWeight.w600,
+                      color: c.primaryText,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -617,7 +629,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           Text(
             'مرحباً بعودتك',
             style: context.textStyles.bodyMedium?.copyWith(
-              color: c.onPrimary.withValues(alpha: 0.84),
+              color: c.textSecondary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -627,7 +639,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: context.textStyles.headlineSmall?.copyWith(
-              color: c.onPrimary,
+              color: c.textPrimary,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -637,7 +649,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 ? 'جارٍ مزامنة بيانات الإدارة.'
                 : 'آخر تحديث للبيانات المحلية ${_formattedTime(_lastUpdated!)}.',
             style: context.textStyles.bodySmall?.copyWith(
-              color: c.onPrimary.withValues(alpha: 0.86),
+              color: c.textSecondary,
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -1234,7 +1246,7 @@ class _HeroButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppColors c = context.appColors;
     return Material(
-      color: c.surface,
+      color: c.primary,
       borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.md),
@@ -1247,12 +1259,12 @@ class _HeroButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(icon, size: 18, color: c.primaryText),
+              Icon(icon, size: 18, color: c.onPrimary),
               const SizedBox(width: 6),
               Text(
                 label,
                 style: context.textStyles.labelLarge?.copyWith(
-                  color: c.primaryText,
+                  color: c.onPrimary,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -1279,7 +1291,7 @@ class _HeroGhostButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppColors c = context.appColors;
     return Material(
-      color: c.onPrimary.withValues(alpha: 0.12),
+      color: c.primarySoft,
       borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.md),
@@ -1292,17 +1304,70 @@ class _HeroGhostButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(icon, size: 18, color: c.onPrimary),
+              Icon(icon, size: 18, color: c.primaryText),
               const SizedBox(width: 6),
               Text(
                 label,
                 style: context.textStyles.labelLarge?.copyWith(
-                  color: c.onPrimary,
+                  color: c.primaryText,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GlassHeaderIconButton extends StatelessWidget {
+  const _GlassHeaderIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.badgeCount = 0,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+  final int badgeCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColors c = context.appColors;
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: <Widget>[
+            Material(
+              color: Colors.white.withValues(alpha: 0.14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: Colors.white.withValues(alpha: 0.30)),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onPressed,
+                child: SizedBox(
+                  width: 42,
+                  height: 42,
+                  child: Icon(icon, size: 20, color: c.onPrimary),
+                ),
+              ),
+            ),
+            if (badgeCount > 0)
+              PositionedDirectional(
+                top: -4,
+                end: -4,
+                child: AppCountBadge(count: badgeCount, max: 9),
+              ),
+          ],
         ),
       ),
     );

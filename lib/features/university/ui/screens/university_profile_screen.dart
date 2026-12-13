@@ -5,6 +5,7 @@ import 'package:nextstep_ai_app/core/helpers/session_helper.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/widgets/app_dialogs.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:nextstep_ai_app/features/university/ui/widgets/university_bottom_nav.dart';
 
 class UniversityProfile {
@@ -73,14 +74,18 @@ class UniversityProfileScreen extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: SafeArea(
-          bottom: false,
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(
-              parent: AlwaysScrollableScrollPhysics(),
-            ),
-            child: Column(
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        extendBody: true,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: SafeArea(
+            bottom: false,
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 _ProfileHeader(
@@ -190,13 +195,14 @@ class UniversityProfileScreen extends StatelessWidget {
                           color: c.textSecondary,
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 112),
                     ],
                   ),
                 ),
               ],
             ),
           ),
+        ),
         ),
         bottomNavigationBar: UniversityBottomNav(
           currentIndex: 4,
@@ -969,18 +975,10 @@ class _Pill extends StatelessWidget {
 
 BoxDecoration _cardDecoration(AppColors c, {required double radius}) {
   return BoxDecoration(
-    color: c.surface,
+    color: c.glassFill,
     borderRadius: BorderRadius.circular(radius),
-    border: c.isDark ? Border.all(color: c.divider) : null,
-    boxShadow: c.isDark
-        ? null
-        : <BoxShadow>[
-            BoxShadow(
-              color: const Color(0xFF0F172A).withValues(alpha: 0.06),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
+    border: Border.all(color: c.glassBorder),
+    boxShadow: AppShadows.glass(c),
   );
 }
 

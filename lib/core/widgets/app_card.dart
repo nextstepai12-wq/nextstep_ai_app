@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theming/app_theme.dart';
+import 'glass_surface.dart';
 
 class AppCard extends StatelessWidget {
   const AppCard({
@@ -14,6 +15,7 @@ class AppCard extends StatelessWidget {
     this.borderRadius,
     this.borderColor,
     this.showBorder = true,
+    this.showShadow = true,
     this.semanticLabel,
   });
 
@@ -26,47 +28,71 @@ class AppCard extends StatelessWidget {
   final double? borderRadius;
   final Color? borderColor;
   final bool showBorder;
+  final bool showShadow;
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final AppColors c = context.appColors;
-    final double radius = borderRadius ?? AppRadius.lg;
+    final BorderRadius effectiveRadius =
+        BorderRadius.circular(borderRadius ?? AppRadius.xl);
 
     final BoxDecoration decoration = BoxDecoration(
-      color: gradient == null ? (color ?? c.surface) : null,
+      color: gradient == null ? (color ?? c.glassFill) : null,
       gradient: gradient,
-      borderRadius: BorderRadius.circular(radius),
-      border: showBorder ? Border.all(color: borderColor ?? c.divider) : null,
+      borderRadius: effectiveRadius,
+      border: showBorder
+          ? Border.all(color: borderColor ?? c.glassBorder, width: 1)
+          : null,
     );
 
     final Widget content = Padding(padding: padding, child: child);
 
-    if (onTap == null) {
-      return Container(
-        margin: margin,
-        decoration: decoration,
-        child: content,
+    Widget card = onTap == null
+        ? DecoratedBox(
+            decoration: decoration,
+            child: ClipRRect(
+              borderRadius: effectiveRadius,
+              child: Material(
+                type: MaterialType.transparency,
+                child: content,
+              ),
+            ),
+          )
+        : DecoratedBox(
+            decoration: decoration,
+            child: ClipRRect(
+              borderRadius: effectiveRadius,
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: onTap,
+                  borderRadius: effectiveRadius,
+                  child: Semantics(
+                    button: true,
+                    label: semanticLabel,
+                    child: content,
+                  ),
+                ),
+              ),
+            ),
+          );
+
+    if (showShadow) {
+      card = CustomPaint(
+        painter: GlassOuterShadowPainter(
+          borderRadius: effectiveRadius,
+          shadows: AppShadows.glass(c),
+        ),
+        child: card,
       );
     }
 
-    return Container(
-      margin: margin,
-      decoration: decoration,
-      clipBehavior: Clip.antiAlias,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(radius),
-          child: Semantics(
-            button: true,
-            label: semanticLabel,
-            child: content,
-          ),
-        ),
-      ),
-    );
+    if (margin != null) {
+      card = Padding(padding: margin!, child: card);
+    }
+
+    return card;
   }
 }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class HelpCenterScreen extends StatefulWidget {
@@ -148,11 +149,14 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: Column(
-          children: [
-            _buildHeader(c),
-            Expanded(
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: Column(
+            children: [
+              _buildHeader(c),
+              Expanded(
               child: SingleChildScrollView(
                 controller: _scrollController,
                 physics: const BouncingScrollPhysics(),
@@ -177,6 +181,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
               ),
             ),
           ],
+          ),
         ),
       ),
     );
@@ -188,10 +193,9 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: c.surface,
+          color: c.glassFill,
           border: Border(
-              bottom: BorderSide(
-                  color: c.divider.withValues(alpha: 0.4), width: 0.5)),
+              bottom: BorderSide(color: c.glassBorder, width: 1)),
         ),
         child: Row(
           children: [
@@ -333,15 +337,10 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
         decoration: BoxDecoration(
-          color: c.surface,
+          color: c.glassFill,
           borderRadius: BorderRadius.circular(50),
-          boxShadow: [
-            BoxShadow(
-              color: c.primary.withValues(alpha: 0.06),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          border: Border.all(color: c.glassBorder),
+          boxShadow: AppShadows.glass(c),
         ),
         child: Row(
           children: [
@@ -500,15 +499,10 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
-          color: c.surface,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: c.primary.withValues(alpha: 0.04),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          color: c.glassFill,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: c.glassBorder),
+          boxShadow: AppShadows.glass(c),
         ),
         child: Column(
           children: [

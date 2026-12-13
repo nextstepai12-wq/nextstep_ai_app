@@ -4,6 +4,9 @@ import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/helpers/hive_storage.dart';
 import 'package:nextstep_ai_app/core/helpers/token_manager.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_card.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_surface.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -129,32 +132,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: _isLoading
-            ? _buildLoading(c)
-            : Stack(
-                children: [
-                  CustomScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    slivers: [
-                      SliverToBoxAdapter(
-                          child: _buildHero(c, initials, roleLabel)),
-                      SliverToBoxAdapter(child: _buildStats(c)),
-                      SliverToBoxAdapter(child: _buildPersonalInfo(c)),
-                      SliverToBoxAdapter(child: _buildAcademicInfo(c)),
-                      SliverToBoxAdapter(child: _buildCampusCard(c)),
-                      const SliverToBoxAdapter(child: SizedBox(height: 100)),
-                    ],
-                  ),
-                  if (_isEditing)
-                    Positioned(
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      child: _buildFloatingActionBar(c),
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          child: _isLoading
+              ? _buildLoading(c)
+              : Stack(
+                  children: [
+                    CustomScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      slivers: [
+                        SliverToBoxAdapter(
+                            child: _buildHero(c, initials, roleLabel)),
+                        SliverToBoxAdapter(child: _buildStats(c)),
+                        SliverToBoxAdapter(child: _buildPersonalInfo(c)),
+                        SliverToBoxAdapter(child: _buildAcademicInfo(c)),
+                        SliverToBoxAdapter(child: _buildCampusCard(c)),
+                        const SliverToBoxAdapter(child: SizedBox(height: 112)),
+                      ],
                     ),
-                ],
-              ),
+                    if (_isEditing)
+                      Positioned(
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        child: _buildFloatingActionBar(c),
+                      ),
+                  ],
+                ),
+        ),
       ),
     );
   }
@@ -167,14 +173,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(
-          20, MediaQuery.of(context).padding.top + 12, 20, 32),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [c.primary, c.primaryContainer, c.background],
-        ),
-      ),
+          20, MediaQuery.of(context).padding.top + 18, 20, 22),
       child: Column(
         children: [
           Row(
@@ -184,15 +183,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.15),
+                        color: Colors.white.withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.28),
+                        ),
                       ),
-                      child: Row(
+                      child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(Icons.edit_rounded,
                               color: Colors.white, size: 14),
-                          const SizedBox(width: 4),
+                          SizedBox(width: 4),
                           Text('وضع التعديل',
                               style: TextStyle(
                                   color: Colors.white,
@@ -203,22 +205,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     )
                   : const SizedBox.shrink(),
               const Spacer(),
-              GestureDetector(
-                onTap: () => context.push('/settings'),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
+              Material(
+                color: Colors.white.withValues(alpha: 0.14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(
+                    color: Colors.white.withValues(alpha: 0.30),
                   ),
-                  child:
-                      Icon(Icons.tune_rounded, color: Colors.white, size: 20),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => context.push('/settings'),
+                  child: const SizedBox(
+                    width: 48,
+                    height: 48,
+                    child:
+                        Icon(Icons.tune_rounded, color: Colors.white, size: 21),
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Stack(
             children: [
               Container(
@@ -299,17 +307,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
+              color: Colors.white.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.28),
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('🎓', style: TextStyle(fontSize: 13)),
+                const Icon(Icons.school_rounded,
+                    color: Colors.white, size: 15),
                 const SizedBox(width: 6),
                 Text(roleLabel,
                     style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.9),
+                        color: Colors.white.withValues(alpha: 0.95),
                         fontSize: 12,
                         fontWeight: FontWeight.w600)),
               ],
@@ -322,19 +334,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildStats(AppColors c) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-      child: Container(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+      child: GlassSurface(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: c.surface,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-                color: c.primary.withValues(alpha: 0.08),
-                blurRadius: 24,
-                offset: const Offset(0, 8)),
-          ],
-        ),
+        borderRadius: BorderRadius.circular(24),
         child: Row(
           children: [
             _statItem(
@@ -417,18 +420,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 12),
           Form(
             key: _formKey,
-            child: Container(
+            child: GlassCard(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: c.surface,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                      color: c.primary.withValues(alpha: 0.04),
-                      blurRadius: 16,
-                      offset: const Offset(0, 4))
-                ],
-              ),
+              borderRadius: BorderRadius.circular(24),
               child: Column(
                 children: [
                   _infoRowEditable(c, Icons.badge_rounded, 'الاسم الكامل',
@@ -587,18 +581,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          Container(
+          GlassCard(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: c.surface,
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                    color: c.primary.withValues(alpha: 0.04),
-                    blurRadius: 16,
-                    offset: const Offset(0, 4))
-              ],
-            ),
+            borderRadius: BorderRadius.circular(24),
             child: Column(
               children: [
                 _academicRow(
@@ -759,18 +744,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildCampusCard(AppColors c) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-      child: Container(
+      child: GlassCard(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: c.surface,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-                color: c.primary.withValues(alpha: 0.04),
-                blurRadius: 16,
-                offset: const Offset(0, 4))
-          ],
-        ),
+        borderRadius: BorderRadius.circular(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

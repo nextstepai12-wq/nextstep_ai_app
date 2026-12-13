@@ -4,6 +4,7 @@ import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/widgets/app_badge.dart';
 import 'package:nextstep_ai_app/core/widgets/app_card.dart';
 import 'package:nextstep_ai_app/core/widgets/app_dialogs.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_surface.dart';
 
 class AdminStatCard extends StatelessWidget {
   const AdminStatCard({
@@ -119,8 +120,8 @@ class AdminFilterChips extends StatelessWidget {
         onSelected: (_) => onSelected(option),
         showCheckmark: false,
         selectedColor: c.primarySoft,
-        backgroundColor: c.surface,
-        side: BorderSide(color: isSelected ? c.primary : c.divider),
+        backgroundColor: c.glassFill,
+        side: BorderSide(color: isSelected ? c.primary : c.glassBorder),
         labelStyle: context.textStyles.labelMedium?.copyWith(
           color: isSelected ? c.primaryText : c.textSecondary,
           fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
@@ -264,62 +265,61 @@ class AdminDetailSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppColors c = context.appColors;
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+    return GlassSurface(
+      grouped: false,
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(AppRadius.xl),
       ),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(AppRadius.xl),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
         ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.lg,
-                AppSpacing.lg,
-                0,
-              ),
-              child: AppSheetHeader(
-                title: title,
-                subtitle: subtitle,
-                icon: icon,
-                trailing: headerTrailing,
-              ),
-            ),
-            Flexible(
-              child: SingleChildScrollView(
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.lg,
-                  AppSpacing.md,
                   AppSpacing.lg,
                   AppSpacing.lg,
+                  0,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    ...children,
-                    if (actions.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: AppSpacing.lg),
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.sm,
-                        alignment: WrapAlignment.end,
-                        children: actions,
-                      ),
-                    ],
-                  ],
+                child: AppSheetHeader(
+                  title: title,
+                  subtitle: subtitle,
+                  icon: icon,
+                  trailing: headerTrailing,
                 ),
               ),
-            ),
-          ],
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      ...children,
+                      if (actions.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: AppSpacing.lg),
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.sm,
+                          alignment: WrapAlignment.end,
+                          children: actions,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

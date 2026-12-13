@@ -8,6 +8,7 @@ import 'package:nextstep_ai_app/core/widgets/app_card.dart';
 import 'package:nextstep_ai_app/core/widgets/app_dialogs.dart';
 import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:nextstep_ai_app/core/widgets/app_states.dart';
 
 class UniversityNotificationsScreen extends StatefulWidget {
@@ -32,7 +33,6 @@ class _UniversityNotificationsScreenState
   bool _isLoading = true;
   bool _selectMode = false;
   final List<int> _selectedIds = <int>[];
-  bool _isRefreshing = false;
 
   final List<Map<String, dynamic>> _dummyNotifications = <Map<String, dynamic>>[
     <String, dynamic>{
@@ -137,10 +137,6 @@ class _UniversityNotificationsScreenState
   }
 
   Future<void> _refreshNotifications() async {
-    setState(() {
-      _isRefreshing = true;
-    });
-
     await Future<void>.delayed(const Duration(seconds: 1));
 
     final newNotification = <String, dynamic>{
@@ -154,9 +150,9 @@ class _UniversityNotificationsScreenState
       'icon': Icons.notifications_active_rounded,
     };
 
+    if (!mounted) return;
     setState(() {
       _notifications.insert(0, newNotification);
-      _isRefreshing = false;
     });
   }
 
@@ -258,10 +254,13 @@ class _UniversityNotificationsScreenState
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: Column(
-          children: <Widget>[
-            _buildHeader(c),
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: Column(
+            children: <Widget>[
+              _buildHeader(c),
             Expanded(
               child: _isLoading
                   ? const AppLoadingState(message: 'جاري تحميل الإشعارات...')
@@ -309,6 +308,7 @@ class _UniversityNotificationsScreenState
                     ),
             ),
           ],
+          ),
         ),
         floatingActionButton:
             _unreadCount > 0 && !_selectMode ? _buildFAB(c) : null,
@@ -463,7 +463,7 @@ class _UniversityNotificationsScreenState
               : LinearGradient(
                   begin: AlignmentDirectional.topEnd,
                   end: AlignmentDirectional.bottomStart,
-                  colors: <Color>[c.primarySoft, c.surface],
+                  colors: <Color>[c.primarySoft, c.glassFill],
                 ),
           semanticLabel: notification['title'] as String,
           onTap: () {
@@ -713,11 +713,11 @@ class _UniversityNotificationsScreenState
         return Container(
           padding: const EdgeInsets.all(AppSpacing.xl),
           decoration: BoxDecoration(
-            color: c.surface,
+            color: c.glassFill,
             borderRadius: const BorderRadius.vertical(
               top: Radius.circular(AppRadius.xl),
             ),
-            border: Border(top: BorderSide(color: c.divider)),
+            border: Border(top: BorderSide(color: c.glassBorder)),
           ),
           child: SafeArea(
             top: false,
@@ -850,11 +850,11 @@ class _UniversityNotificationsScreenState
             AppSpacing.lg,
           ),
           decoration: BoxDecoration(
-            color: c.surface,
+            color: c.glassFill,
             borderRadius: const BorderRadius.vertical(
               top: Radius.circular(AppRadius.xl),
             ),
-            border: Border(top: BorderSide(color: c.divider)),
+            border: Border(top: BorderSide(color: c.glassBorder)),
           ),
           child: SafeArea(
             top: false,

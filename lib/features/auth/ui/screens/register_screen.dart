@@ -4,6 +4,9 @@ import 'package:flutter/scheduler.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/networking/supabase_service.dart';
 import 'package:nextstep_ai_app/core/models/student_profile_model.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_card.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_surface.dart';
 import 'package:nextstep_ai_app/features/auth/ui/screens/terms_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -228,84 +231,39 @@ class _RegisterScreenState extends State<RegisterScreen>
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final AppColors c = context.appColors;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: c.isDark ? c.background : GlassBackground.lightCanvas,
       body: Directionality(
         textDirection: TextDirection.rtl,
-        child: Stack(
-          children: [
-            _buildBackgroundDecor(size),
-            SafeArea(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                child: FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: SlideTransition(
-                    position: _slideAnimation,
-                    child: Column(
-                      children: [
-                        _buildHeader(),
-                        const SizedBox(height: 20),
-                        _buildPathSelection(),
-                        const SizedBox(height: 20),
-                        _buildForm(),
-                        const SizedBox(height: 20),
-                        _buildFooter(),
-                        const SizedBox(height: 12),
-                      ],
-                    ),
+        child: GlassBackground(
+          child: SafeArea(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+              child: FadeTransition(
+                opacity: _fadeAnimation,
+                child: SlideTransition(
+                  position: _slideAnimation,
+                  child: Column(
+                    children: [
+                      _buildHeader(),
+                      const SizedBox(height: 20),
+                      _buildPathSelection(c),
+                      const SizedBox(height: 16),
+                      _buildForm(c),
+                      const SizedBox(height: 16),
+                      _buildFooter(c),
+                      const SizedBox(height: 12),
+                    ],
                   ),
                 ),
               ),
             ),
-          ],
+          ),
         ),
       ),
-    );
-  }
-
-  Widget _buildBackgroundDecor(Size size) {
-    return Stack(
-      children: [
-        Positioned(
-          top: -size.width * 0.35,
-          left: -size.width * 0.3,
-          child: Container(
-            width: size.width * 0.85,
-            height: size.width * 0.85,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                colors: [
-                  AppTheme.primary.withValues(alpha: 0.14),
-                  AppTheme.primaryContainer.withValues(alpha: 0.04),
-                ],
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          bottom: -size.width * 0.4,
-          right: -size.width * 0.3,
-          child: Container(
-            width: size.width * 0.8,
-            height: size.width * 0.8,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                colors: [
-                  AppTheme.secondary.withValues(alpha: 0.1),
-                  AppTheme.secondary.withValues(alpha: 0.02),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
     );
   }
 
@@ -313,56 +271,49 @@ class _RegisterScreenState extends State<RegisterScreen>
     return Column(
       children: [
         Container(
-          width: 80,
-          height: 80,
+          width: 76,
+          height: 76,
+          padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [AppTheme.primary, AppTheme.primaryContainer],
-            ),
+            color: Colors.white.withValues(alpha: 0.16),
             borderRadius: BorderRadius.circular(22),
-            boxShadow: [
-              BoxShadow(
-                color: AppTheme.primary.withValues(alpha: 0.3),
-                blurRadius: 24,
-                offset: const Offset(0, 10),
-              ),
-            ],
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.32),
+              width: 1,
+            ),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(16),
             child: Image.asset(
               'assets/images/logo.png',
               fit: BoxFit.contain,
               errorBuilder: (_, __, ___) => const Icon(
                 Icons.school_rounded,
-                size: 38,
+                size: 36,
                 color: Colors.white,
               ),
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         const Text(
           'إنشاء حساب جديد',
           style: TextStyle(
-            fontSize: 24,
+            fontSize: 25,
             fontWeight: FontWeight.w800,
             height: 1.3,
-            color: AppTheme.primaryContainer,
-            letterSpacing: -0.3,
+            color: Colors.white,
           ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 6),
-        Text(
+        const SizedBox(height: 4),
+        const Text(
           'اختر مسارك الأكاديمي للحصول على توجيه مخصص',
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w400,
             height: 1.5,
-            color: AppTheme.onSurfaceVariant.withValues(alpha: 0.75),
+            color: Color(0xFFDBE4FF),
           ),
           textAlign: TextAlign.center,
         ),
@@ -370,11 +321,12 @@ class _RegisterScreenState extends State<RegisterScreen>
     );
   }
 
-  Widget _buildPathSelection() {
+  Widget _buildPathSelection(AppColors c) {
     return Row(
       children: [
         Expanded(
           child: _buildPathCard(
+            c: c,
             title: 'طالب توجيهي',
             subtitle: 'للذين يتطلعون للالتحاق بالجامعة',
             icon: Icons.school_rounded,
@@ -385,6 +337,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         const SizedBox(width: 12),
         Expanded(
           child: _buildPathCard(
+            c: c,
             title: 'طالب جامعي',
             subtitle: 'لتطوير مسارك الأكاديمي والمهني',
             icon: Icons.local_library_rounded,
@@ -397,105 +350,69 @@ class _RegisterScreenState extends State<RegisterScreen>
   }
 
   Widget _buildPathCard({
+    required AppColors c,
     required String title,
     required String subtitle,
     required IconData icon,
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return InkWell(
+    return GlassCard(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
-        decoration: BoxDecoration(
-          gradient: isSelected
-              ? const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [AppTheme.primary, AppTheme.primaryContainer],
-                )
-              : null,
-          color: isSelected ? null : Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? Colors.transparent : const Color(0xFFECEDF3),
-            width: 1.4,
-          ),
-          boxShadow: [
-            BoxShadow(
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+      borderRadius: BorderRadius.circular(22),
+      color: isSelected ? c.primary : c.glassFill,
+      borderColor:
+          isSelected ? Colors.white.withValues(alpha: 0.25) : c.glassBorder,
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
               color: isSelected
-                  ? AppTheme.primary.withValues(alpha: 0.28)
-                  : Colors.black.withValues(alpha: 0.02),
-              blurRadius: isSelected ? 20 : 10,
-              offset: const Offset(0, 8),
+                  ? Colors.white.withValues(alpha: 0.2)
+                  : c.primary.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(14),
             ),
-          ],
-        ),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? Colors.white.withValues(alpha: 0.2)
-                    : AppTheme.primary.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                icon,
-                color: isSelected ? Colors.white : AppTheme.primary,
-                size: 22,
-              ),
+            child: Icon(
+              icon,
+              color: isSelected ? Colors.white : c.primary,
+              size: 22,
             ),
-            const SizedBox(height: 10),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                height: 1.3,
-                color: isSelected ? Colors.white : AppTheme.primaryContainer,
-              ),
-              textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 10),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              height: 1.3,
+              color: isSelected ? Colors.white : c.textPrimary,
             ),
-            const SizedBox(height: 3),
-            Text(
-              subtitle,
-              style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w400,
-                height: 1.3,
-                color: isSelected
-                    ? Colors.white.withValues(alpha: 0.85)
-                    : Colors.grey.shade500,
-              ),
-              textAlign: TextAlign.center,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 3),
+          Text(
+            subtitle,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w400,
+              height: 1.3,
+              color: isSelected
+                  ? Colors.white.withValues(alpha: 0.85)
+                  : c.textSecondary,
             ),
-          ],
-        ),
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildForm() {
-    return Container(
+  Widget _buildForm(AppColors c) {
+    return GlassSurface(
       padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(26),
-        border:
-            Border.all(color: Colors.white.withValues(alpha: 0.6), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.primaryContainer.withValues(alpha: 0.06),
-            blurRadius: 36,
-            offset: const Offset(0, 14),
-          ),
-        ],
-      ),
+      borderRadius: BorderRadius.circular(28),
       child: Form(
         key: _formKey,
         child: Column(
@@ -614,13 +531,14 @@ class _RegisterScreenState extends State<RegisterScreen>
     required IconData icon,
     Widget? suffix,
   }) {
+    final AppColors c = context.appColors;
     return InputDecoration(
       hintText: hint,
-      hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+      hintStyle: TextStyle(color: c.textHint, fontSize: 13),
       hintTextDirection: TextDirection.rtl,
       filled: true,
-      fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
-      prefixIcon: Icon(icon, color: AppTheme.onSurfaceVariant, size: 21),
+      fillColor: c.inputFill,
+      prefixIcon: Icon(icon, color: c.textSecondary, size: 21),
       suffixIcon: suffix,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
@@ -628,34 +546,35 @@ class _RegisterScreenState extends State<RegisterScreen>
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFECEDF3), width: 1.4),
+        borderSide: BorderSide(color: c.divider, width: 1.2),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppTheme.secondary, width: 1.8),
+        borderSide: BorderSide(color: c.primary, width: 1.8),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFDC2626), width: 1.6),
+        borderSide: BorderSide(color: c.danger, width: 1.6),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFDC2626), width: 1.8),
+        borderSide: BorderSide(color: c.danger, width: 1.8),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
     );
   }
 
   Widget _fieldLabel(String text) {
+    final AppColors c = context.appColors;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
           height: 1.3,
-          color: AppTheme.primaryContainer,
+          color: c.textPrimary,
         ),
       ),
     );
@@ -669,6 +588,7 @@ class _RegisterScreenState extends State<RegisterScreen>
     TextInputType? keyboardType,
     String? Function(String?)? validator,
   }) {
+    final AppColors c = context.appColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -678,8 +598,7 @@ class _RegisterScreenState extends State<RegisterScreen>
           keyboardType: keyboardType,
           textDirection: TextDirection.rtl,
           textAlign: TextAlign.right,
-          style:
-              const TextStyle(fontSize: 14, color: AppTheme.primaryContainer),
+          style: TextStyle(fontSize: 14, color: c.textPrimary),
           decoration: _fieldDecoration(hint: hint, icon: icon),
           validator: validator,
         ),
@@ -760,10 +679,6 @@ class _RegisterScreenState extends State<RegisterScreen>
     );
   }
 
-  InputDecoration _buildDropdownDecoration({required IconData icon}) {
-    return _fieldDecoration(hint: '', icon: icon);
-  }
-
   Widget _buildPhoneSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -771,6 +686,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         _fieldLabel('رقم الهاتف'),
         DropdownButtonFormField<String>(
           initialValue: _selectedPhoneCode,
+          isExpanded: true,
           decoration: _fieldDecoration(
             hint: 'رمز الدولة',
             icon: Icons.public_rounded,
@@ -831,6 +747,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         _fieldLabel('الفرع الدراسي'),
         DropdownButtonFormField<String>(
           initialValue: _selectedBranch,
+          isExpanded: true,
           decoration: _fieldDecoration(
             hint: 'اختر الفرع الدراسي',
             icon: Icons.school_outlined,
@@ -858,6 +775,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         _fieldLabel('السنة الدراسية'),
         DropdownButtonFormField<String>(
           initialValue: _selectedYear,
+          isExpanded: true,
           decoration: _fieldDecoration(
             hint: 'اختر السنة',
             icon: Icons.calendar_today_rounded,
@@ -880,81 +798,58 @@ class _RegisterScreenState extends State<RegisterScreen>
   }
 
   Widget _buildRegisterButton() {
+    final AppColors c = context.appColors;
     return SizedBox(
       width: double.infinity,
-      height: 56,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [AppTheme.primary, AppTheme.primaryContainer],
+      height: 54,
+      child: FilledButton(
+        onPressed: _isLoading ? null : _register,
+        style: FilledButton.styleFrom(
+          backgroundColor: c.primary,
+          foregroundColor: c.onPrimary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: AppTheme.primary.withValues(alpha: 0.32),
-              blurRadius: 22,
-              offset: const Offset(0, 10),
-            ),
-          ],
         ),
-        child: ElevatedButton(
-          onPressed: _isLoading ? null : _register,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.transparent,
-            foregroundColor: Colors.white,
-            shadowColor: Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-          ),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 220),
-            child: _isLoading
-                ? const SizedBox(
-                    key: ValueKey('loading'),
-                    height: 22,
-                    width: 22,
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                      strokeWidth: 2.4,
-                    ),
-                  )
-                : const Row(
-                    key: ValueKey('label'),
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'إنشاء الحساب',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          height: 1.2,
-                          letterSpacing: 0.2,
-                        ),
-                      ),
-                      SizedBox(width: 10),
-                      Icon(Icons.arrow_forward_rounded,
-                          size: 20, color: Colors.white),
-                    ],
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          child: _isLoading
+              ? SizedBox(
+                  key: const ValueKey('loading'),
+                  height: 22,
+                  width: 22,
+                  child: CircularProgressIndicator(
+                    color: c.onPrimary,
+                    strokeWidth: 2.4,
                   ),
-          ),
+                )
+              : const Row(
+                  key: ValueKey('label'),
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'إنشاء الحساب',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                      ),
+                    ),
+                    SizedBox(width: 10),
+                    Icon(Icons.arrow_forward_rounded, size: 20),
+                  ],
+                ),
         ),
       ),
     );
   }
 
-  Widget _buildFooter() {
+  Widget _buildFooter(AppColors c) {
     return Column(
       children: [
-        Container(
+        GlassSurface(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFECEDF3), width: 1.2),
-          ),
+          borderRadius: BorderRadius.circular(18),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -962,7 +857,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                 value: _agreedToTerms,
                 onChanged: (value) =>
                     setState(() => _agreedToTerms = value ?? false),
-                activeColor: AppTheme.primary,
+                activeColor: c.primary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(5),
                 ),
@@ -983,15 +878,15 @@ class _RegisterScreenState extends State<RegisterScreen>
                   child: RichText(
                     text: TextSpan(
                       style: TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.onSurfaceVariant.withValues(alpha: 0.8),
+                        fontSize: 12.5,
+                        color: c.textSecondary,
                       ),
-                      children: const [
-                        TextSpan(text: 'أوافق على '),
+                      children: [
+                        const TextSpan(text: 'أوافق على '),
                         TextSpan(
                           text: 'الشروط والأحكام',
                           style: TextStyle(
-                            color: AppTheme.secondary,
+                            color: c.primary,
                             fontWeight: FontWeight.w700,
                             decoration: TextDecoration.underline,
                           ),
@@ -1004,16 +899,14 @@ class _RegisterScreenState extends State<RegisterScreen>
             ],
           ),
         ),
-        const SizedBox(height: 16),
-        Container(
+        const SizedBox(height: 14),
+        GlassSurface(
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFECEDF3), width: 1.2),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          borderRadius: BorderRadius.circular(20),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 4,
             children: [
               Text(
                 'هل لديك حساب بالفعل؟',
@@ -1021,7 +914,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                   fontSize: 14,
                   fontWeight: FontWeight.w400,
                   height: 1.5,
-                  color: AppTheme.onSurfaceVariant,
+                  color: c.textSecondary,
                 ),
               ),
               const SizedBox(width: 4),
@@ -1037,10 +930,9 @@ class _RegisterScreenState extends State<RegisterScreen>
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       height: 1.5,
-                      color: AppTheme.secondary,
+                      color: c.primary,
                       decoration: TextDecoration.underline,
-                      decorationColor:
-                          AppTheme.secondary.withValues(alpha: 0.3),
+                      decorationColor: c.primary.withValues(alpha: 0.3),
                     ),
                   ),
                 ),

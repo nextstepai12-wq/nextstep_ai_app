@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_card.dart';
 
 enum NotificationType { assessment, recommendation, favorite, system }
 
@@ -327,31 +329,35 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: Stack(
-          children: [
-            Column(children: [
-              _buildHeader(c),
-              const Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(16, 0, 16, 6),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: SampleDataBadge(),
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: Stack(
+            children: [
+              Column(children: [
+                _buildHeader(c),
+                const Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(16, 0, 16, 6),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: SampleDataBadge(),
+                  ),
                 ),
-              ),
-              _buildFilterChips(c),
-              Expanded(
-                child: _isLoading
-                    ? _buildSkeleton(c)
-                    : _hasError
-                        ? _buildErrorState(c)
-                        : _filteredNotifications.isEmpty
-                            ? _buildEmptyState(c)
-                            : _buildNotificationsList(c),
-              ),
-            ]),
-            if (_selectMode) _buildMultiSelectBar(c),
-          ],
+                _buildFilterChips(c),
+                Expanded(
+                  child: _isLoading
+                      ? _buildSkeleton(c)
+                      : _hasError
+                          ? _buildErrorState(c)
+                          : _filteredNotifications.isEmpty
+                              ? _buildEmptyState(c)
+                              : _buildNotificationsList(c),
+                ),
+              ]),
+              if (_selectMode) _buildMultiSelectBar(c),
+            ],
+          ),
         ),
       ),
     );
@@ -364,17 +370,18 @@ class _NotificationsScreenState extends State<NotificationsScreen>
           left: 16,
           right: 16,
           bottom: 12),
-      decoration: BoxDecoration(
-        color: c.background,
-        border: Border(
-            bottom: BorderSide(
-                color: c.divider.withValues(alpha: 0.3), width: 0.5)),
-      ),
       child: Row(children: [
-        _iconBtn(
-            icon: Icons.arrow_back_ios_new_rounded,
-            onTap: () => Navigator.pop(context),
-            c: c),
+        GlassCard(
+          onTap: () => Navigator.pop(context),
+          borderRadius: BorderRadius.circular(14),
+          padding: EdgeInsets.zero,
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Icon(Icons.arrow_forward_rounded,
+                color: c.textPrimary, size: 20),
+          ),
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Row(children: [
@@ -473,22 +480,6 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     );
   }
 
-  Widget _iconBtn(
-      {required IconData icon,
-      required VoidCallback onTap,
-      required AppColors c}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 42,
-        height: 42,
-        decoration: BoxDecoration(
-            color: c.surfaceAlt, borderRadius: BorderRadius.circular(12)),
-        child: Icon(icon, size: 20, color: c.textPrimary),
-      ),
-    );
-  }
-
   Widget _buildFilterChips(AppColors c) {
     return SizedBox(
       height: 56,
@@ -517,12 +508,11 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                 gradient: sel
                     ? LinearGradient(colors: [c.gradientStart, c.gradientEnd])
                     : null,
-                color: sel ? null : c.surface,
+                color: sel ? null : c.glassFill,
                 borderRadius: BorderRadius.circular(20),
                 border: sel
                     ? null
-                    : Border.all(
-                        color: c.divider.withValues(alpha: 0.4), width: 1),
+                    : Border.all(color: c.glassBorder, width: 1),
                 boxShadow: sel
                     ? [
                         BoxShadow(
@@ -725,23 +715,23 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     Color iconColor;
     switch (n.type) {
       case NotificationType.assessment:
-        bgColor = n.isRead ? c.surface : const Color(0xFFF0EDFF);
-        iconBg = const Color(0xFFE3DFFF);
+        bgColor = n.isRead ? c.glassFill : c.primarySoft.withValues(alpha: 0.85);
+        iconBg = c.primarySoft;
         iconColor = c.primary;
         break;
       case NotificationType.recommendation:
-        bgColor = n.isRead ? c.surface : const Color(0xFFEAF0FF);
-        iconBg = const Color(0xFFE0E0FF);
+        bgColor = n.isRead ? c.glassFill : c.purpleSoft.withValues(alpha: 0.85);
+        iconBg = c.purpleSoft;
         iconColor = c.purple;
         break;
       case NotificationType.favorite:
-        bgColor = n.isRead ? c.surface : const Color(0xFFFFF8E8);
-        iconBg = const Color(0xFFFFF3CD);
+        bgColor = n.isRead ? c.glassFill : c.accentSoft.withValues(alpha: 0.85);
+        iconBg = c.accentSoft;
         iconColor = c.accent;
         break;
       case NotificationType.system:
-        bgColor = n.isRead ? c.surface : const Color(0xFFE8F8F0);
-        iconBg = const Color(0xFFD4EDDA);
+        bgColor = n.isRead ? c.glassFill : c.successSoft.withValues(alpha: 0.85);
+        iconBg = c.successSoft;
         iconColor = c.success;
         break;
     }
@@ -1161,13 +1151,9 @@ class _NotificationsScreenState extends State<NotificationsScreen>
               bottom: MediaQuery.of(context).padding.bottom + 16,
             ),
             decoration: BoxDecoration(
-              color: c.surface,
-              boxShadow: [
-                BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 24,
-                    offset: const Offset(0, -4))
-              ],
+              color: c.glassFill,
+              border: Border(top: BorderSide(color: c.glassBorder)),
+              boxShadow: AppShadows.glass(c),
               borderRadius:
                   const BorderRadius.vertical(top: Radius.circular(24)),
             ),

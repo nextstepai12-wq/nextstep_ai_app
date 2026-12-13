@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import '../theme/training_colors.dart';
 import '../widgets/training_center_drawer.dart';
 
@@ -80,18 +81,23 @@ class _SettingsScreenState extends State<SettingsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: TrainingColors.background,
+      backgroundColor: isDark
+          ? Theme.of(context).colorScheme.surface
+          : GlassBackground.lightCanvas,
       drawer: const TrainingCenterDrawer(),
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeader(context),
-            SizedBox(height: 36.h),
-            AnimatedSwitcher(
+      body: GlassBackground(
+        showTopCircle: false,
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(context),
+              SizedBox(height: 36.h),
+              AnimatedSwitcher(
               duration: const Duration(milliseconds: 320),
               switchInCurve: Curves.easeOutCubic,
               switchOutCurve: Curves.easeInCubic,
@@ -132,6 +138,7 @@ class _SettingsScreenState extends State<SettingsScreen>
             ),
             SizedBox(height: 32.h),
           ],
+        ),
         ),
       ),
     );

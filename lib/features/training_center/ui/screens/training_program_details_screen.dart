@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
+
 import '../theme/training_colors.dart';
 
 class TrainingProgramDetailsScreen extends StatefulWidget {
@@ -28,52 +30,58 @@ class _TrainingProgramDetailsScreenState
       return _buildProgramUnavailable(context);
     }
 
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return DefaultTabController(
       length: 4,
       child: Scaffold(
-        backgroundColor: TrainingColors.background,
-        body: NestedScrollView(
-          headerSliverBuilder: (context, innerBoxIsScrolled) => [
-            SliverToBoxAdapter(
-              child: _buildHeroAndTitle(context, details),
-            ),
-            SliverPersistentHeader(
-              pinned: true,
-              delegate: _TabBarHeaderDelegate(
-                TabBar(
-                  labelColor: TrainingColors.primary,
-                  unselectedLabelColor: TrainingColors.textSecondary,
-                  indicatorColor: TrainingColors.accent,
-                  indicatorWeight: 3,
-                  indicatorSize: TabBarIndicatorSize.label,
-                  dividerColor: Colors.transparent,
-                  labelStyle: TextStyle(
-                    fontFamily: 'Cairo',
-                    fontSize: 12.5.sp,
-                    fontWeight: FontWeight.w800,
+        backgroundColor: isDark
+            ? Theme.of(context).colorScheme.surface
+            : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: NestedScrollView(
+            headerSliverBuilder: (context, innerBoxIsScrolled) => [
+              SliverToBoxAdapter(
+                child: _buildHeroAndTitle(context, details),
+              ),
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _TabBarHeaderDelegate(
+                  TabBar(
+                    labelColor: TrainingColors.primary,
+                    unselectedLabelColor: TrainingColors.textSecondary,
+                    indicatorColor: TrainingColors.accent,
+                    indicatorWeight: 3,
+                    indicatorSize: TabBarIndicatorSize.label,
+                    dividerColor: Colors.transparent,
+                    labelStyle: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 12.5.sp,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    unselectedLabelStyle: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 12.5.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    tabs: const [
+                      Tab(text: 'نظرة عامة'),
+                      Tab(text: 'المحتوى والمقرر'),
+                      Tab(text: 'المدرب'),
+                      Tab(text: 'التقييمات'),
+                    ],
                   ),
-                  unselectedLabelStyle: TextStyle(
-                    fontFamily: 'Cairo',
-                    fontSize: 12.5.sp,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  tabs: const [
-                    Tab(text: 'نظرة عامة'),
-                    Tab(text: 'المحتوى والمقرر'),
-                    Tab(text: 'المدرب'),
-                    Tab(text: 'التقييمات'),
-                  ],
                 ),
               ),
-            ),
-          ],
-          body: TabBarView(
-            children: [
-              Builder(builder: (ctx) => _buildOverviewTab(ctx, details)),
-              _buildCurriculumTab(details),
-              _buildInstructorTab(details),
-              _buildReviewsTab(details),
             ],
+            body: TabBarView(
+              children: [
+                Builder(builder: (ctx) => _buildOverviewTab(ctx, details)),
+                _buildCurriculumTab(details),
+                _buildInstructorTab(details),
+                _buildReviewsTab(details),
+              ],
+            ),
           ),
         ),
         bottomNavigationBar: _buildBottomBar(context, details),
@@ -1470,10 +1478,13 @@ class _TrainingProgramDetailsScreenState
   }
 
   Widget _buildProgramUnavailable(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: TrainingColors.background,
+        backgroundColor: isDark
+            ? Theme.of(context).colorScheme.surface
+            : GlassBackground.lightCanvas,
         appBar: AppBar(
           backgroundColor: TrainingColors.surface,
           title: const Text(
@@ -1485,46 +1496,49 @@ class _TrainingProgramDetailsScreenState
             ),
           ),
         ),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.menu_book_outlined,
-                    size: 48, color: TrainingColors.textMuted),
-                const SizedBox(height: 12),
-                const Text(
-                  'البرنامج غير متاح',
-                  style: TextStyle(
-                    fontFamily: 'Cairo',
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: TrainingColors.primary,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.menu_book_outlined,
+                      size: 48, color: TrainingColors.textMuted),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'البرنامج غير متاح',
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: TrainingColors.primary,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'لم نعثر على برنامج بهذا المعرّف في البيانات التجريبية.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'Cairo',
-                    fontSize: 12,
-                    color: TrainingColors.textSecondary,
+                  const SizedBox(height: 6),
+                  const Text(
+                    'لم نعثر على برنامج بهذا المعرّف في البيانات التجريبية.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 12,
+                      color: TrainingColors.textSecondary,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: () {
-                    if (context.canPop()) {
-                      context.pop();
-                    } else {
-                      context.go('/training-center/programs');
-                    }
-                  },
-                  child: const Text('عرض البرامج'),
-                ),
-              ],
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () {
+                      if (context.canPop()) {
+                        context.pop();
+                      } else {
+                        context.go('/training-center/programs');
+                      }
+                    },
+                    child: const Text('عرض البرامج'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

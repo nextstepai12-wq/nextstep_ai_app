@@ -7,6 +7,7 @@ import 'package:nextstep_ai_app/core/widgets/app_card.dart';
 import 'package:nextstep_ai_app/core/widgets/app_form.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 
 import '../../logic/training_application_bloc/training_application_bloc.dart';
 
@@ -38,12 +39,17 @@ class _TrainingApplicationScreenState extends State<TrainingApplicationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
+      backgroundColor:
+          isDark ? context.appColors.background : GlassBackground.lightCanvas,
       appBar: AppBar(
         title: const Text('تقديم طلب التدريب'),
         centerTitle: true,
       ),
-      body: BlocListener<TrainingApplicationBloc, TrainingApplicationState>(
+      body: GlassBackground(
+        showTopCircle: false,
+        child: BlocListener<TrainingApplicationBloc, TrainingApplicationState>(
         listener: (context, state) {
           if (state is TrainingApplicationSuccess) {
             AppSnack.info(
@@ -145,6 +151,7 @@ class _TrainingApplicationScreenState extends State<TrainingApplicationScreen> {
               ),
             ),
           ),
+        ),
         ),
       ),
     );

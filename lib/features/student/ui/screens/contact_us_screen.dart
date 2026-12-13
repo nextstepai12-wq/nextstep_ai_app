@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:nextstep_ai_app/core/helpers/token_manager.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ContactUsScreen extends StatefulWidget {
@@ -189,31 +190,35 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: SafeArea(
-          child: Column(
-            children: [
-              _buildHeader(c),
-              Expanded(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 16),
-                      _buildWelcomeBanner(c),
-                      const SizedBox(height: 28),
-                      _buildQuickContactChannels(c),
-                      const SizedBox(height: 28),
-                      _buildMessageForm(c),
-                      const SizedBox(height: 24),
-                      _buildPrivacyNotice(c),
-                      const SizedBox(height: 20),
-                    ],
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                _buildHeader(c),
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 16),
+                        _buildWelcomeBanner(c),
+                        const SizedBox(height: 28),
+                        _buildQuickContactChannels(c),
+                        const SizedBox(height: 28),
+                        _buildMessageForm(c),
+                        const SizedBox(height: 24),
+                        _buildPrivacyNotice(c),
+                        const SizedBox(height: 20),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -224,9 +229,9 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: BoxDecoration(
-        color: c.surface,
+        color: c.glassFill,
         border: Border(
-          bottom: BorderSide(color: c.divider.withValues(alpha: 0.3), width: 1),
+          bottom: BorderSide(color: c.glassBorder, width: 1),
         ),
       ),
       child: Row(
@@ -382,15 +387,10 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: c.glassFill,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: c.glassBorder),
+        boxShadow: AppShadows.glass(c),
       ),
       child: Row(
         children: [
@@ -467,15 +467,10 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: c.surface,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          color: c.glassFill,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: c.glassBorder),
+          boxShadow: AppShadows.glass(c),
         ),
         child: Row(
           children: [
@@ -537,15 +532,10 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: c.glassFill,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: c.glassBorder),
+        boxShadow: AppShadows.glass(c),
       ),
       child: Form(
         key: _formKey,

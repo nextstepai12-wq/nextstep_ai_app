@@ -1,116 +1,99 @@
 import 'package:flutter/material.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_card.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_surface.dart';
 
 class TermsScreen extends StatelessWidget {
   const TermsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final AppColors c = context.appColors;
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: _buildAppBar(context),
-      body: Directionality(
-        textDirection: TextDirection.rtl,
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader(),
-              const SizedBox(height: 24),
-              _buildHeroSection(),
-              const SizedBox(height: 28),
-              _buildSectionsList(),
-              const SizedBox(height: 32),
-              _buildActionButtons(context),
-              const SizedBox(height: 20),
-            ],
+      backgroundColor: c.isDark ? c.background : GlassBackground.lightCanvas,
+      appBar: _buildAppBar(context, c),
+      body: GlassBackground(
+        showTopCircle: false,
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildHeader(c),
+                const SizedBox(height: 20),
+                _buildHeroSection(c),
+                const SizedBox(height: 20),
+                _buildSectionsList(c),
+                const SizedBox(height: 28),
+                _buildActionButtons(context, c),
+                const SizedBox(height: 20),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  PreferredSizeWidget _buildAppBar(BuildContext context) {
+  PreferredSizeWidget _buildAppBar(BuildContext context, AppColors c) {
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: c.primary,
       elevation: 0,
       leading: const SizedBox.shrink(),
       actions: [
-        Container(
-          margin: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppTheme.primary.withValues(alpha: 0.08),
-            shape: BoxShape.circle,
-          ),
-          child: IconButton(
-            icon: const Icon(
-              Icons.arrow_forward_rounded,
-              color: AppTheme.primaryContainer,
-              size: 24,
+        Padding(
+          padding: const EdgeInsets.all(8),
+          child: Material(
+            color: Colors.white.withValues(alpha: 0.14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(color: Colors.white.withValues(alpha: 0.30)),
             ),
-            onPressed: () => Navigator.pop(context),
-            splashRadius: 24,
+            clipBehavior: Clip.antiAlias,
+            child: IconButton(
+              icon: Icon(
+                Icons.arrow_forward_rounded,
+                color: c.onPrimary,
+                size: 22,
+              ),
+              onPressed: () => Navigator.pop(context),
+              splashRadius: 24,
+            ),
           ),
         ),
       ],
-      title: const Text(
+      title: Text(
         'الشروط والأحكام',
         style: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
-          color: AppTheme.primaryContainer,
-          letterSpacing: -0.5,
+          fontFamily: AppTheme.fontFamily,
+          fontSize: 19,
+          fontWeight: FontWeight.w800,
+          color: c.onPrimary,
         ),
       ),
       centerTitle: true,
     );
   }
 
-  Widget _buildHeader() {
-    return Container(
+  Widget _buildHeader(AppColors c) {
+    return GlassSurface(
+      borderRadius: BorderRadius.circular(24),
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [
-            AppTheme.primary.withValues(alpha: 0.06),
-            AppTheme.primaryContainer.withValues(alpha: 0.03),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppTheme.primary.withValues(alpha: 0.08),
-          width: 1.5,
-        ),
-      ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.primary,
-                  AppTheme.primaryContainer,
-                ],
-              ),
+              color: c.primary,
               borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: AppTheme.primary.withValues(alpha: 0.25),
-                  blurRadius: 20,
-                  spreadRadius: 2,
-                ),
-              ],
             ),
-            child: const Icon(
+            child: Icon(
               Icons.gavel_rounded,
-              color: Colors.white,
+              color: c.onPrimary,
               size: 28,
             ),
           ),
@@ -119,13 +102,13 @@ class TermsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'الشروط والأحكام',
                   style: TextStyle(
+                    fontFamily: AppTheme.fontFamily,
                     fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.primaryContainer,
-                    letterSpacing: -0.5,
+                    fontWeight: FontWeight.w800,
+                    color: c.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -134,14 +117,15 @@ class TermsScreen extends StatelessWidget {
                     Icon(
                       Icons.update_rounded,
                       size: 14,
-                      color: Colors.grey.shade500,
+                      color: c.textSecondary,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       'آخر تحديث: 10 أغسطس 2026',
                       style: TextStyle(
+                        fontFamily: AppTheme.fontFamily,
                         fontSize: 12,
-                        color: Colors.grey.shade500,
+                        color: c.textSecondary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -155,16 +139,10 @@ class TermsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeroSection() {
-    return Container(
+  Widget _buildHeroSection(AppColors c) {
+    return GlassCard(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppTheme.primaryContainer.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppTheme.primary.withValues(alpha: 0.06),
-        ),
-      ),
+      borderRadius: BorderRadius.circular(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -172,16 +150,17 @@ class TermsScreen extends StatelessWidget {
             children: [
               Icon(
                 Icons.info_outline_rounded,
-                color: AppTheme.primary,
+                color: c.primary,
                 size: 22,
               ),
               const SizedBox(width: 10),
               Text(
                 'مرحباً بك في NextStep AI',
                 style: TextStyle(
+                  fontFamily: AppTheme.fontFamily,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: AppTheme.primaryContainer,
+                  color: c.textPrimary,
                 ),
               ),
             ],
@@ -193,9 +172,10 @@ class TermsScreen extends StatelessWidget {
             'NextStep AI هي منصة ذكية للإرشاد الأكاديمي والمهني تهدف إلى مساعدة الطلاب '
             'في اختيار مساراتهم الأكاديمية والمهنية باستخدام الذكاء الاصطناعي.',
             style: TextStyle(
+              fontFamily: AppTheme.fontFamily,
               fontSize: 14,
               height: 1.8,
-              color: Colors.grey.shade700,
+              color: c.textSecondary,
             ),
           ),
         ],
@@ -203,13 +183,14 @@ class TermsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionsList() {
+  Widget _buildSectionsList(AppColors c) {
     return Column(
       children: [
         _buildSection(
+          c: c,
           title: 'الحساب والتسجيل',
           icon: Icons.account_circle_outlined,
-          iconColor: Colors.blue.shade600,
+          iconColor: c.info,
           items: const [
             'يجب أن تكون المعلومات التي تقدمها عند التسجيل صحيحة وكاملة.',
             'أنت المسؤول عن الحفاظ على سرية بيانات حسابك وكلمة المرور.',
@@ -219,9 +200,10 @@ class TermsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         _buildSection(
+          c: c,
           title: 'البيانات والخصوصية',
           icon: Icons.privacy_tip_outlined,
-          iconColor: Colors.purple.shade600,
+          iconColor: c.purple,
           items: const [
             'نقوم بجمع البيانات التي تقدمها لتقديم توصيات دقيقة ومخصصة.',
             'لا نشارك بياناتك الشخصية مع أطراف ثالثة دون موافقتك.',
@@ -231,9 +213,10 @@ class TermsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         _buildSection(
+          c: c,
           title: 'المحتوى والملكية الفكرية',
           icon: Icons.copyright_outlined,
-          iconColor: Colors.teal.shade600,
+          iconColor: c.accent,
           items: const [
             'جميع المحتويات على المنصة محمية بحقوق الملكية الفكرية.',
             'يُمنع نسخ أو توزيع أي محتوى دون إذن صريح.',
@@ -243,9 +226,10 @@ class TermsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         _buildSection(
+          c: c,
           title: 'إخلاء المسؤولية',
           icon: Icons.warning_amber_rounded,
-          iconColor: Colors.orange.shade700,
+          iconColor: c.warning,
           items: const [
             'المنصة تقدم توصيات بناءً على تحليل البيانات، وهي ليست بديلاً عن الاستشارة المهنية.',
             'NextStep AI ليست مسؤولة عن أي قرارات تتخذها بناءً على التوصيات.',
@@ -255,9 +239,10 @@ class TermsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         _buildSection(
+          c: c,
           title: 'التعديلات على الشروط',
           icon: Icons.update_outlined,
-          iconColor: Colors.indigo.shade600,
+          iconColor: c.primary,
           items: const [
             'يحق لـ NextStep AI تعديل هذه الشروط في أي وقت.',
             'سيتم إعلامك بأي تغييرات جوهرية عبر البريد الإلكتروني.',
@@ -266,12 +251,13 @@ class TermsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         _buildSection(
+          c: c,
           title: 'التواصل معنا',
           icon: Icons.email_outlined,
-          iconColor: Colors.red.shade600,
+          iconColor: c.danger,
           items: const [
             'إذا كان لديك أي أسئلة أو استفسارات حول هذه الشروط، يرجى التواصل معنا عبر البريد الإلكتروني:',
-            '📧 nextstepai12@gmail.com',
+            'nextstepai12@gmail.com',
           ],
         ),
       ],
@@ -279,28 +265,15 @@ class TermsScreen extends StatelessWidget {
   }
 
   Widget _buildSection({
+    required AppColors c,
     required String title,
     required IconData icon,
     required Color iconColor,
     required List<String> items,
   }) {
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Colors.grey.shade200,
-          width: 1.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 12,
-            spreadRadius: 2,
-          ),
-        ],
-      ),
+      borderRadius: BorderRadius.circular(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -309,7 +282,7 @@ class TermsScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: iconColor.withValues(alpha: 0.1),
+                  color: iconColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
@@ -322,10 +295,10 @@ class TermsScreen extends StatelessWidget {
               Text(
                 title,
                 style: TextStyle(
+                  fontFamily: AppTheme.fontFamily,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: AppTheme.primaryContainer,
-                  letterSpacing: -0.3,
+                  color: c.textPrimary,
                 ),
               ),
             ],
@@ -350,9 +323,10 @@ class TermsScreen extends StatelessWidget {
                       child: Text(
                         item,
                         style: TextStyle(
+                          fontFamily: AppTheme.fontFamily,
                           fontSize: 13.5,
                           height: 1.6,
-                          color: Colors.grey.shade700,
+                          color: c.textSecondary,
                         ),
                       ),
                     ),
@@ -364,38 +338,32 @@ class TermsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildActionButtons(BuildContext context) {
+  Widget _buildActionButtons(BuildContext context, AppColors c) {
     return Column(
       children: [
         SizedBox(
           width: double.infinity,
-          height: 56,
-          child: ElevatedButton(
+          height: 54,
+          child: FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primary,
-              foregroundColor: Colors.white,
+            style: FilledButton.styleFrom(
+              backgroundColor: c.primary,
+              foregroundColor: c.onPrimary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
-              elevation: 4,
-              shadowColor: AppTheme.primary.withValues(alpha: 0.3),
             ),
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.check_circle_outline_rounded,
-                  size: 22,
-                  color: Colors.white,
-                ),
+                Icon(Icons.check_circle_outline_rounded, size: 22),
                 SizedBox(width: 10),
                 Text(
                   'أوافق على الشروط والأحكام',
                   style: TextStyle(
+                    fontFamily: AppTheme.fontFamily,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 0.3,
                   ),
                 ),
               ],
@@ -406,19 +374,17 @@ class TermsScreen extends StatelessWidget {
         TextButton(
           onPressed: () => Navigator.pop(context, false),
           style: TextButton.styleFrom(
-            foregroundColor: Colors.grey.shade600,
+            foregroundColor: c.textSecondary,
             textStyle: const TextStyle(
+              fontFamily: AppTheme.fontFamily,
               fontSize: 14,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
             ),
           ),
           child: const Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.arrow_forward_rounded,
-                size: 18,
-              ),
+              Icon(Icons.arrow_forward_rounded, size: 18),
               SizedBox(width: 6),
               Text('الرجوع'),
             ],

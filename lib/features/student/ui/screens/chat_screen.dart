@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/helpers/token_manager.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_card.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_surface.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
@@ -272,49 +275,29 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: Stack(
-          children: [
-            Positioned.fill(child: _buildAmbientBackground(c)),
-            Column(
-              children: [
-                _buildHeader(c),
-                Expanded(
-                  child: _isLoading
-                      ? Center(
-                          child: CircularProgressIndicator(color: c.primary),
-                        )
-                      : _buildMessagesList(c),
-                ),
-                if (_messages.length <= 3 && !_isLoading)
-                  _buildSuggestionChips(c),
-                if (_isTyping) _buildTypingIndicator(c),
-                _buildInputBar(c),
-              ],
-            ),
-            if (_showScrollToBottom) _buildScrollToBottomFAB(c),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAmbientBackground(AppColors c) {
-    return IgnorePointer(
-      child: CustomPaint(
-        painter: _AmbientGlowPainter(c.primary.withValues(alpha: 0.04)),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                c.primary.withValues(alpha: 0.03),
-                c.background,
-                c.background,
-              ],
-              stops: const [0.0, 0.3, 1.0],
-            ),
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          child: Stack(
+            children: [
+              Column(
+                children: [
+                  _buildHeader(c),
+                  Expanded(
+                    child: _isLoading
+                        ? Center(
+                            child: CircularProgressIndicator(color: c.primary),
+                          )
+                        : _buildMessagesList(c),
+                  ),
+                  if (_messages.length <= 3 && !_isLoading)
+                    _buildSuggestionChips(c),
+                  if (_isTyping) _buildTypingIndicator(c),
+                  _buildInputBar(c),
+                ],
+              ),
+              if (_showScrollToBottom) _buildScrollToBottomFAB(c),
+            ],
           ),
         ),
       ),
@@ -324,42 +307,26 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
   Widget _buildHeader(AppColors c) {
     return SafeArea(
       bottom: false,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: c.surface.withValues(alpha: 0.85),
-          border: Border(
-            bottom: BorderSide(
-              color: c.divider.withValues(alpha: 0.3),
-              width: 0.5,
-            ),
-          ),
-        ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
         child: Row(
           children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [c.gradientStart, c.gradientEnd],
+            Material(
+              color: Colors.white.withValues(alpha: 0.14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(
+                  color: Colors.white.withValues(alpha: 0.30),
                 ),
-                borderRadius: BorderRadius.circular(14),
-                boxShadow: [
-                  BoxShadow(
-                    color: c.primary.withValues(alpha: 0.25),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
               ),
-              child: const Center(
-                child: Icon(
-                  Icons.auto_awesome_rounded,
-                  size: 24,
-                  color: Colors.white,
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => Navigator.maybePop(context),
+                child: const SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Icon(Icons.arrow_forward_rounded,
+                      color: Colors.white, size: 20),
                 ),
               ),
             ),
@@ -368,12 +335,14 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  const Text(
                     'المساعد الأكاديمي',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: c.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -389,30 +358,27 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                           return Transform.scale(
                             scale: scale,
                             child: Container(
-                              width: 8,
-                              height: 8,
+                              width: 7,
+                              height: 7,
                               decoration: BoxDecoration(
-                                color: c.warning.withValues(alpha: opacity),
+                                color: c.accent.withValues(alpha: opacity),
                                 shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: c.warning
-                                        .withValues(alpha: opacity * 0.4),
-                                    blurRadius: 6,
-                                  ),
-                                ],
                               ),
                             ),
                           );
                         },
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        'نسخة تجريبية — ردود محلية',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: c.warning,
-                          fontWeight: FontWeight.w500,
+                      const Flexible(
+                        child: Text(
+                          'نسخة تجريبية — ردود محلية',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFFDBE4FF),
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ],
@@ -420,43 +386,49 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                 ],
               ),
             ),
-            _buildHeaderAction(
-              c: c,
-              icon: Icons.delete_outline_rounded,
-              tooltip: 'مسح المحادثة',
-              onTap: _confirmClearChat,
+            const SizedBox(width: 8),
+            Material(
+              color: Colors.white.withValues(alpha: 0.14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(
+                  color: Colors.white.withValues(alpha: 0.30),
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: _confirmClearChat,
+                child: const SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Icon(Icons.delete_outline_rounded,
+                      color: Colors.white, size: 20),
+                ),
+              ),
             ),
             const SizedBox(width: 8),
-            _buildHeaderAction(
-              c: c,
-              icon: Icons.more_vert_rounded,
-              tooltip: 'معلومات المحادثة',
-              onTap: _showChatInfo,
+            Material(
+              color: Colors.white.withValues(alpha: 0.14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(
+                  color: Colors.white.withValues(alpha: 0.30),
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: _showChatInfo,
+                child: const SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Icon(Icons.more_vert_rounded,
+                      color: Colors.white, size: 20),
+                ),
+              ),
             ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildHeaderAction({
-    required AppColors c,
-    required IconData icon,
-    required String tooltip,
-    required VoidCallback onTap,
-  }) {
-    return IconButton(
-      tooltip: tooltip,
-      onPressed: onTap,
-      style: IconButton.styleFrom(
-        backgroundColor: c.surfaceAlt,
-        foregroundColor: c.textSecondary,
-        minimumSize: const Size(42, 42),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
-      ),
-      icon: Icon(icon, size: 20),
     );
   }
 
@@ -965,45 +937,29 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
         itemCount: _currentSuggestions.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
-          return GestureDetector(
+          return GlassCard(
             onTap: () => _sendMessage(_currentSuggestions[index]),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: c.surface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: c.primary.withValues(alpha: 0.2),
-                  width: 1.2,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            borderRadius: BorderRadius.circular(20),
+            showShadow: false,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.lightbulb_outline_rounded,
+                  size: 14,
+                  color: c.primary,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: c.primary.withValues(alpha: 0.06),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.lightbulb_outline_rounded,
-                    size: 14,
+                const SizedBox(width: 6),
+                Text(
+                  _currentSuggestions[index],
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
                     color: c.primary,
                   ),
-                  const SizedBox(width: 6),
-                  Text(
-                    _currentSuggestions[index],
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: c.primary,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           );
         },
@@ -1012,30 +968,20 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
   }
 
   Widget _buildInputBar(AppColors c) {
-    return Container(
-      padding: EdgeInsets.only(
-        left: 16,
-        right: 16,
-        top: 10,
-        bottom: MediaQuery.of(context).padding.bottom + 10,
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        8,
+        20,
+        MediaQuery.of(context).padding.bottom + 14,
       ),
-      decoration: BoxDecoration(
-        color: c.surface.withValues(alpha: 0.85),
-        border: Border(
-          top: BorderSide(
-            color: c.divider.withValues(alpha: 0.3),
-            width: 0.5,
-          ),
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: c.surfaceAlt,
-                borderRadius: BorderRadius.circular(24),
-              ),
+      child: GlassSurface(
+        grouped: false,
+        borderRadius: BorderRadius.circular(20),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 6, 6),
+        child: Row(
+          children: [
+            Expanded(
               child: TextField(
                 controller: _messageController,
                 focusNode: _focusNode,
@@ -1048,57 +994,46 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                 maxLines: 4,
                 minLines: 1,
                 decoration: InputDecoration(
-                  hintText: 'اسأل المساعد الأكاديمي...',
+                  hintText: 'اسأل عن أي تخصص...',
+                  filled: false,
                   hintStyle: TextStyle(
-                    color: c.textSecondary.withValues(alpha: 0.5),
+                    color: c.textSecondary,
                     fontSize: 14,
                   ),
                   contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 12,
+                    horizontal: 6,
+                    vertical: 10,
                   ),
                   border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
                 ),
                 onSubmitted: (_) => _sendMessage(_messageController.text),
               ),
             ),
-          ),
-          const SizedBox(width: 10),
-          GestureDetector(
-            onTap: () => _sendMessage(_messageController.text),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [c.gradientStart, c.gradientEnd],
-                ),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: c.primary.withValues(alpha: 0.3),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
+            const SizedBox(width: 8),
+            Material(
+              color: c.primary,
+              borderRadius: BorderRadius.circular(14),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => _sendMessage(_messageController.text),
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Icon(
+                    Icons.arrow_forward_rounded,
+                    color: c.onPrimary,
+                    size: 20,
                   ),
-                ],
-              ),
-              child: const Center(
-                child: Icon(
-                  Icons.send_rounded,
-                  color: Colors.white,
-                  size: 22,
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
-
   Widget _buildScrollToBottomFAB(AppColors c) {
     return Positioned(
       bottom: 100,
@@ -1184,27 +1119,4 @@ class _MajorMatch {
     required this.university,
     required this.explanation,
   });
-}
-
-class _AmbientGlowPainter extends CustomPainter {
-  final Color color;
-  _AmbientGlowPainter(this.color);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    canvas.drawCircle(
-      Offset(size.width * 0.3, size.height * 0.05),
-      size.width * 0.4,
-      paint,
-    );
-    canvas.drawCircle(
-      Offset(size.width * 0.8, size.height * 0.15),
-      size.width * 0.3,
-      paint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _AmbientGlowPainter old) => old.color != color;
 }

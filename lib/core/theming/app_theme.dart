@@ -132,14 +132,13 @@ class AppTheme {
         ),
       ),
       cardTheme: CardThemeData(
-        color: c.surface,
+        color: c.glassFill,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          side:
-              BorderSide(color: c.divider.withValues(alpha: isDark ? 1 : 0.8)),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+          side: BorderSide(color: c.glassBorder),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -291,11 +290,11 @@ class AppTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: c.surface,
+        backgroundColor: c.glassFill,
         selectedColor: c.primarySoft,
         disabledColor: c.surfaceAlt,
         checkmarkColor: c.primary,
-        side: BorderSide(color: c.divider),
+        side: BorderSide(color: c.glassBorder),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.pill),
         ),
@@ -328,13 +327,14 @@ class AppTheme {
         space: 1,
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: c.surface,
+        backgroundColor:
+            isDark ? const Color(0xEB121B2E) : const Color(0xF0FFFFFF),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          side: BorderSide(color: c.divider),
+          borderRadius: BorderRadius.circular(28),
+          side: BorderSide(color: c.glassBorder),
         ),
         titleTextStyle: TextStyle(
           fontFamily: fontFamily,
@@ -350,15 +350,17 @@ class AppTheme {
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: c.surface,
-        modalBackgroundColor: c.surface,
+        backgroundColor:
+            isDark ? const Color(0xEB121B2E) : const Color(0xF0FFFFFF),
+        modalBackgroundColor:
+            isDark ? const Color(0xEB121B2E) : const Color(0xF0FFFFFF),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         showDragHandle: true,
         dragHandleColor: c.divider,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppRadius.xl),
+            top: Radius.circular(28),
           ),
         ),
       ),
@@ -379,7 +381,7 @@ class AppTheme {
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
-        color: c.surface,
+        color: isDark ? const Color(0xEB121B2E) : const Color(0xF0FFFFFF),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         textStyle: TextStyle(
@@ -389,7 +391,7 @@ class AppTheme {
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          side: BorderSide(color: c.divider),
+          side: BorderSide(color: c.glassBorder),
         ),
       ),
       listTileTheme: ListTileThemeData(
@@ -773,10 +775,10 @@ class AppColors extends ThemeExtension<AppColors> {
     warningSoft: Color(0xFFFFF6E5),
     purple: Color(0xFF5B4BB7),
     purpleSoft: Color(0xFFF1EEFF),
-    background: Color(0xFFF5F7FB),
+    background: Color(0xFFEDF1F9),
     surface: Color(0xFFFFFFFF),
     surfaceAlt: Color(0xFFEEF2F8),
-    inputFill: Color(0xFFF8FAFC),
+    inputFill: Color(0xE0FFFFFF),
     textPrimary: Color(0xFF0F172A),
     textSecondary: Color(0xFF475569),
     textHint: Color(0xFF98A2B3),

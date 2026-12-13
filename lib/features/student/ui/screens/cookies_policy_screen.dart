@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class CookiesPolicyScreen extends StatefulWidget {
@@ -113,13 +114,16 @@ class _CookiesPolicyScreenState extends State<CookiesPolicyScreen>
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: Stack(
-          children: [
-            Column(
-              children: [
-                _buildTopBar(c),
-                _buildProgressBar(c),
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: Stack(
+            children: [
+              Column(
+                children: [
+                  _buildTopBar(c),
+                  _buildProgressBar(c),
                 Expanded(
                   child: FadeTransition(
                     opacity: _fadeAnim,
@@ -242,6 +246,7 @@ class _CookiesPolicyScreenState extends State<CookiesPolicyScreen>
               child: _buildSecurityBadge(c),
             ),
           ],
+          ),
         ),
       ),
     );
@@ -252,8 +257,8 @@ class _CookiesPolicyScreenState extends State<CookiesPolicyScreen>
       padding: EdgeInsets.fromLTRB(
           12, MediaQuery.of(context).padding.top + 8, 12, 8),
       decoration: BoxDecoration(
-        color: c.surface,
-        border: Border(bottom: BorderSide(color: c.divider, width: 0.5)),
+        color: c.glassFill,
+        border: Border(bottom: BorderSide(color: c.glassBorder, width: 1)),
       ),
       child: Row(
         children: [
@@ -346,9 +351,9 @@ class _CookiesPolicyScreenState extends State<CookiesPolicyScreen>
         width: 32,
         height: 32,
         decoration: BoxDecoration(
-          color: c.surface,
+          color: c.glassFill,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: c.divider),
+          border: Border.all(color: c.glassBorder),
         ),
         child: Icon(icon, size: 18, color: c.primary),
       ),
@@ -442,9 +447,10 @@ class _CookiesPolicyScreenState extends State<CookiesPolicyScreen>
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c.divider, width: 1.2),
+        color: c.glassFill,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: c.glassBorder, width: 1),
+        boxShadow: AppShadows.glass(c),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -495,15 +501,10 @@ class _CookiesPolicyScreenState extends State<CookiesPolicyScreen>
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c.divider, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 12,
-              offset: const Offset(0, 4))
-        ],
+        color: c.glassFill,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: c.glassBorder, width: 1),
+        boxShadow: AppShadows.glass(c),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -590,15 +591,10 @@ class _CookiesPolicyScreenState extends State<CookiesPolicyScreen>
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c.divider, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 12,
-              offset: const Offset(0, 4))
-        ],
+        color: c.glassFill,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: c.glassBorder, width: 1),
+        boxShadow: AppShadows.glass(c),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -671,15 +667,10 @@ class _CookiesPolicyScreenState extends State<CookiesPolicyScreen>
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
-          color: c.surface.withValues(alpha: 0.92),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: c.divider, width: 0.5),
-          boxShadow: [
-            BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 24,
-                offset: const Offset(0, -4))
-          ],
+          color: c.glassFill,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: c.glassBorder, width: 1),
+          boxShadow: AppShadows.glass(c),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -777,15 +768,10 @@ class _CookiesPolicyScreenState extends State<CookiesPolicyScreen>
           width: 46,
           height: 46,
           decoration: BoxDecoration(
-            color: c.surface,
+            color: c.glassFill,
             shape: BoxShape.circle,
-            border: Border.all(color: c.divider),
-            boxShadow: [
-              BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: 10,
-                  offset: const Offset(0, 2))
-            ],
+            border: Border.all(color: c.glassBorder),
+            boxShadow: AppShadows.glass(c),
           ),
           child:
               Icon(Icons.keyboard_arrow_up_rounded, color: c.primary, size: 26),

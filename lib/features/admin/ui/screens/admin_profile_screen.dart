@@ -13,6 +13,7 @@ import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
 import 'package:nextstep_ai_app/core/widgets/app_states.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:nextstep_ai_app/features/admin/ui/widgets/admin_widgets.dart';
 
 class AdminProfileScreen extends StatefulWidget {
@@ -188,9 +189,12 @@ class _AdminProfileScreenState extends State<AdminProfileScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: _isLoading
-            ? const AppLoadingState(message: 'جارٍ تحميل الملف الشخصي...')
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: _isLoading
+              ? const AppLoadingState(message: 'جارٍ تحميل الملف الشخصي...')
             : _errorMessage != null
                 ? AppErrorState(
                     message: _errorMessage!,
@@ -262,6 +266,7 @@ class _AdminProfileScreenState extends State<AdminProfileScreen> {
                       ],
                     ),
                   ),
+        ),
       ),
     );
   }

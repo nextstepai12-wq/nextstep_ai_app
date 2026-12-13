@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../logic/instructor_bloc/instructor_bloc.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 
 class InstructorProfileScreen extends StatelessWidget {
   final String instructorId;
@@ -11,12 +12,18 @@ class InstructorProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
+      backgroundColor: isDark
+          ? Theme.of(context).colorScheme.surface
+          : GlassBackground.lightCanvas,
       appBar: AppBar(
         title: const Text('ملف المدرب'),
         centerTitle: true,
       ),
-      body: BlocBuilder<InstructorBloc, InstructorState>(
+      body: GlassBackground(
+        showTopCircle: false,
+        child: BlocBuilder<InstructorBloc, InstructorState>(
         builder: (context, state) {
           if (state is InstructorLoading) {
             return const Center(child: CircularProgressIndicator());
@@ -123,6 +130,7 @@ class InstructorProfileScreen extends StatelessWidget {
 
           return const Center(child: Text('لا توجد بيانات'));
         },
+        ),
       ),
     );
   }

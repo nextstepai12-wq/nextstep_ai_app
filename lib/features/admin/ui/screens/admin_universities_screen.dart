@@ -12,6 +12,7 @@ import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/core/widgets/app_search_field.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
 import 'package:nextstep_ai_app/core/widgets/app_states.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:nextstep_ai_app/features/admin/ui/screens/admin_add_university_screen.dart';
 import 'package:nextstep_ai_app/features/admin/ui/widgets/admin_widgets.dart';
 
@@ -297,8 +298,11 @@ class _AdminUniversitiesScreenState extends State<AdminUniversitiesScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: RefreshIndicator(
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: RefreshIndicator(
           onRefresh: _loadUniversities,
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(
@@ -390,6 +394,7 @@ class _AdminUniversitiesScreenState extends State<AdminUniversitiesScreen> {
                 ),
             ],
           ),
+        ),
         ),
       ),
     );

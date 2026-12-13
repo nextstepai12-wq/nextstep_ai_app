@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class TermsConditionsScreen extends StatefulWidget {
@@ -137,13 +138,16 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen>
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
         appBar: _buildAppBar(c),
-        body: Stack(
-          children: [
-            Column(
-              children: [
-                _buildReadingProgressBar(c),
+        body: GlassBackground(
+          showTopCircle: false,
+          child: Stack(
+            children: [
+              Column(
+                children: [
+                  _buildReadingProgressBar(c),
                 _buildFontScalingControls(c),
                 Expanded(
                   child: FadeTransition(
@@ -320,6 +324,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen>
               child: _buildSecurityBadge(c),
             ),
           ],
+          ),
         ),
       ),
     );
@@ -439,9 +444,9 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen>
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: c.surface,
+          color: c.glassFill,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: c.divider, width: 1),
+          border: Border.all(color: c.glassBorder, width: 1),
         ),
         child: Text(
           label,
@@ -560,16 +565,10 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen>
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c.divider.withValues(alpha: 0.4), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: c.glassFill,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: c.glassBorder, width: 1),
+        boxShadow: AppShadows.glass(c),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -635,16 +634,10 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen>
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c.divider.withValues(alpha: 0.4), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: c.glassFill,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: c.glassBorder, width: 1),
+        boxShadow: AppShadows.glass(c),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

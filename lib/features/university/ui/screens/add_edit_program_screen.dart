@@ -5,6 +5,7 @@ import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
 import 'package:nextstep_ai_app/core/widgets/app_card.dart';
 import 'package:nextstep_ai_app/core/widgets/app_form.dart';
 import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 
 class AddEditProgramScreen extends StatefulWidget {
   final Map<String, dynamic>? programData;
@@ -126,10 +127,13 @@ class _AddEditProgramScreenState extends State<AddEditProgramScreen>
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: CustomScrollView(
-          physics: const BouncingScrollPhysics(),
-          slivers: <Widget>[
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: <Widget>[
             AppSliverPageHeader(
               title: widget.isEditing ? 'تعديل تخصص' : 'إضافة تخصص جديد',
               subtitle: widget.isEditing
@@ -330,6 +334,7 @@ class _AddEditProgramScreenState extends State<AddEditProgramScreen>
               ),
             ),
           ],
+          ),
         ),
         bottomNavigationBar: SafeArea(
           top: false,
@@ -341,8 +346,8 @@ class _AddEditProgramScreenState extends State<AddEditProgramScreen>
               AppSpacing.sm,
             ),
             decoration: BoxDecoration(
-              color: c.surface,
-              border: Border(top: BorderSide(color: c.divider)),
+              color: c.glassFill,
+              border: Border(top: BorderSide(color: c.glassBorder)),
             ),
             child: AppPrimaryButton(
               label: widget.isEditing ? 'حفظ التغييرات' : 'إضافة التخصص',

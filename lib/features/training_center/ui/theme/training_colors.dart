@@ -13,14 +13,16 @@ class TrainingColors {
   static const Color accentSoft = Color(0xFFFFF4ED);
   static const Color onAccent = Color(0xFFFFFFFF);
 
-  static const Color background = Color(0xFFF5F7FB);
-  static const Color surface = Color(0xFFFFFFFF);
+  static const Color background = Color(0xFFEDF1F9);
+  static const Color surface = Color(0xADFFFFFF);
+  static const Color glassFill = Color(0xADFFFFFF);
+  static const Color glassBorder = Color(0xE6FFFFFF);
   static const Color surfaceAlt = Color(0xFFEEF2F8);
   static const Color surfaceMuted = Color(0xFFE4EAF4);
   static const Color navySoft = Color(0xFFE8EEFB);
 
-  static const Color textPrimary = Color(0xFF101828);
-  static const Color textSecondary = Color(0xFF475467);
+  static const Color textPrimary = Color(0xFF0F172A);
+  static const Color textSecondary = Color(0xFF334155);
   static const Color textMuted = Color(0xFF98A2B3);
 
   static const Color success = Color(0xFF067647);
@@ -33,7 +35,7 @@ class TrainingColors {
   static const LinearGradient headerGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [primary, primaryContainer],
+    colors: [primary, primary],
   );
 
   static const LinearGradient accentGradient = LinearGradient(
@@ -44,23 +46,23 @@ class TrainingColors {
 
   static const List<BoxShadow> softShadow = [
     BoxShadow(
-      color: Color(0x0F000000),
-      blurRadius: 12,
-      offset: Offset(0, 4),
+      color: Color(0x1F172554),
+      blurRadius: 24,
+      offset: Offset(0, 10),
     ),
   ];
 
   static const List<BoxShadow> cardShadow = [
     BoxShadow(
-      color: Color(0x12002452),
-      blurRadius: 16,
-      offset: Offset(0, 4),
+      color: Color(0x24172554),
+      blurRadius: 32,
+      offset: Offset(0, 14),
     ),
   ];
 
   static const List<BoxShadow> headerShadow = [
     BoxShadow(
-      color: Color(0x24002452),
+      color: Color(0x24172554),
       blurRadius: 24,
       offset: Offset(0, 8),
     ),

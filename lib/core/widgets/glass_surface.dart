@@ -83,7 +83,7 @@ class GlassSurface extends StatelessWidget {
 
     if (showShadow) {
       surface = CustomPaint(
-        painter: _GlassOuterShadowPainter(
+        painter: GlassOuterShadowPainter(
           borderRadius: borderRadius,
           shadows: boxShadow ?? AppShadows.glass(c),
         ),
@@ -99,8 +99,10 @@ class GlassSurface extends StatelessWidget {
   }
 }
 
-class _GlassOuterShadowPainter extends CustomPainter {
-  const _GlassOuterShadowPainter({
+/// Paints [shadows] only outside [borderRadius] so translucent glass panels do
+/// not have their interior darkened by an underlying shadow fill.
+class GlassOuterShadowPainter extends CustomPainter {
+  const GlassOuterShadowPainter({
     required this.borderRadius,
     required this.shadows,
   });
@@ -129,7 +131,7 @@ class _GlassOuterShadowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GlassOuterShadowPainter oldDelegate) =>
+  bool shouldRepaint(GlassOuterShadowPainter oldDelegate) =>
       oldDelegate.borderRadius != borderRadius ||
       oldDelegate.shadows != shadows;
 }

@@ -4,6 +4,8 @@ import 'package:nextstep_ai_app/core/helpers/hive_storage.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/widgets/app_dialogs.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_card.dart';
 
 class MajorDetailScreen extends StatefulWidget {
   final Map<String, dynamic> majorData;
@@ -135,40 +137,48 @@ class _MajorDetailScreenState extends State<MajorDetailScreen>
   @override
   Widget build(BuildContext context) {
     final data = widget.majorData;
+    final AppColors c = context.appColors;
 
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        extendBodyBehindAppBar: true,
         appBar: _buildAppBar(),
-        body: FadeTransition(
-          opacity: _fadeAnimation,
-          child: SlideTransition(
-            position: _slideAnimation,
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildHeroHeader(data),
-                  const SizedBox(height: 24),
-                  _buildMatchScore(data),
-                  const SizedBox(height: 24),
-                  _buildOverview(data),
-                  const SizedBox(height: 20),
-                  _buildQuickInfoGrid(data),
-                  const SizedBox(height: 20),
-                  _buildDescription(data),
-                  const SizedBox(height: 20),
-                  _buildCareerOpportunities(data),
-                  const SizedBox(height: 20),
-                  _buildRequirements(data),
-                  const SizedBox(height: 20),
-                  _buildSimilarMajors(),
-                  const SizedBox(height: 30),
-                  _buildActions(),
-                ],
+        body: GlassBackground(
+          showTopCircle: false,
+          child: SafeArea(
+            child: FadeTransition(
+              opacity: _fadeAnimation,
+              child: SlideTransition(
+                position: _slideAnimation,
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildHeroHeader(data),
+                      const SizedBox(height: 20),
+                      _buildMatchScore(data),
+                      const SizedBox(height: 16),
+                      _buildOverview(data),
+                      const SizedBox(height: 16),
+                      _buildQuickInfoGrid(data),
+                      const SizedBox(height: 16),
+                      _buildDescription(data),
+                      const SizedBox(height: 16),
+                      _buildCareerOpportunities(data),
+                      const SizedBox(height: 16),
+                      _buildRequirements(data),
+                      const SizedBox(height: 16),
+                      _buildSimilarMajors(),
+                      const SizedBox(height: 24),
+                      _buildActions(),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -178,80 +188,64 @@ class _MajorDetailScreenState extends State<MajorDetailScreen>
   }
 
   AppBar _buildAppBar() {
+    final AppColors c = context.appColors;
     return AppBar(
       backgroundColor: Colors.transparent,
       elevation: 0,
-      leading: Container(
-        margin: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: context.appColors.surface,
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: context.appColors.shadow,
-              blurRadius: 12,
-              spreadRadius: 2,
-            ),
-          ],
-        ),
-        child: IconButton(
-          icon: Icon(
-            Icons.arrow_back_rounded,
-            color: context.appColors.textPrimary,
+      leadingWidth: 60,
+      leading: Padding(
+        padding: const EdgeInsetsDirectional.only(start: 16, top: 6, bottom: 6),
+        child: GlassCard(
+          onTap: () => Navigator.pop(context),
+          borderRadius: BorderRadius.circular(14),
+          padding: EdgeInsets.zero,
+          child: Icon(
+            Icons.arrow_forward_rounded,
+            color: c.textPrimary,
+            size: 20,
           ),
-          onPressed: () => Navigator.pop(context),
-          splashRadius: 24,
         ),
       ),
       actions: [
-        Container(
-          margin: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: context.appColors.surface,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: context.appColors.shadow,
-                blurRadius: 12,
-                spreadRadius: 2,
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: GlassCard(
+            onTap: _toggleFavorite,
+            semanticLabel:
+                _isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة',
+            borderRadius: BorderRadius.circular(14),
+            padding: EdgeInsets.zero,
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Icon(
+                _isFavorite
+                    ? Icons.favorite_rounded
+                    : Icons.favorite_border_rounded,
+                color: _isFavorite ? c.danger : c.textPrimary,
+                size: 20,
               ),
-            ],
-          ),
-          child: IconButton(
-            tooltip: _isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة',
-            icon: Icon(
-              _isFavorite
-                  ? Icons.favorite_rounded
-                  : Icons.favorite_border_rounded,
-              color: _isFavorite
-                  ? context.appColors.danger
-                  : context.appColors.textPrimary,
             ),
-            onPressed: _toggleFavorite,
-            splashRadius: 24,
           ),
         ),
-        Container(
-          margin: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: context.appColors.surface,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: context.appColors.shadow,
-                blurRadius: 12,
-                spreadRadius: 2,
+        const SizedBox(width: 8),
+        Padding(
+          padding:
+              const EdgeInsetsDirectional.only(end: 16, top: 6, bottom: 6),
+          child: GlassCard(
+            onTap: _shareMajor,
+            semanticLabel: 'مشاركة التخصص',
+            borderRadius: BorderRadius.circular(14),
+            padding: EdgeInsets.zero,
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Icon(
+                Icons.share_rounded,
+                color: c.textPrimary,
+                size: 20,
               ),
-            ],
-          ),
-          child: IconButton(
-            tooltip: 'مشاركة التخصص',
-            icon: Icon(
-              Icons.share_rounded,
-              color: context.appColors.textPrimary,
             ),
-            onPressed: _shareMajor,
-            splashRadius: 24,
           ),
         ),
       ],
@@ -270,23 +264,16 @@ class _MajorDetailScreenState extends State<MajorDetailScreen>
     final duration = _durationValue(data['duration']);
 
     return Container(
-      margin: const EdgeInsets.only(top: 8),
+      margin: const EdgeInsets.only(top: 4),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            context.appColors.gradientStart,
-            context.appColors.gradientEnd,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(24),
+        color: context.appColors.primary,
+        borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: context.appColors.shadow,
-            blurRadius: 30,
-            offset: const Offset(0, 10),
+            color: context.appColors.primary.withValues(alpha: 0.22),
+            blurRadius: 32,
+            offset: const Offset(0, 12),
           ),
         ],
       ),
@@ -407,20 +394,9 @@ class _MajorDetailScreenState extends State<MajorDetailScreen>
             .round();
     final color = _getMatchColor(match);
 
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: context.appColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.appColors.divider, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: context.appColors.shadow,
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      borderRadius: BorderRadius.circular(24),
       child: Row(
         children: [
           Container(
@@ -487,20 +463,9 @@ class _MajorDetailScreenState extends State<MajorDetailScreen>
   }
 
   Widget _buildOverview(Map<String, dynamic> data) {
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: context.appColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.appColors.divider, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: context.appColors.shadow,
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      borderRadius: BorderRadius.circular(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -583,20 +548,9 @@ class _MajorDetailScreenState extends State<MajorDetailScreen>
       itemCount: items.length,
       itemBuilder: (context, index) {
         final item = items[index];
-        return Container(
+        return GlassCard(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: context.appColors.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: context.appColors.divider, width: 1.2),
-            boxShadow: [
-              BoxShadow(
-                color: context.appColors.shadow,
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
+          borderRadius: BorderRadius.circular(20),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -636,20 +590,9 @@ class _MajorDetailScreenState extends State<MajorDetailScreen>
   }
 
   Widget _buildDescription(Map<String, dynamic> data) {
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: context.appColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.appColors.divider, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: context.appColors.shadow,
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      borderRadius: BorderRadius.circular(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -706,20 +649,9 @@ class _MajorDetailScreenState extends State<MajorDetailScreen>
           'مدير مشاريع تقنية',
         ];
 
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: context.appColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.appColors.divider, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: context.appColors.shadow,
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      borderRadius: BorderRadius.circular(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -785,20 +717,9 @@ class _MajorDetailScreenState extends State<MajorDetailScreen>
           'إتقان اللغة الإنجليزية',
         ];
 
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: context.appColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.appColors.divider, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: context.appColors.shadow,
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      borderRadius: BorderRadius.circular(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -871,20 +792,9 @@ class _MajorDetailScreenState extends State<MajorDetailScreen>
       {'name': 'نظم المعلومات', 'match': 76, 'university': 'جامعة الأقصى'},
     ];
 
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: context.appColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.appColors.divider, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: context.appColors.shadow,
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      borderRadius: BorderRadius.circular(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

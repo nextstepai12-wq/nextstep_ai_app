@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/helpers/hive_storage.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_card.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_surface.dart';
 
 class RecommendationsScreen extends StatefulWidget {
   const RecommendationsScreen({super.key});
@@ -294,197 +297,153 @@ class _RecommendationsScreenState extends State<RecommendationsScreen>
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: _isLoading ? _buildLoading(c) : _buildContent(c),
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          child: _isLoading ? _buildLoading(c) : _buildContent(c),
+        ),
       ),
     );
   }
 
   Widget _buildLoading(AppColors c) {
-    return Stack(
-      children: [
-        _gradientBg(c),
-        const Center(
-          child: CircularProgressIndicator(color: Color(0xFF2A14B4)),
-        ),
-      ],
-    );
-  }
-
-  Widget _gradientBg(AppColors c) {
-    return Positioned(
-      top: 0,
-      left: 0,
-      right: 0,
-      height: 260,
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              c.primarySoft.withValues(alpha: 0.45),
-              c.surfaceAlt.withValues(alpha: 0.2),
-              c.background,
-            ],
-          ),
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 28, 20, 108),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildHeader(c),
+            const SizedBox(height: 24),
+            const GlassSurface(
+              borderRadius: BorderRadius.all(Radius.circular(24)),
+              child: SizedBox(height: 112),
+            ),
+            const SizedBox(height: 16),
+            const GlassSurface(
+              borderRadius: BorderRadius.all(Radius.circular(24)),
+              child: SizedBox(height: 140),
+            ),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildContent(AppColors c) {
-    return Stack(
-      children: [
-        _gradientBg(c),
-        SafeArea(
-          child: CustomScrollView(
-            physics: const BouncingScrollPhysics(
-              parent: AlwaysScrollableScrollPhysics(),
-            ),
-            slivers: [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _animatedItem(0, _buildHeader(c)),
-                      const SizedBox(height: 16),
-                      _animatedItem(1, _buildDimensionsSummary(c)),
-                      const SizedBox(height: 16),
-                      _animatedItem(2, _buildFilter(c)),
-                      const SizedBox(height: 8),
-                      if (_filtered.isEmpty)
-                        _buildEmptyState(
-                          c,
-                          isFiltered: _selectedFilter != 'الكل',
-                        )
-                      else
-                        ...List.generate(_filtered.length, (i) {
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 14),
-                            child: _animatedItem(
-                              3 + i,
-                              _buildRecommendationCard(c, _filtered[i]),
-                            ),
-                          );
-                        }),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
+    return SafeArea(
+      bottom: false,
+      child: CustomScrollView(
+        physics: const BouncingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
         ),
-      ],
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 108),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _animatedItem(0, _buildHeader(c)),
+                  const SizedBox(height: 22),
+                  _animatedItem(1, _buildDimensionsSummary(c)),
+                  const SizedBox(height: 16),
+                  _animatedItem(2, _buildFilter(c)),
+                  const SizedBox(height: 14),
+                  if (_filtered.isEmpty)
+                    _buildEmptyState(
+                      c,
+                      isFiltered: _selectedFilter != 'الكل',
+                    )
+                  else
+                    ...List.generate(_filtered.length, (i) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: _animatedItem(
+                          3 + i,
+                          _buildRecommendationCard(c, _filtered[i]),
+                        ),
+                      );
+                    }),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildHeader(AppColors c) {
     final canPop = ModalRoute.of(context)?.canPop ?? false;
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [c.primary, c.primaryContainer, c.purple],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: c.primary.withValues(alpha: 0.2),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              GestureDetector(
-                onTap: canPop
-                    ? () => Navigator.pop(context)
-                    : () => Scaffold.of(context).openDrawer(),
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    canPop ? Icons.arrow_forward_rounded : Icons.menu_rounded,
-                    color: Colors.white,
-                    size: 22,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                'التوصيات',
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.85),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const Spacer(),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.auto_awesome_rounded,
-                        color: Colors.white, size: 14),
-                    const SizedBox(width: 6),
                     Text(
-                      '${_filtered.length} تخصص',
+                      'التوصيات الأكاديمية',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: c.onPrimary,
+                        fontSize: 25,
+                        height: 1.35,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      '${_filtered.length} تخصص مطابق لميولك الذكية',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFDBE4FF),
+                        fontSize: 13,
                       ),
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 12),
+              Material(
+                color: Colors.white.withValues(alpha: 0.14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(
+                    color: Colors.white.withValues(alpha: 0.30),
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: canPop
+                      ? () => Navigator.pop(context)
+                      : () => Scaffold.of(context).openDrawer(),
+                  child: SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Icon(
+                      canPop ? Icons.arrow_forward_rounded : Icons.menu_rounded,
+                      color: Colors.white,
+                      size: 21,
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 10),
-          const Text(
-            'التخصصات المناسبة لك',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              height: 1.3,
-            ),
-            maxLines: 1,
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'تخصصات مطابقة لنتائج تقييمك الذكي عبر 6 أبعاد تحليلية',
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.85),
-              fontSize: 12,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.14),
+              color: Colors.white.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: Colors.white.withValues(alpha: 0.25),
@@ -494,7 +453,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen>
               'بيانات تجريبية',
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -505,19 +464,9 @@ class _RecommendationsScreenState extends State<RecommendationsScreen>
   }
 
   Widget _buildDimensionsSummary(AppColors c) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: c.primary.withValues(alpha: 0.05),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    return GlassSurface(
+      padding: const EdgeInsets.all(18),
+      borderRadius: BorderRadius.circular(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -627,30 +576,21 @@ class _RecommendationsScreenState extends State<RecommendationsScreen>
                 curve: Curves.easeOut,
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
-                  color: isSelected ? c.primary : c.surface,
-                  borderRadius: BorderRadius.circular(14),
+                  color: isSelected ? c.primary : c.glassFill,
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: isSelected ? c.primary : c.divider,
-                    width: isSelected ? 1.6 : 1,
+                    color: isSelected ? c.primary : c.glassBorder,
+                    width: 1,
                   ),
-                  boxShadow: isSelected
-                      ? [
-                          BoxShadow(
-                            color: c.primary.withValues(alpha: 0.25),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                          ),
-                        ]
-                      : [],
                 ),
                 child: Center(
                   child: Text(
                     filter,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 12.5,
                       fontWeight:
-                          isSelected ? FontWeight.w700 : FontWeight.w500,
-                      color: isSelected ? Colors.white : c.textSecondary,
+                          isSelected ? FontWeight.w700 : FontWeight.w600,
+                      color: isSelected ? c.onPrimary : c.textSecondary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -671,27 +611,16 @@ class _RecommendationsScreenState extends State<RecommendationsScreen>
     final color = _getScoreColor(c, compatibility);
     final icon = _majorIcon(recommendation);
 
-    return GestureDetector(
+    return GlassCard(
       onTap: () {
         context.push(
           '/student/major-detail',
           extra: recommendation,
         );
       },
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: c.surface,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: c.primary.withValues(alpha: 0.05),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
+      padding: const EdgeInsets.all(18),
+      borderRadius: BorderRadius.circular(24),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -785,7 +714,6 @@ class _RecommendationsScreenState extends State<RecommendationsScreen>
             ),
           ],
         ),
-      ),
     );
   }
 

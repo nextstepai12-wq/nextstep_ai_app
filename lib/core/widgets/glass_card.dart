@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theming/app_theme.dart';
+import 'glass_surface.dart';
 
 /// Translucent glass-styled card without [BackdropFilter].
 ///
@@ -42,7 +43,7 @@ class GlassCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppColors c = context.appColors;
     final BorderRadius effectiveRadius =
-        borderRadius ?? BorderRadius.circular(AppRadius.lg);
+        borderRadius ?? BorderRadius.circular(AppRadius.xl);
 
     final BoxDecoration decoration = BoxDecoration(
       color: gradient == null ? (color ?? c.glassFill) : null,
@@ -54,37 +55,45 @@ class GlassCard extends StatelessWidget {
               width: borderWidth,
             )
           : null,
-      boxShadow: showShadow ? (boxShadow ?? AppShadows.glass(c)) : null,
     );
 
     final Widget content = Padding(padding: padding, child: child);
 
-    if (onTap == null) {
-      return Container(
-        margin: margin,
-        decoration: decoration,
-        child: content,
+    Widget card = onTap == null
+        ? DecoratedBox(decoration: decoration, child: content)
+        : DecoratedBox(
+            decoration: decoration,
+            child: ClipRRect(
+              borderRadius: effectiveRadius,
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: onTap,
+                  borderRadius: effectiveRadius,
+                  child: Semantics(
+                    button: true,
+                    label: semanticLabel,
+                    child: content,
+                  ),
+                ),
+              ),
+            ),
+          );
+
+    if (showShadow) {
+      card = CustomPaint(
+        painter: GlassOuterShadowPainter(
+          borderRadius: effectiveRadius,
+          shadows: boxShadow ?? AppShadows.glass(c),
+        ),
+        child: card,
       );
     }
 
-    return Container(
-      margin: margin,
-      decoration: decoration,
-      child: ClipRRect(
-        borderRadius: effectiveRadius,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: effectiveRadius,
-            child: Semantics(
-              button: true,
-              label: semanticLabel,
-              child: content,
-            ),
-          ),
-        ),
-      ),
-    );
+    if (margin != null) {
+      card = Padding(padding: margin!, child: card);
+    }
+
+    return card;
   }
 }

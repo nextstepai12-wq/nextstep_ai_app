@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:nextstep_ai_app/features/university/ui/widgets/university_bottom_nav.dart';
 
 enum StudentStatus {
@@ -239,15 +240,19 @@ class _UniversityStudentsScreenState extends State<UniversityStudentsScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: Stack(
-          children: <Widget>[
-            CustomScrollView(
-              controller: _scrollController,
-              physics: const BouncingScrollPhysics(
-                parent: AlwaysScrollableScrollPhysics(),
-              ),
-              slivers: <Widget>[
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        extendBody: true,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: Stack(
+            children: <Widget>[
+              CustomScrollView(
+                controller: _scrollController,
+                physics: const BouncingScrollPhysics(
+                  parent: AlwaysScrollableScrollPhysics(),
+                ),
+                slivers: <Widget>[
                 SliverToBoxAdapter(
                   child: _StudentsHeader(
                     studentCount: students.length,
@@ -302,13 +307,13 @@ class _UniversityStudentsScreenState extends State<UniversityStudentsScreen> {
                       },
                     ),
                   ),
-                const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                const SliverToBoxAdapter(child: SizedBox(height: 112)),
               ],
             ),
             Positioned(
               left: 0,
               right: 0,
-              bottom: 16,
+              bottom: 100,
               child: Center(
                 child: AnimatedBuilder(
                   animation: _scrollController,
@@ -325,6 +330,7 @@ class _UniversityStudentsScreenState extends State<UniversityStudentsScreen> {
               ),
             ),
           ],
+        ),
         ),
         bottomNavigationBar: UniversityBottomNav(
           currentIndex: 3,
@@ -453,9 +459,9 @@ class _SearchBar extends StatelessWidget {
         height: 48,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: c.isDark ? c.surfaceAlt : c.surface,
+          color: c.glassFill,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: c.divider),
+          border: Border.all(color: c.glassBorder),
         ),
         child: Row(
           children: <Widget>[
@@ -597,10 +603,10 @@ class _FilterChip extends StatelessWidget {
             curve: Curves.easeOut,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: selected ? c.primary : c.surface,
+              color: selected ? c.primary : c.glassFill,
               borderRadius: BorderRadius.circular(50),
               border: Border.all(
-                color: selected ? c.primary : c.divider,
+                color: selected ? c.primary : c.glassBorder,
               ),
             ),
             child: Text(
@@ -1347,18 +1353,10 @@ class _FloatingCountPill extends StatelessWidget {
 
 BoxDecoration _surfaceDecoration(AppColors c, {required double radius}) {
   return BoxDecoration(
-    color: c.surface,
+    color: c.glassFill,
     borderRadius: BorderRadius.circular(radius),
-    border: c.isDark ? Border.all(color: c.divider) : null,
-    boxShadow: c.isDark
-        ? null
-        : <BoxShadow>[
-            BoxShadow(
-              color: const Color(0xFF0F172A).withValues(alpha: 0.06),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
+    border: Border.all(color: c.glassBorder),
+    boxShadow: AppShadows.glass(c),
   );
 }
 

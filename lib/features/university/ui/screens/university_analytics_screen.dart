@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:nextstep_ai_app/features/university/ui/widgets/university_bottom_nav.dart';
 
 enum MetricTone { primary, success, purple, accent, danger }
@@ -465,44 +466,49 @@ class _UniversityAnalyticsScreenState extends State<UniversityAnalyticsScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: SafeArea(
-          bottom: false,
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(
-              parent: AlwaysScrollableScrollPhysics(),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  _buildHeader(c),
-                  const SizedBox(height: 8),
-                  const SampleDataBadge(),
-                  const SizedBox(height: 20),
-                  _RangeSelector(
-                    selected: _range,
-                    onChanged: (AnalyticsRange range) =>
-                        setState(() => _range = range),
-                  ),
-                  const SizedBox(height: 28),
-                  _buildKpiGrid(),
-                  const SizedBox(height: 28),
-                  _InterestChartCard(data: _data),
-                  const SizedBox(height: 28),
-                  _buildRankedCard(c),
-                  const SizedBox(height: 28),
-                  _buildFunnelCard(c),
-                  const SizedBox(height: 28),
-                  _InsightCard(
-                    onContact: () => _showSnack(
-                      'التواصل مع الطلاب غير متاح في النسخة الحالية',
-                      isSuccess: false,
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        extendBody: true,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: SafeArea(
+            bottom: false,
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    _buildHeader(c),
+                    const SizedBox(height: 8),
+                    const SampleDataBadge(),
+                    const SizedBox(height: 20),
+                    _RangeSelector(
+                      selected: _range,
+                      onChanged: (AnalyticsRange range) =>
+                          setState(() => _range = range),
                     ),
-                  ),
-                  const SizedBox(height: 100),
-                ],
+                    const SizedBox(height: 28),
+                    _buildKpiGrid(),
+                    const SizedBox(height: 28),
+                    _InterestChartCard(data: _data),
+                    const SizedBox(height: 28),
+                    _buildRankedCard(c),
+                    const SizedBox(height: 28),
+                    _buildFunnelCard(c),
+                    const SizedBox(height: 28),
+                    _InsightCard(
+                      onContact: () => _showSnack(
+                        'التواصل مع الطلاب غير متاح في النسخة الحالية',
+                        isSuccess: false,
+                      ),
+                    ),
+                    const SizedBox(height: 112),
+                  ],
+                ),
               ),
             ),
           ),
@@ -647,18 +653,10 @@ class _IconCircleButton extends StatelessWidget {
       width: 44,
       height: 44,
       decoration: BoxDecoration(
-        color: c.surface,
+        color: c.glassFill,
         shape: BoxShape.circle,
-        border: c.isDark ? Border.all(color: c.divider) : null,
-        boxShadow: c.isDark
-            ? null
-            : <BoxShadow>[
-                BoxShadow(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.06),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+        border: Border.all(color: c.glassBorder),
+        boxShadow: AppShadows.glass(c),
       ),
       child: Material(
         color: Colors.transparent,
@@ -1505,8 +1503,8 @@ class _WhitePillButton extends StatelessWidget {
     final AppColors c = context.appColors;
 
     return Material(
-      color: c.surface,
-      borderRadius: BorderRadius.circular(50),
+      color: c.glassFill,
+      shape: StadiumBorder(side: BorderSide(color: c.glassBorder)),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(50),
@@ -1694,17 +1692,9 @@ class _ExportOption extends StatelessWidget {
 
 BoxDecoration _cardDecoration(AppColors c) {
   return BoxDecoration(
-    color: c.surface,
-    borderRadius: BorderRadius.circular(20),
-    border: c.isDark ? Border.all(color: c.divider) : null,
-    boxShadow: c.isDark
-        ? null
-        : <BoxShadow>[
-            BoxShadow(
-              color: const Color(0xFF0F172A).withValues(alpha: 0.06),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
+    color: c.glassFill,
+    borderRadius: BorderRadius.circular(24),
+    border: Border.all(color: c.glassBorder),
+    boxShadow: AppShadows.glass(c),
   );
 }

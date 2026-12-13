@@ -7,6 +7,7 @@ import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
 import 'package:nextstep_ai_app/core/widgets/app_form.dart';
 import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 
 class AdminAddUserScreen extends StatefulWidget {
   final bool isEditing;
@@ -156,11 +157,15 @@ class _AdminAddUserScreenState extends State<AdminAddUserScreen>
 
   @override
   Widget build(BuildContext context) {
+    final AppColors c = context.appColors;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        body: CustomScrollView(
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: CustomScrollView(
           physics: const BouncingScrollPhysics(),
           slivers: [
             AppSliverPageHeader(
@@ -200,6 +205,7 @@ class _AdminAddUserScreenState extends State<AdminAddUserScreen>
               ),
             ),
           ],
+        ),
         ),
       ),
     );
@@ -243,11 +249,11 @@ class _AdminAddUserScreenState extends State<AdminAddUserScreen>
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? roleColor.withValues(alpha: 0.1)
-                        : c.surface,
+                        ? roleColor.withValues(alpha: 0.14)
+                        : c.glassFill,
                     borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(
-                      color: isSelected ? roleColor : c.divider,
+                      color: isSelected ? roleColor : c.glassBorder,
                       width: isSelected ? 1.8 : 1.2,
                     ),
                     boxShadow: isSelected

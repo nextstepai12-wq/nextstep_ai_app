@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../data/models/instructor_model.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import '../theme/training_colors.dart';
 
 class AddInstructorScreen extends StatefulWidget {
@@ -256,33 +257,39 @@ class _AddInstructorScreenState extends State<AddInstructorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: TrainingColors.background,
+      backgroundColor: isDark
+          ? Theme.of(context).colorScheme.surface
+          : GlassBackground.lightCanvas,
       appBar: _buildAppBar(),
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        child: Form(
-          key: _formKey,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildTopHeaderBanner(),
-                SizedBox(height: 14.h),
-                _buildAvatarSection(),
-                SizedBox(height: 14.h),
-                _buildBasicInfoSection(),
-                SizedBox(height: 14.h),
-                _buildContactSection(),
-                SizedBox(height: 14.h),
-                _buildCredentialsSection(),
-                SizedBox(height: 14.h),
-                _buildStatusSettingsSection(),
-                SizedBox(height: 24.h),
-                _buildSubmitButtons(),
-                SizedBox(height: 32.h),
-              ],
+      body: GlassBackground(
+        showTopCircle: false,
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: Form(
+            key: _formKey,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildTopHeaderBanner(),
+                  SizedBox(height: 14.h),
+                  _buildAvatarSection(),
+                  SizedBox(height: 14.h),
+                  _buildBasicInfoSection(),
+                  SizedBox(height: 14.h),
+                  _buildContactSection(),
+                  SizedBox(height: 14.h),
+                  _buildCredentialsSection(),
+                  SizedBox(height: 14.h),
+                  _buildStatusSettingsSection(),
+                  SizedBox(height: 24.h),
+                  _buildSubmitButtons(),
+                  SizedBox(height: 32.h),
+                ],
+              ),
             ),
           ),
         ),
@@ -410,9 +417,10 @@ class _AddInstructorScreenState extends State<AddInstructorScreen> {
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        boxShadow: TrainingColors.softShadow,
+        color: TrainingColors.glassFill,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: TrainingColors.glassBorder),
+        boxShadow: TrainingColors.cardShadow,
       ),
       child: Column(
         children: [
@@ -509,9 +517,10 @@ class _AddInstructorScreenState extends State<AddInstructorScreen> {
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        boxShadow: TrainingColors.softShadow,
+        color: TrainingColors.glassFill,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: TrainingColors.glassBorder),
+        boxShadow: TrainingColors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -695,9 +704,10 @@ class _AddInstructorScreenState extends State<AddInstructorScreen> {
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        boxShadow: TrainingColors.softShadow,
+        color: TrainingColors.glassFill,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: TrainingColors.glassBorder),
+        boxShadow: TrainingColors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -829,9 +839,10 @@ class _AddInstructorScreenState extends State<AddInstructorScreen> {
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        boxShadow: TrainingColors.softShadow,
+        color: TrainingColors.glassFill,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: TrainingColors.glassBorder),
+        boxShadow: TrainingColors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -966,9 +977,10 @@ class _AddInstructorScreenState extends State<AddInstructorScreen> {
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        boxShadow: TrainingColors.softShadow,
+        color: TrainingColors.glassFill,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: TrainingColors.glassBorder),
+        boxShadow: TrainingColors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

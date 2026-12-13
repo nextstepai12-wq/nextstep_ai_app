@@ -8,6 +8,7 @@ import 'package:nextstep_ai_app/core/helpers/token_manager.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/widgets/app_badge.dart';
 import 'package:nextstep_ai_app/core/widgets/app_states.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:nextstep_ai_app/core/widgets/glass_surface.dart';
 import 'package:nextstep_ai_app/features/student/ui/screens/student_main_screen.dart';
 
@@ -183,18 +184,15 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: canvasColor,
-        body: _SharpCircleCanvas(
+        body: GlassBackground(
           backgroundColor: canvasColor,
-          isDark: c.isDark,
-          child: BackdropGroup(
-            child: SafeArea(
-              bottom: false,
-              child: _isLoading
-                  ? _buildLoading(context, c)
-                  : _errorMessage != null
-                      ? _buildError(context, c)
-                      : _buildContent(context, c),
-            ),
+          child: SafeArea(
+            bottom: false,
+            child: _isLoading
+                ? _buildLoading(context, c)
+                : _errorMessage != null
+                    ? _buildError(context, c)
+                    : _buildContent(context, c),
           ),
         ),
       ),
@@ -842,101 +840,6 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _SharpCircleCanvas extends StatelessWidget {
-  const _SharpCircleCanvas({
-    required this.backgroundColor,
-    required this.isDark,
-    required this.child,
-  });
-
-  final Color backgroundColor;
-  final bool isDark;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color navyCircle =
-        isDark ? const Color(0xFF172D6B) : const Color(0xFF1E3A8A);
-    final Color tealCircle =
-        isDark ? const Color(0xFF0F766E) : const Color(0xFF2DD4BF);
-    final Color indigoCircle =
-        isDark ? const Color(0xFF4338CA) : const Color(0xFF818CF8);
-
-    return ColoredBox(
-      color: backgroundColor,
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) {
-          final double topCircleSize = math.max(540, constraints.maxWidth + 150);
-
-          return Stack(
-            fit: StackFit.expand,
-            children: <Widget>[
-              RepaintBoundary(
-                child: IgnorePointer(
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: <Widget>[
-                      PositionedDirectional(
-                        top: -200,
-                        start: -90,
-                        child: _SolidCircle(
-                          size: topCircleSize,
-                          color: navyCircle,
-                        ),
-                      ),
-                      PositionedDirectional(
-                        top: 250,
-                        end: -90,
-                        child: _SolidCircle(
-                          size: 230,
-                          color: tealCircle,
-                        ),
-                      ),
-                      PositionedDirectional(
-                        top: 580,
-                        start: -70,
-                        child: _SolidCircle(
-                          size: 220,
-                          color: indigoCircle,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              child,
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _SolidCircle extends StatelessWidget {
-  const _SolidCircle({
-    required this.size,
-    required this.color,
-  });
-
-  final double size;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: color,
-        ),
-      ),
     );
   }
 }

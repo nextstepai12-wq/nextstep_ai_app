@@ -9,6 +9,7 @@ import 'package:nextstep_ai_app/core/widgets/app_card.dart';
 import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/core/widgets/app_section_header.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 
 import '../../logic/training_center_bloc/training_center_bloc.dart';
 import '../../logic/training_programs_bloc/training_programs_bloc.dart';
@@ -52,13 +53,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final AppColors c = context.appColors;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: c.background,
+      backgroundColor: isDark ? c.background : GlassBackground.lightCanvas,
       drawer: const TrainingCenterDrawer(),
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
-        slivers: <Widget>[
+      body: GlassBackground(
+        showTopCircle: false,
+        child: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: <Widget>[
           AppSliverPageHeader(
             title: 'لوحة التحكم',
             subtitle: 'نظرة عامة على أداء المركز',
@@ -104,6 +108,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
         ],
+        ),
       ),
     );
   }

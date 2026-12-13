@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 
 import '../../data/models/training_program_model.dart';
 
@@ -15,27 +16,22 @@ class ProgramCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppColors c = context.appColors;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: 160.w,
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: Colors.grey.shade200),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.shade100,
-              blurRadius: 8.r,
-              offset: Offset(0, 2.h),
-            ),
-          ],
+          color: c.glassFill,
+          borderRadius: BorderRadius.circular(20.r),
+          border: Border.all(color: c.glassBorder),
+          boxShadow: AppShadows.glass(c),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(12.r)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
               child: program.imageUrl != null
                   ? Image.network(
                       program.imageUrl!,
@@ -44,34 +40,36 @@ class ProgramCard extends StatelessWidget {
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Container(
                         height: 80.h,
-                        color: Colors.blue.shade100,
+                        color: c.primarySoft,
                         child: Icon(
                           Icons.menu_book_rounded,
                           size: 32.sp,
-                          color: Colors.blue.shade700,
+                          color: c.primary,
                         ),
                       ),
                     )
                   : Container(
                       height: 80.h,
-                      color: Colors.blue.shade100,
+                      color: c.primarySoft,
                       child: Icon(
                         Icons.menu_book_rounded,
                         size: 32.sp,
-                        color: Colors.blue.shade700,
+                        color: c.primary,
                       ),
                     ),
             ),
             Padding(
-              padding: EdgeInsets.all(8.r),
+              padding: EdgeInsets.all(10.r),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     program.title,
                     style: TextStyle(
+                      fontFamily: AppTheme.fontFamily,
                       fontSize: 13.sp,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
+                      color: c.textPrimary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -81,13 +79,14 @@ class ProgramCard extends StatelessWidget {
                     Text(
                       program.description!,
                       style: TextStyle(
+                        fontFamily: AppTheme.fontFamily,
                         fontSize: 11.sp,
-                        color: Colors.grey.shade600,
+                        color: c.textSecondary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                  SizedBox(height: 4.h),
+                  SizedBox(height: 6.h),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -96,24 +95,26 @@ class ProgramCard extends StatelessWidget {
                             ? '${program.price!.toStringAsFixed(0)} ريال'
                             : 'مجاني',
                         style: TextStyle(
+                          fontFamily: AppTheme.fontFamily,
                           fontSize: 12.sp,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.blue.shade700,
+                          fontWeight: FontWeight.w800,
+                          color: c.primary,
                         ),
                       ),
                       Row(
                         children: [
                           Icon(
-                            Icons.star,
-                            size: 12.sp,
-                            color: Colors.amber.shade600,
+                            Icons.star_rounded,
+                            size: 13.sp,
+                            color: c.warning,
                           ),
                           SizedBox(width: 2.w),
                           Text(
                             program.rating?.toStringAsFixed(1) ?? '0.0',
                             style: TextStyle(
+                              fontFamily: AppTheme.fontFamily,
                               fontSize: 11.sp,
-                              color: Colors.grey.shade600,
+                              color: c.textSecondary,
                             ),
                           ),
                         ],

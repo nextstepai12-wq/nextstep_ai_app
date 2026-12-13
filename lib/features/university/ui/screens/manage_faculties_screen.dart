@@ -8,6 +8,7 @@ import 'package:nextstep_ai_app/core/widgets/app_card.dart';
 import 'package:nextstep_ai_app/core/widgets/app_dialogs.dart';
 import 'package:nextstep_ai_app/core/widgets/app_form.dart';
 import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:nextstep_ai_app/core/widgets/app_search_field.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
 import 'package:nextstep_ai_app/core/widgets/app_states.dart';
@@ -134,10 +135,13 @@ class _ManageFacultiesScreenState extends State<ManageFacultiesScreen>
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: Column(
-          children: <Widget>[
-            AppPageHeader(
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: Column(
+            children: <Widget>[
+              AppPageHeader(
               title: 'الكليات والأقسام',
               subtitle: '${_faculties.length} كلية ووحدة أكاديمية',
               onBack: () => Navigator.pop(context),
@@ -213,6 +217,7 @@ class _ManageFacultiesScreenState extends State<ManageFacultiesScreen>
                     ),
             ),
           ],
+          ),
         ),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _showAddFacultyDialog,
@@ -617,11 +622,11 @@ class _ManageFacultiesScreenState extends State<ManageFacultiesScreen>
             AppSpacing.lg,
           ),
           decoration: BoxDecoration(
-            color: c.surface,
+            color: c.glassFill,
             borderRadius: const BorderRadius.vertical(
               top: Radius.circular(AppRadius.xl),
             ),
-            border: Border(top: BorderSide(color: c.divider)),
+            border: Border(top: BorderSide(color: c.glassBorder)),
           ),
           child: SafeArea(
             top: false,

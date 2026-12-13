@@ -9,6 +9,8 @@ import 'package:nextstep_ai_app/core/widgets/app_buttons.dart';
 import 'package:nextstep_ai_app/core/widgets/app_card.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
 import 'package:nextstep_ai_app/core/widgets/app_section_header.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_surface.dart';
 
 import '../widgets/training_center_drawer.dart';
 
@@ -210,47 +212,51 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
   @override
   Widget build(BuildContext context) {
     final AppColors c = context.appColors;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: c.background,
+      backgroundColor: isDark ? c.background : GlassBackground.lightCanvas,
       drawer: const TrainingCenterDrawer(),
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            _buildHeader(context),
-            const SizedBox(height: AppSpacing.xl),
-            AppPageBody(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                AppSpacing.md,
-                0,
-                AppSpacing.md,
-                AppSpacing.xl,
+      body: GlassBackground(
+        showTopCircle: true,
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              _buildHeader(context),
+              const SizedBox(height: AppSpacing.xl),
+              AppPageBody(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  AppSpacing.md,
+                  0,
+                  AppSpacing.md,
+                  AppSpacing.xl,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    const Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: SampleDataBadge(),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    _buildCategories(context),
+                    const SizedBox(height: AppSpacing.sm),
+                    _buildActiveProgramCard(context),
+                    const SizedBox(height: AppSpacing.xl),
+                    _buildProgramsSection(context),
+                    const SizedBox(height: AppSpacing.xl),
+                    _buildInstructorsSection(context),
+                    const SizedBox(height: AppSpacing.xl),
+                    _buildOfferBanner(context),
+                    const SizedBox(height: AppSpacing.xl),
+                    _buildSessionsSection(context),
+                  ],
+                ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  const Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: SampleDataBadge(),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  _buildCategories(context),
-                  const SizedBox(height: AppSpacing.sm),
-                  _buildActiveProgramCard(context),
-                  const SizedBox(height: AppSpacing.xl),
-                  _buildProgramsSection(context),
-                  const SizedBox(height: AppSpacing.xl),
-                  _buildInstructorsSection(context),
-                  const SizedBox(height: AppSpacing.xl),
-                  _buildOfferBanner(context),
-                  const SizedBox(height: AppSpacing.xl),
-                  _buildSessionsSection(context),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -263,54 +269,50 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
     return Stack(
       clipBehavior: Clip.none,
       children: <Widget>[
-        Container(
+        SizedBox(
           width: double.infinity,
-          padding: EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.md,
-            topInset + AppSpacing.md,
-            AppSpacing.md,
-            AppSpacing.xxl + AppSpacing.lg,
-          ),
-          decoration: BoxDecoration(
-            gradient: AppGradients.hero(c),
-            borderRadius: const BorderRadiusDirectional.vertical(
-              bottom: Radius.circular(AppRadius.xl),
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.md,
+              topInset + AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.xxl + AppSpacing.lg,
             ),
-            boxShadow: AppShadows.soft(c),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Expanded(child: _buildGreeting(context)),
-              const SizedBox(width: AppSpacing.xs),
-              AppIconAction(
-                icon: Icons.chat_bubble_outline_rounded,
-                tooltip: 'المحادثات',
-                onPressed: () => _comingSoon(context, 'المحادثات'),
-                background: c.onPrimary.withValues(alpha: 0.14),
-                foreground: c.onPrimary,
-                size: 44,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              AppIconAction(
-                icon: Icons.notifications_none_rounded,
-                tooltip: 'الإشعارات',
-                badgeCount: 1,
-                onPressed: () => context.push('/training-center/notifications'),
-                background: c.onPrimary.withValues(alpha: 0.14),
-                foreground: c.onPrimary,
-                size: 44,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              AppIconAction(
-                icon: Icons.menu_rounded,
-                tooltip: 'القائمة',
-                onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-                background: c.onPrimary.withValues(alpha: 0.14),
-                foreground: c.onPrimary,
-                size: 44,
-              ),
-            ],
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(child: _buildGreeting(context)),
+                const SizedBox(width: AppSpacing.xs),
+                AppIconAction(
+                  icon: Icons.chat_bubble_outline_rounded,
+                  tooltip: 'المحادثات',
+                  onPressed: () => _comingSoon(context, 'المحادثات'),
+                  background: c.onPrimary.withValues(alpha: 0.14),
+                  foreground: c.onPrimary,
+                  size: 44,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                AppIconAction(
+                  icon: Icons.notifications_none_rounded,
+                  tooltip: 'الإشعارات',
+                  badgeCount: 1,
+                  onPressed: () =>
+                      context.push('/training-center/notifications'),
+                  background: c.onPrimary.withValues(alpha: 0.14),
+                  foreground: c.onPrimary,
+                  size: 44,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                AppIconAction(
+                  icon: Icons.menu_rounded,
+                  tooltip: 'القائمة',
+                  onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                  background: c.onPrimary.withValues(alpha: 0.14),
+                  foreground: c.onPrimary,
+                  size: 44,
+                ),
+              ],
+            ),
           ),
         ),
         PositionedDirectional(
@@ -391,66 +393,63 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
     return Semantics(
       label: 'البحث في البرامج والمدربين',
       textField: true,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 52),
+      child: GlassSurface(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         padding: const EdgeInsetsDirectional.symmetric(
           horizontal: AppSpacing.sm,
           vertical: AppSpacing.xxs,
         ),
-        decoration: BoxDecoration(
-          color: c.surface,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          border: Border.all(color: c.divider),
-          boxShadow: AppShadows.soft(c),
-        ),
-        child: Row(
-          children: <Widget>[
-            Icon(Icons.search_rounded, size: 22, color: c.textHint),
-            const SizedBox(width: AppSpacing.xs),
-            Expanded(
-              child: TextField(
-                controller: _searchController,
-                onChanged: (value) => setState(() => _searchQuery = value),
-                textAlign: TextAlign.start,
-                style: context.textStyles.bodyMedium,
-                decoration: InputDecoration(
-                  isDense: true,
-                  filled: false,
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                  hintText: 'ابحث عن برنامج أو مدرب...',
-                  hintStyle: context.textStyles.bodyMedium?.copyWith(
-                    color: c.textHint,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            children: <Widget>[
+              Icon(Icons.search_rounded, size: 22, color: c.textHint),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (value) => setState(() => _searchQuery = value),
+                  textAlign: TextAlign.start,
+                  style: context.textStyles.bodyMedium,
+                  decoration: InputDecoration(
+                    isDense: true,
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                    hintText: 'ابحث عن برنامج أو مدرب...',
+                    hintStyle: context.textStyles.bodyMedium?.copyWith(
+                      color: c.textHint,
+                    ),
                   ),
                 ),
               ),
-            ),
-            if (_searchQuery.isNotEmpty)
-              _searchAction(
-                context,
-                icon: Icons.close_rounded,
-                tooltip: 'مسح البحث',
-                onTap: () {
-                  _searchController.clear();
-                  setState(() => _searchQuery = '');
-                },
-              )
-            else
-              _searchAction(
-                context,
-                icon: Icons.tune_rounded,
-                tooltip: 'إعادة ضبط الفلاتر',
-                onTap: () {
-                  _searchController.clear();
-                  setState(() {
-                    _searchQuery = '';
-                    _selectedCategory = 'الكل';
-                  });
-                },
-              ),
-          ],
+              if (_searchQuery.isNotEmpty)
+                _searchAction(
+                  context,
+                  icon: Icons.close_rounded,
+                  tooltip: 'مسح البحث',
+                  onTap: () {
+                    _searchController.clear();
+                    setState(() => _searchQuery = '');
+                  },
+                )
+              else
+                _searchAction(
+                  context,
+                  icon: Icons.tune_rounded,
+                  tooltip: 'إعادة ضبط الفلاتر',
+                  onTap: () {
+                    _searchController.clear();
+                    setState(() {
+                      _searchQuery = '';
+                      _selectedCategory = 'الكل';
+                    });
+                  },
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -499,9 +498,9 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
                   horizontal: AppSpacing.md,
                 ),
                 decoration: BoxDecoration(
-                  color: active ? c.warning : c.surface,
+                  color: active ? c.warning : c.glassFill,
                   borderRadius: BorderRadius.circular(AppRadius.pill),
-                  border: active ? null : Border.all(color: c.divider),
+                  border: active ? null : Border.all(color: c.glassBorder),
                 ),
                 child: Row(
                   children: <Widget>[
@@ -1034,9 +1033,9 @@ class _TrainingCenterHomeScreenState extends State<TrainingCenterHomeScreen>
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: c.surface,
+                        color: c.glassFill,
                         borderRadius: BorderRadius.circular(AppRadius.pill),
-                        border: Border.all(color: c.divider),
+                        border: Border.all(color: c.glassBorder),
                       ),
                       child: Row(
                         children: <Widget>[

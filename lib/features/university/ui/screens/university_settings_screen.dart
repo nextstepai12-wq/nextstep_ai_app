@@ -8,6 +8,7 @@ import 'package:nextstep_ai_app/core/widgets/app_card.dart';
 import 'package:nextstep_ai_app/core/widgets/app_dialogs.dart';
 import 'package:nextstep_ai_app/core/widgets/app_page_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
 import 'package:nextstep_ai_app/core/widgets/app_section_header.dart';
 import 'package:nextstep_ai_app/core/widgets/app_snack.dart';
 import 'package:nextstep_ai_app/features/university/ui/widgets/university_bottom_nav.dart';
@@ -59,24 +60,28 @@ class UniversitySettingsScreen extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
-        body: Column(
-          children: <Widget>[
-            const AppPageHeader(
-              title: 'الإعدادات',
-              subtitle: 'خيارات الحساب والمظهر على هذا الجهاز',
-              showBack: false,
-              gradient: false,
-            ),
-            Expanded(
-              child: AppPageBody(
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.xxxl,
-                ),
-                child: ListView(
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
+        extendBody: true,
+        body: GlassBackground(
+          showTopCircle: false,
+          child: Column(
+            children: <Widget>[
+              const AppPageHeader(
+                title: 'الإعدادات',
+                subtitle: 'خيارات الحساب والمظهر على هذا الجهاز',
+                showBack: false,
+                gradient: false,
+              ),
+              Expanded(
+                child: AppPageBody(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    112,
+                  ),
+                  child: ListView(
                   children: [
                     AppCard(
                       child: Column(
@@ -176,6 +181,7 @@ class UniversitySettingsScreen extends StatelessWidget {
               ),
             ),
           ],
+          ),
         ),
         bottomNavigationBar: UniversityBottomNav(
           currentIndex: 4,

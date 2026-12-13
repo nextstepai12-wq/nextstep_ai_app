@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/helpers/hive_storage.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_card.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_surface.dart';
 
 enum _AssessmentState { question, analyzing, results }
 
@@ -440,87 +443,64 @@ class _AssessmentScreenState extends State<AssessmentScreen>
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
         extendBodyBehindAppBar: true,
-        body: _isLoading
-            ? _buildLoading(c)
-            : _questions.isEmpty
-                ? _buildEmpty(c)
-                : _state == _AssessmentState.analyzing
-                    ? _buildAnalyzing(c)
-                    : _state == _AssessmentState.results
-                        ? _buildResults(c)
-                        : _buildQuestionFlow(c),
+        body: GlassBackground(
+          showTopCircle: false,
+          child: _isLoading
+              ? _buildLoading(c)
+              : _questions.isEmpty
+                  ? _buildEmpty(c)
+                  : _state == _AssessmentState.analyzing
+                      ? _buildAnalyzing(c)
+                      : _state == _AssessmentState.results
+                          ? _buildResults(c)
+                          : _buildQuestionFlow(c),
+        ),
       ),
     );
   }
 
   Widget _buildLoading(AppColors c) {
-    return Stack(
-      children: [
-        _gradientBg(c),
-        const Center(
-          child: CircularProgressIndicator(color: Color(0xFF2A14B4)),
-        ),
-      ],
+    return Center(
+      child: CircularProgressIndicator(color: c.primary),
     );
   }
 
   Widget _buildEmpty(AppColors c) {
-    return Stack(
-      children: [
-        _gradientBg(c),
-        Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.quiz_outlined, size: 64, color: c.textSecondary),
-                const SizedBox(height: 16),
-                Text('لا توجد أسئلة حالياً',
-                    style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: c.textPrimary)),
-                const SizedBox(height: 8),
-                Text(_errorMessage ?? 'يرجى المحاولة مرة أخرى',
-                    style: TextStyle(fontSize: 14, color: c.textSecondary),
-                    textAlign: TextAlign.center),
-                const SizedBox(height: 16),
-                ElevatedButton.icon(
-                  onPressed: _loadQuestions,
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('إعادة المحاولة'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: c.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                  ),
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: GlassSurface(
+          borderRadius: BorderRadius.circular(28),
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.quiz_outlined, size: 56, color: c.textSecondary),
+              const SizedBox(height: 16),
+              Text('لا توجد أسئلة حالياً',
+                  style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: c.textPrimary)),
+              const SizedBox(height: 8),
+              Text(_errorMessage ?? 'يرجى المحاولة مرة أخرى',
+                  style: TextStyle(fontSize: 14, color: c.textSecondary),
+                  textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: _loadQuestions,
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('إعادة المحاولة'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: c.primary,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
                 ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _gradientBg(AppColors c) {
-    return Positioned(
-      top: 0,
-      left: 0,
-      right: 0,
-      height: 200,
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              c.primarySoft.withValues(alpha: 0.4),
-              c.background,
+              ),
             ],
           ),
         ),
@@ -533,82 +513,69 @@ class _AssessmentScreenState extends State<AssessmentScreen>
       top: 0,
       left: 0,
       right: 0,
-      child: Container(
-        padding: EdgeInsets.fromLTRB(
-            16, MediaQuery.of(context).padding.top + 8, 16, 0),
-        color: c.background.withValues(alpha: 0.85),
-        child: Row(
-          children: [
-            GestureDetector(
-              onTap: () => Navigator.pop(context),
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: c.surface,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                        color: c.primary.withValues(alpha: 0.06),
-                        blurRadius: 8),
-                  ],
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+          child: Row(
+            children: [
+              GlassCard(
+                onTap: () => Navigator.maybePop(context),
+                borderRadius: BorderRadius.circular(16),
+                padding: EdgeInsets.zero,
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Icon(Icons.arrow_forward_rounded,
+                      color: c.textPrimary, size: 20),
                 ),
-                child: Icon(Icons.arrow_back_ios_new_rounded,
-                    color: c.textPrimary, size: 20),
               ),
-            ),
-            Expanded(
-              child: Column(
-                children: [
-                  Text(
-                    'التقييم الذكي',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: c.textPrimary),
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.cloud_done_rounded,
-                          color: c.primary, size: 14),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          'حفظ تلقائي للمحاولات',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              TextStyle(fontSize: 10, color: c.textSecondary),
+              Expanded(
+                child: Column(
+                  children: [
+                    Text(
+                      'التقييم الذكي',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: c.textPrimary),
+                    ),
+                    const SizedBox(height: 2),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.cloud_done_rounded,
+                            color: c.accent, size: 14),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            'حفظ تلقائي للمحاولات',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style:
+                                TextStyle(fontSize: 11, color: c.textSecondary),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            GestureDetector(
-              onTap: _showExitDialog,
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: c.surface,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                        color: c.primary.withValues(alpha: 0.06),
-                        blurRadius: 8),
+                      ],
+                    ),
                   ],
                 ),
-                child:
-                    Icon(Icons.close_rounded, color: c.textSecondary, size: 20),
               ),
-            ),
-          ],
+              GlassCard(
+                onTap: _showExitDialog,
+                borderRadius: BorderRadius.circular(16),
+                padding: EdgeInsets.zero,
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Icon(Icons.close_rounded,
+                      color: c.textSecondary, size: 20),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -621,11 +588,12 @@ class _AssessmentScreenState extends State<AssessmentScreen>
 
     return Stack(
       children: [
-        _gradientBg(c),
         _buildHeader(c),
         SafeArea(
+          bottom: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 72, 16, 24),
+            padding: EdgeInsets.fromLTRB(
+                20, 68, 20, MediaQuery.viewPaddingOf(context).bottom + 96),
             child: Column(
               children: [
                 _buildProgressCard(c, dim),
@@ -642,6 +610,7 @@ class _AssessmentScreenState extends State<AssessmentScreen>
                     ),
                   ),
                 ),
+                const SizedBox(height: 12),
                 _buildNavButtons(c),
               ],
             ),
@@ -655,18 +624,9 @@ class _AssessmentScreenState extends State<AssessmentScreen>
     final pct = (_progress * 100).toInt();
     final remaining = _totalQuestions - _answers.length;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-              color: c.primary.withValues(alpha: 0.05),
-              blurRadius: 12,
-              offset: const Offset(0, 4)),
-        ],
-      ),
+    return GlassSurface(
+      padding: const EdgeInsets.all(18),
+      borderRadius: BorderRadius.circular(24),
       child: Column(
         children: [
           Row(
@@ -764,18 +724,9 @@ class _AssessmentScreenState extends State<AssessmentScreen>
       AppColors c, Map<String, dynamic> q, String dim, int? selected) {
     final dimLabel = _dimName(dim);
 
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-              color: c.primary.withValues(alpha: 0.04),
-              blurRadius: 16,
-              offset: const Offset(0, 4)),
-        ],
-      ),
+      borderRadius: BorderRadius.circular(28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1002,13 +953,13 @@ class _AssessmentScreenState extends State<AssessmentScreen>
   }
 
   Widget _buildAnalyzing(AppColors c) {
-    return Stack(
-      children: [
-        _gradientBg(c),
-        Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: GlassSurface(
+          borderRadius: BorderRadius.circular(28),
+          padding: const EdgeInsets.all(24),
+          child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 SizedBox(
@@ -1111,21 +1062,15 @@ class _AssessmentScreenState extends State<AssessmentScreen>
             ),
           ),
         ),
-      ],
-    );
+      );
   }
 
   Widget _analyzingStep(AppColors c, IconData icon, String text, String pct,
       Color color, bool spinning) {
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(color: c.primary.withValues(alpha: 0.04), blurRadius: 8)
-        ],
-      ),
+      borderRadius: BorderRadius.circular(16),
+      showShadow: false,
       child: Row(
         children: [
           spinning
@@ -1159,14 +1104,14 @@ class _AssessmentScreenState extends State<AssessmentScreen>
 
     return Stack(
       children: [
-        _gradientBg(c),
         SafeArea(
+          bottom: false,
           child: CustomScrollView(
             physics: const BouncingScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 112),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1203,59 +1148,59 @@ class _AssessmentScreenState extends State<AssessmentScreen>
 
   Widget _celebrationBanner(AppColors c, List<MapEntry<String, double>> top3) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [c.primaryContainer, c.primary, c.purple],
-        ),
-        borderRadius: BorderRadius.circular(24),
+        color: c.primary,
+        borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-              color: c.primary.withValues(alpha: 0.2),
-              blurRadius: 24,
-              offset: const Offset(0, 8))
+              color: c.primary.withValues(alpha: 0.22),
+              blurRadius: 28,
+              offset: const Offset(0, 12))
         ],
       ),
       child: Column(
         children: [
           Container(
-            width: 64,
-            height: 64,
+            width: 60,
+            height: 60,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
+              color: Colors.white.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.28),
+              ),
             ),
             child: const Icon(Icons.verified_rounded,
-                color: Colors.white, size: 32),
+                color: Colors.white, size: 30),
           ),
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(16),
+              color: Colors.white.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: const Text(
-              'اكتمل التحليل بنجاح 🎉',
+              'اكتمل التحليل بنجاح',
               style: TextStyle(
                   color: Colors.white,
                   fontSize: 12,
-                  fontWeight: FontWeight.w600),
+                  fontWeight: FontWeight.w700),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           const Text(
-            'تهانينا! 🎉',
+            'نتيجة تقييمك جاهزة',
             style: TextStyle(
-                color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800),
+                color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800),
           ),
-          const SizedBox(height: 6),
-          Text(
-            'أكملت التقييم الذكي بنجاح',
-            style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.85), fontSize: 14),
+          const SizedBox(height: 4),
+          const Text(
+            'تم تحليل إجاباتك الست وتحديد أقرب المسارات الأكاديمية لك',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Color(0xFFDBE4FF), fontSize: 13),
           ),
         ],
       ),
@@ -1263,15 +1208,9 @@ class _AssessmentScreenState extends State<AssessmentScreen>
   }
 
   Widget _topDimensionsCard(AppColors c, List<MapEntry<String, double>> top3) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(color: c.primary.withValues(alpha: 0.04), blurRadius: 12)
-        ],
-      ),
+    return GlassCard(
+      padding: const EdgeInsets.all(18),
+      borderRadius: BorderRadius.circular(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1349,15 +1288,9 @@ class _AssessmentScreenState extends State<AssessmentScreen>
   }
 
   Widget _radarCard(AppColors c) {
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(color: c.primary.withValues(alpha: 0.04), blurRadius: 12)
-        ],
-      ),
+      borderRadius: BorderRadius.circular(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1396,15 +1329,9 @@ class _AssessmentScreenState extends State<AssessmentScreen>
   }
 
   Widget _suggestedMajors(AppColors c) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(color: c.primary.withValues(alpha: 0.04), blurRadius: 12)
-        ],
-      ),
+    return GlassCard(
+      padding: const EdgeInsets.all(18),
+      borderRadius: BorderRadius.circular(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

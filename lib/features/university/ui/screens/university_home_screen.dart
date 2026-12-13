@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nextstep_ai_app/core/theming/app_theme.dart';
 import 'package:nextstep_ai_app/core/widgets/app_responsive.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_background.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_card.dart';
+import 'package:nextstep_ai_app/core/widgets/glass_surface.dart';
 import 'package:nextstep_ai_app/features/university/ui/widgets/university_bottom_nav.dart';
 
 class _StatData {
@@ -213,86 +216,64 @@ class _UniversityHomeScreenState extends State<UniversityHomeScreen>
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: c.background,
+        backgroundColor:
+            c.isDark ? c.background : GlassBackground.lightCanvas,
         extendBody: true,
-        body: Stack(
-          children: <Widget>[
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: IgnorePointer(
-                child: Container(
-                  height: 300,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: <Color>[
-                        c.primarySoft,
-                        c.primarySoft.withValues(alpha: 0.0),
-                      ],
+        body: GlassBackground(
+          child: SafeArea(
+            bottom: false,
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _SectionEntrance(
+                    opacity: _headerOpacity,
+                    slide: _headerSlide,
+                    child: _HeaderCard(
+                      greeting: 'صباح الخير',
+                      universityName: 'جامعة العلوم والتكنولوجيا',
+                      announcement: 'عدد الزوار هذا الأسبوع ارتفع 18%',
+                      onNotifications: () =>
+                          context.push('/university/notifications'),
                     ),
                   ),
-                ),
-              ),
-            ),
-            SafeArea(
-              bottom: false,
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(
-                  parent: AlwaysScrollableScrollPhysics(),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    _SectionEntrance(
-                      opacity: _headerOpacity,
-                      slide: _headerSlide,
-                      child: _HeaderCard(
-                        greeting: 'صباح الخير',
-                        universityName: 'جامعة العلوم والتكنولوجيا',
-                        announcement: 'عدد الزوار هذا الأسبوع ارتفع 18%',
-                        onNotifications: () =>
-                            context.push('/university/notifications'),
-                      ),
-                    ),
-                    _SectionEntrance(
-                      opacity: _statsOpacity,
-                      slide: _statsSlide,
-                      child: Transform.translate(
-                        offset: const Offset(0, -24),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: _StatsStrip(
-                            items: <_StatData>[
-                              _StatData(
-                                icon: Icons.groups,
-                                value: '1,250',
-                                label: 'طالب مهتم',
-                                color: c.primary,
-                                softColor: c.primarySoft,
-                              ),
-                              _StatData(
-                                icon: Icons.menu_book,
-                                value: '8',
-                                label: 'تخصص مسجل',
-                                color: c.success,
-                                softColor: c.successSoft,
-                              ),
-                              _StatData(
-                                icon: Icons.visibility,
-                                value: '8.4K',
-                                label: 'مشاهدة',
-                                color: c.accent,
-                                softColor: c.accentSoft,
-                              ),
-                            ],
+                  const SizedBox(height: 16),
+                  _SectionEntrance(
+                    opacity: _statsOpacity,
+                    slide: _statsSlide,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: _StatsStrip(
+                        items: <_StatData>[
+                          _StatData(
+                            icon: Icons.groups,
+                            value: '1,250',
+                            label: 'طالب مهتم',
+                            color: c.primary,
+                            softColor: c.primarySoft,
                           ),
-                        ),
+                          _StatData(
+                            icon: Icons.menu_book,
+                            value: '8',
+                            label: 'تخصص مسجل',
+                            color: c.success,
+                            softColor: c.successSoft,
+                          ),
+                          _StatData(
+                            icon: Icons.visibility,
+                            value: '8.4K',
+                            label: 'مشاهدة',
+                            color: c.accent,
+                            softColor: c.accentSoft,
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 28),
+                  ),
+                  const SizedBox(height: 24),
                     _SectionEntrance(
                       opacity: _quickOpacity,
                       slide: _quickSlide,
@@ -347,12 +328,11 @@ class _UniversityHomeScreenState extends State<UniversityHomeScreen>
                         onViewAll: () => context.push('/university/students'),
                       ),
                     ),
-                    const SizedBox(height: 100),
+                    const SizedBox(height: 112),
                   ],
                 ),
               ),
             ),
-          ],
         ),
         bottomNavigationBar: UniversityBottomNav(
           currentIndex: _navIndex,
@@ -381,31 +361,14 @@ class _HeaderCard extends StatelessWidget {
     final AppColors c = context.appColors;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 30),
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-            colors: <Color>[c.gradientStart, c.gradientEnd],
-          ),
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: c.isDark
-              ? null
-              : <BoxShadow>[
-                  BoxShadow(
-                    color: c.primary.withValues(alpha: 0.22),
-                    blurRadius: 24,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
                 Expanded(
                   child: Column(
@@ -416,28 +379,28 @@ class _HeaderCard extends StatelessWidget {
                         children: <Widget>[
                           Text(
                             greeting,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontFamily: AppTheme.fontFamily,
-                              fontSize: 12,
-                              color: Colors.white.withValues(alpha: 0.85),
+                              fontSize: 13,
+                              color: Color(0xFFDBE4FF),
                             ),
                           ),
                           const SizedBox(width: 4),
-                          Icon(
+                          const Icon(
                             Icons.wb_sunny_rounded,
                             size: 14,
-                            color: Colors.white.withValues(alpha: 0.9),
+                            color: Color(0xFFDBE4FF),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(
                         universityName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontFamily: AppTheme.fontFamily,
-                          fontSize: 18,
+                          fontSize: 22,
                           fontWeight: FontWeight.w800,
                           color: Colors.white,
                         ),
@@ -449,40 +412,46 @@ class _HeaderCard extends StatelessWidget {
                 _NotificationButton(onTap: onNotifications),
               ],
             ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                children: <Widget>[
-                  const Icon(
-                    Icons.trending_up,
-                    color: Colors.white,
-                    size: 18,
+          ),
+          const SizedBox(height: 20),
+          GlassSurface(
+            borderRadius: BorderRadius.circular(24),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: c.primarySoft,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      announcement,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: AppTheme.fontFamily,
-                        fontSize: 12,
-                        color: Colors.white.withValues(alpha: 0.95),
-                      ),
+                  child: Icon(
+                    Icons.trending_up_rounded,
+                    color: c.primary,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    announcement,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: AppTheme.fontFamily,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: c.textPrimary,
                     ),
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 8),
+                const SampleDataBadge(),
+              ],
             ),
-            const SizedBox(height: 10),
-            const SampleDataBadge(),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -496,31 +465,37 @@ class _NotificationButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 44,
-      height: 44,
+      width: 48,
+      height: 48,
       child: Stack(
         clipBehavior: Clip.none,
         children: <Widget>[
           Material(
-            color: Colors.white.withValues(alpha: 0.20),
-            shape: const CircleBorder(),
+            color: Colors.white.withValues(alpha: 0.14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(
+                color: Colors.white.withValues(alpha: 0.30),
+                width: 1,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: onTap,
-              customBorder: const CircleBorder(),
               child: const SizedBox(
-                width: 44,
-                height: 44,
+                width: 48,
+                height: 48,
                 child: Icon(
                   Icons.notifications_none_rounded,
                   color: Colors.white,
-                  size: 22,
+                  size: 21,
                 ),
               ),
             ),
           ),
           Positioned(
-            top: 2,
-            left: 2,
+            top: -2,
+            left: -2,
             child: Container(
               width: 11,
               height: 11,
@@ -545,10 +520,9 @@ class _StatsStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppColors c = context.appColors;
-
-    return Container(
+    return GlassSurface(
+      borderRadius: BorderRadius.circular(24),
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-      decoration: _cardDecoration(c, radius: 20),
       child: Row(
         children: <Widget>[
           for (int i = 0; i < items.length; i++) ...<Widget>[
@@ -646,31 +620,18 @@ class _QuickAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppColors c = context.appColors;
-
     return _ScaleTap(
       onTap: () => context.push(data.route),
       child: Column(
         children: <Widget>[
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: data.softColor,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: data.color.withValues(alpha: 0.10),
-              ),
-              boxShadow: c.isDark
-                  ? null
-                  : <BoxShadow>[
-                      BoxShadow(
-                        color: data.color.withValues(alpha: 0.10),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+          GlassCard(
+            padding: EdgeInsets.zero,
+            borderRadius: BorderRadius.circular(18),
+            child: SizedBox(
+              width: 56,
+              height: 56,
+              child: Icon(data.icon, size: 24, color: data.color),
             ),
-            child: Icon(data.icon, size: 24, color: data.color),
           ),
           const SizedBox(height: 8),
           Text(
@@ -1248,17 +1209,9 @@ class _SectionHeader extends StatelessWidget {
 
 BoxDecoration _cardDecoration(AppColors c, {required double radius}) {
   return BoxDecoration(
-    color: c.surface,
+    color: c.glassFill,
     borderRadius: BorderRadius.circular(radius),
-    border: c.isDark ? Border.all(color: c.divider) : null,
-    boxShadow: c.isDark
-        ? null
-        : <BoxShadow>[
-            BoxShadow(
-              color: const Color(0xFF0F172A).withValues(alpha: 0.06),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
+    border: Border.all(color: c.glassBorder, width: 1),
+    boxShadow: AppShadows.glass(c),
   );
 }

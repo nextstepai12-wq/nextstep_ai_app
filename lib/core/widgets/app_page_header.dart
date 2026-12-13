@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../theming/app_theme.dart';
-import 'app_buttons.dart';
 
 class AppPageHeader extends StatelessWidget {
   const AppPageHeader({
@@ -36,18 +35,11 @@ class AppPageHeader extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        gradient: gradient
-            ? LinearGradient(
-                begin: AlignmentDirectional.topStart,
-                end: AlignmentDirectional.bottomEnd,
-                colors: <Color>[c.gradientStart, c.gradientEnd],
-              )
-            : null,
-        color: gradient ? null : c.background,
+        color: gradient ? c.primary : c.background,
         border: gradient ? null : Border(bottom: BorderSide(color: c.divider)),
         borderRadius: gradient
             ? const BorderRadius.vertical(
-                bottom: Radius.circular(AppRadius.xl),
+                bottom: Radius.circular(28),
               )
             : null,
       ),
@@ -55,9 +47,9 @@ class AppPageHeader extends StatelessWidget {
         bottom: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
+            AppSpacing.lg,
             AppSpacing.xs,
-            AppSpacing.md,
+            AppSpacing.lg,
             AppSpacing.md,
           ),
           child: Column(
@@ -66,16 +58,10 @@ class AppPageHeader extends StatelessWidget {
               Row(
                 children: <Widget>[
                   if (showBack)
-                    AppIconAction(
-                      icon: Directionality.of(context) == TextDirection.rtl
-                          ? Icons.arrow_forward_rounded
-                          : Icons.arrow_back_rounded,
+                    _HeaderGlassBackButton(
                       tooltip: 'رجوع',
                       onPressed: onBack ?? () => Navigator.maybePop(context),
-                      background: gradient
-                          ? Colors.white.withValues(alpha: 0.16)
-                          : c.surface,
-                      foreground: fg,
+                      onDark: gradient,
                     ),
                   if (showBack) const SizedBox(width: AppSpacing.sm),
                   Expanded(
@@ -205,10 +191,58 @@ class AppSliverPageHeader extends StatelessWidget {
         ),
         background: DecoratedBox(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: AlignmentDirectional.topStart,
-              end: AlignmentDirectional.bottomEnd,
-              colors: <Color>[c.gradientStart, c.gradientEnd],
+            color: c.primary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HeaderGlassBackButton extends StatelessWidget {
+  const _HeaderGlassBackButton({
+    required this.tooltip,
+    required this.onPressed,
+    required this.onDark,
+  });
+
+  final String tooltip;
+  final VoidCallback onPressed;
+  final bool onDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColors c = context.appColors;
+    final IconData icon = Directionality.of(context) == TextDirection.rtl
+        ? Icons.arrow_forward_rounded
+        : Icons.arrow_back_rounded;
+
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        child: Material(
+          color: onDark ? Colors.white.withValues(alpha: 0.14) : c.glassFill,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(
+              color:
+                  onDark ? Colors.white.withValues(alpha: 0.30) : c.glassBorder,
+              width: 1,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onPressed,
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Icon(
+                icon,
+                size: 21,
+                color: onDark ? Colors.white : c.textPrimary,
+              ),
             ),
           ),
         ),
